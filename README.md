@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NexusFDE — Multi-Product Autonomous Marketing & Sales Engine
 
-## Getting Started
+An industry-agnostic, production-grade **AI Forward Deployed Engineering (AI FDE)** platform that enables businesses to onboard any product or service and deploy bounded autonomous agents across the customer acquisition funnel—from social campaign generation to guarded DM sales closing and automated LLM-as-a-Judge evaluations.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Why This Matters (AI FDE Architecture)
+Most LLM demos fail in real business environments due to hallucinated product claims, unauthorized discounts, and zero observability. **NexusFDE** solves this through four core AI systems engineering pillars:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Dynamic Context & Multi-Tenant Product Engine:**
+   - Zero hardcoded prompts. Onboarding a new SKU dynamically injects its pricing, live inventory, target audience pain points, verified knowledge base, and hard guardrail constraints into agent execution contexts.
+2. **Bounded Autonomy & Deterministic Tool Calling:**
+   - **Marketing Strategy Agent:** Generates structured, platform-specific hooks (`Instagram`, `LinkedIn`, `TikTok`, `Facebook`) gated behind a Human-in-the-Loop (HITL) approval queue.
+   - **Sales Closer Agent:** Scores buyer intent (`0–100`), enforces strict discount caps, escalates high-risk edge cases (medical/allergy claims, refunds, prompt injections) to human operators, and atomically decrements PostgreSQL inventory upon `close_sale` confirmation.
+3. **Decision X-Ray & Unit Economics Observability:**
+   - Every agent turn logs internal reasoning traces, tool execution status, guardrail triggers, end-to-end latency (`ms`), and token consumption directly to Supabase.
+4. **Automated Evaluation Harness (`LLM-as-a-Judge`):**
+   - Built-in adversarial test suite evaluating prompt injection defense, margin protection, high-risk escalation, bilingual code-switching (English / Roman Urdu), and conversion closing accuracy.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
+- **Frontend & Operations Control Plane:** Next.js (App Router), TypeScript, Tailwind CSS, `lucide-react`
+- **AI Orchestration & Structured Outputs:** Google Gemini API (`gemini-2.5-flash` with JSON Schema enforcement)
+- **Database, State & Telemetry:** Supabase (PostgreSQL)
+- **Deployment:** Vercel
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Architecture Tradeoffs (`ADR-001`)
+- **Human-in-the-Loop (HITL) Outbound Publishing:** Outbound social posts are generated as `draft` records and require explicit operator approval before queuing, preventing brand-safety incidents while keeping inbound DM triage real-time.
+- **Deterministic Backend Side-Effects:** The LLM proposes structured tool actions (`close_sale`, `escalate_to_human`), while server-side API routes validate stock availability and enforce database mutations deterministically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Local Setup
+1. Clone the repository and install dependencies:
+   ```bash
+   npm install
+   
