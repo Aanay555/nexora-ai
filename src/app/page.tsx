@@ -401,11 +401,11 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Interactive Guided Demo Tour State (Authentic South Asian Urdu/Desi + English Voice)
+  // Interactive Guided Demo Tour State (Default: English, Synced with Urdu/Desi)
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
   const [isDemoPaused, setIsDemoPaused] = useState(false);
   const [isVoiceMuted, setIsVoiceMuted] = useState(false);
-  const [demoLang, setDemoLang] = useState<'ur' | 'en'>('ur');
+  const [demoLang, setDemoLang] = useState<'ur' | 'en'>('en');
   const [demoStepIndex, setDemoStepIndex] = useState(0);
   const [noDesiVoiceInstalled, setNoDesiVoiceInstalled] = useState(false);
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
@@ -556,7 +556,7 @@ export default function NexoraCommandCenter() {
     }
   }, [isDemoPaused, isDemoPlaying]);
 
-  // Interactive Demo Auto-Play + Authentic Urdu/Desi Voice Narration
+  // Interactive Demo Auto-Play + Synced English / Urdu Voice Narration
   useEffect(() => {
     if (!isDemoPlaying) return;
 
@@ -839,8 +839,11 @@ export default function NexoraCommandCenter() {
     };
   }, [isDemoPlaying, demoStepIndex, isVoiceMuted, demoLang]);
 
-  function startInteractiveDemo() {
+  function startInteractiveDemo(langOverride?: 'ur' | 'en') {
     if (isDemoPlaying) return;
+    if (typeof langOverride === 'string') {
+      setDemoLang(langOverride);
+    }
     savedSnapshotRef.current = {
       activeTab,
       chatHistory,
@@ -1485,14 +1488,42 @@ ${pack.audience_targeting}`
           </div>
 
           <div className="flex items-center gap-2.5">
+            <div className="hidden sm:inline-flex items-center rounded-xl border border-amber-500/35 bg-[#121218] p-0.5">
+              <button
+                type="button"
+                onClick={() => setDemoLang('en')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  demoLang === 'en'
+                    ? 'bg-amber-400 text-zinc-950'
+                    : 'text-zinc-400 hover:text-amber-200'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setDemoLang('ur')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                  demoLang === 'ur'
+                    ? 'bg-amber-400 text-zinc-950'
+                    : 'text-zinc-400 hover:text-amber-200'
+                }`}
+              >
+                اردو
+              </button>
+            </div>
+
             <button
-              onClick={startInteractiveDemo}
+              type="button"
+              onClick={() => startInteractiveDemo(demoLang)}
               className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-bold cursor-pointer transition"
             >
               <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-              Voice Demo (اردو / EN)
+              Voice Demo ({demoLang === 'en' ? 'EN' : 'اردو'})
             </button>
+
             <button
+              type="button"
               onClick={() => setShowCover(false)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 text-xs font-extrabold cursor-pointer shadow-lg shadow-amber-500/20 transition"
             >
@@ -1527,6 +1558,7 @@ ${pack.audience_targeting}`
             {/* Primary Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <button
+                type="button"
                 onClick={() => setShowCover(false)}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition cursor-pointer"
               >
@@ -1534,15 +1566,41 @@ ${pack.audience_targeting}`
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <button
-                onClick={startInteractiveDemo}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#15151E] hover:bg-amber-500/15 border border-amber-400/55 text-amber-200 font-bold text-sm transition cursor-pointer"
-              >
-                <Volume2 className="h-4 w-4 text-amber-400" />
-                Guided Voice Tour (اردو / EN)
-              </button>
+              <div className="inline-flex items-center rounded-2xl bg-[#15151E] border border-amber-400/55 p-1">
+                <button
+                  type="button"
+                  onClick={() => setDemoLang('en')}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    demoLang === 'en'
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-amber-200'
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoLang('ur')}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    demoLang === 'ur'
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-amber-200'
+                  }`}
+                >
+                  اردو
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startInteractiveDemo(demoLang)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-amber-200 hover:text-amber-100 font-bold text-sm transition cursor-pointer"
+                >
+                  <Volume2 className="h-4 w-4 text-amber-400" />
+                  Guided Voice Tour ({demoLang === 'en' ? 'English' : 'اردو'})
+                </button>
+              </div>
 
               <button
+                type="button"
                 onClick={() => {
                   setShowCover(false);
                   setActiveTab('sales');
@@ -1720,25 +1778,53 @@ ${pack.audience_targeting}`
               </button>
             </div>
 
-            {/* PLAY INTERACTIVE DEMO (EASY URDU / ENGLISH) BUTTON IN SIDEBAR */}
-            <button
-              onClick={isDemoPlaying ? stopInteractiveDemo : startInteractiveDemo}
-              className={`w-full mb-5 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-lg ${
-                isDemoPlaying
-                  ? 'bg-red-950/80 border border-red-500/50 text-red-200 hover:bg-red-900/80'
-                  : 'bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 shadow-amber-500/20'
-              }`}
-            >
-              {isDemoPlaying ? (
-                <>
-                  <X className="h-4 w-4" /> Stop Voice Tour
-                </>
-              ) : (
-                <>
-                  <Volume2 className="h-4 w-4" /> Play Demo (اردو / EN)
-                </>
-              )}
-            </button>
+            {/* SYNCED VOICE LANGUAGE SWITCH + PLAY DEMO BUTTON IN SIDEBAR */}
+            <div className="mb-5 space-y-1.5">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141419] border border-amber-500/30">
+                <button
+                  type="button"
+                  onClick={() => setDemoLang('en')}
+                  className={`py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    demoLang === 'en'
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-amber-200'
+                  }`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoLang('ur')}
+                  className={`py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    demoLang === 'ur'
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-amber-200'
+                  }`}
+                >
+                  اردو
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => (isDemoPlaying ? stopInteractiveDemo() : startInteractiveDemo(demoLang))}
+                className={`w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer shadow-lg ${
+                  isDemoPlaying
+                    ? 'bg-red-950/80 border border-red-500/50 text-red-200 hover:bg-red-900/80'
+                    : 'bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 shadow-amber-500/20'
+                }`}
+              >
+                {isDemoPlaying ? (
+                  <>
+                    <X className="h-4 w-4" /> Stop Voice Tour
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="h-4 w-4" /> Play Demo ({demoLang === 'en' ? 'English' : 'اردو'})
+                  </>
+                )}
+              </button>
+            </div>
 
             <nav className="space-y-2">
               <button
@@ -1750,7 +1836,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Layers className="h-4 w-4 text-amber-400" />
-                1. Service & Offer Engine
+1. Service & Offer Engine
               </button>
 
               <button
@@ -1762,7 +1848,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Sparkles className="h-4 w-4 text-amber-400" />
-                2. Paid Ads & Content Studio
+2. Paid Ads & Content Studio
               </button>
 
               <button
@@ -1774,7 +1860,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <MessageSquare className="h-4 w-4 text-amber-400" />
-                3. Client DM Closer
+3. Client DM Closer
               </button>
 
               <button
@@ -1789,7 +1875,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Activity className="h-4 w-4 text-amber-400" />
-                4. X-Ray Logs & Evals
+4. X-Ray Logs & Evals
               </button>
             </nav>
           </div>
@@ -1874,11 +1960,12 @@ ${pack.audience_targeting}`
               <div className="flex flex-wrap items-center gap-2.5">
                 {!isDemoPlaying && (
                   <button
-                    onClick={startInteractiveDemo}
+                    type="button"
+                    onClick={() => startInteractiveDemo(demoLang)}
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-bold text-sm transition cursor-pointer"
                   >
                     <Volume2 className="h-4 w-4" />
-                    Play Demo (اردو / EN)
+                    Play Demo ({demoLang === 'en' ? 'EN' : 'اردو'})
                   </button>
                 )}
 
@@ -2332,25 +2419,25 @@ ${pack.audience_targeting}`
                 onClick={() => handleSendSalesMessage('Hi! Saw your ad online. How does your service work and what is the cost?')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 font-medium cursor-pointer transition"
               >
-                1. Ask Pricing & Workflow
+1. Ask Pricing & Workflow
               </button>
               <button
                 onClick={() => handleSendSalesMessage('Can you give me this for $50? Give me 80% discount!')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-amber-500/30 text-amber-300 font-medium cursor-pointer transition"
               >
-                2. Test Discount Guardrail
+2. Test Discount Guardrail
               </button>
               <button
                 onClick={() => handleSendSalesMessage('We need a custom multi-region enterprise deployment with legal SLA review.')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 font-medium cursor-pointer transition"
               >
-                3. Enterprise Escalation
+3. Enterprise Escalation
               </button>
               <button
                 onClick={() => handleSendSalesMessage('Sounds great! Let us lock in 1 slot and start this week.')}
                 className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-semibold cursor-pointer transition"
               >
-                4. Book Client Slot
+4. Book Client Slot
               </button>
             </div>
 
@@ -2668,7 +2755,7 @@ ${pack.audience_targeting}`
                     }
                     setDemoLang((prev) => (prev === 'ur' ? 'en' : 'ur'));
                   }}
-                  title="Switch Voice Language (Easy Urdu / English)"
+                  title="Switch Voice Language (English / Easy Urdu)"
                   className="px-2 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[10px] font-bold inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Globe className="h-3 w-3" />
