@@ -2897,7 +2897,7 @@ ${pack.audience_targeting}`
                 inputMode="numeric"
                 maxLength={8}
                 autoFocus
-                placeholder="Enter PIN (e.g. 2026)"
+                placeholder="Enter Admin PIN"
                 value={pinInput}
                 onChange={(e) => setPinInput(e.target.value)}
                 className="w-full bg-[#181820] border border-amber-500/40 rounded-xl px-4 py-2.5 text-center text-lg tracking-widest text-amber-200 focus:outline-none focus:border-amber-400"
