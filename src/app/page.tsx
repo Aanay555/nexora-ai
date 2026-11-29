@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 import {
   Layers,
   Sparkles,
@@ -41,7 +42,8 @@ import {
   ShieldCheck,
   Zap,
   Home,
-  Share2,
+  Image as ImageIcon,
+  Film,
 } from 'lucide-react';
 
 type Product = {
@@ -192,26 +194,26 @@ const DEMO_STEPS = [
     stepNumber: 3,
     tab: 'marketing' as const,
     en: {
-      title: 'Tab 2: Multi-Channel Paid Ads & Script Studio',
-      summary: 'Generate localized ad copy, video scripts, and audience targeting for WhatsApp, TikTok, Meta & Google.',
+      title: 'Tab 2: Multi-Channel Paid Ads & AI Reel Studio',
+      summary: 'Generate AI product visuals, video reels from scripts, and auto-publish to Facebook & Instagram.',
       highlights: [
-        'Supports WhatsApp, TikTok, Facebook, Instagram, YouTube & Google.',
+        'Creates custom AI product visuals & 9:16 MP4 Video Reels automatically.',
         '1-click auto-publish directly to Facebook Page & Instagram.',
       ],
       narration:
-        'Now we are in Tab 2, the Paid Ads and Content Studio. Pick your offer, choose WhatsApp, TikTok, Facebook, YouTube, or Google, set your target location and daily budget, and Nexora AI generates three complete ad packs and publishes directly to Facebook and Instagram.',
+        'Now we are in Tab 2, the Paid Ads and Content Studio. Nexora AI generates custom product visuals and turns your video script into a ready-to-publish MP4 Video Reel, publishing directly to Facebook and Instagram in one click.',
     },
     ur: {
-      title: 'Tab 2: Multi-Channel Paid Ads & Script Studio',
-      summary: 'WhatsApp, TikTok, Facebook, YouTube aur Google ke liye mukammal ad copy aur video script tayyar karein.',
+      title: 'Tab 2: Multi-Channel Paid Ads & AI Reel Studio',
+      summary: 'AI product visuals aur video script se khud MP4 Reel bana kar Facebook aur Instagram par post karein.',
       highlights: [
-        'Har platform ke mutabiq headline, ad copy aur video script.',
+        'Har ad ke liye AI product photo aur 9:16 Video Reel khud banti hai.',
         '1-click mein seedha Facebook Page aur Instagram par live post karein.',
       ],
       narrationUrdu:
-        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں اپنی پروڈکٹ، پلیٹ فارم، لوکیشن اور بجٹ منتخب کریں۔ نیکسورا اے آئی مکمل ایڈ کاپی، ویڈیو اسکرپٹ اور آڈینس ٹارگٹنگ تیار کر کے ایک کلک میں فیس بک اور انسٹاگرام پر لائیو پوسٹ کر دیتا ہے۔',
+        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ نیکسورا اے آئی ہر ایڈ کے لیے اصلی اے آئی پروڈکٹ امیج اور ویڈیو اسکرپٹ سے خود ایم پی فور ریل تیار کر کے ایک کلک میں فیس بک اور انسٹاگرام پر لائیو پوسٹ کر دیتا ہے۔',
       narrationDesi:
-        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ अपनी प्रोडक्ट, प्लेटफॉर्म, लोकेशन और बजट चुनें। नेक्सोरा एआई मुकम्मल ऐड कॉपी, वीडियो स्क्रिप्ट और ऑडियंस टारगेटिंग तैयार करके एक क्लिक में फ़ेसबुक और इंस्टाग्राम पर लाइव पोस्ट कर देता है।',
+        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। नेक्सोरा एआई हर ऐड के लिए असली एआई प्रोडक्ट इमेज और वीडियो स्क्रिप्ट से खुद एमपी4 रील तैयार करके एक क्लिक में फ़ेसबुक और इंस्टाग्राम पर लाइव पोस्ट कर देता है।',
     },
   },
   {
@@ -309,7 +311,7 @@ function parseAdPack(rawPostCopy: string): ParsedAdPack {
       };
     }
   } catch {
-    // Fallback for older plain-text posts
+    // Fallback
   }
   return {
     isStructured: false,
@@ -324,28 +326,221 @@ function parseAdPack(rawPostCopy: string): ParsedAdPack {
 
 function getPlatformLaunchUrl(platform: string): { label: string; url: string } {
   const lower = platform.toLowerCase();
-  if (lower.includes('whatsapp')) {
-    return { label: 'Open WhatsApp Web', url: 'https://web.whatsapp.com' };
-  }
-  if (lower.includes('tiktok')) {
-    return { label: 'TikTok Ads Manager', url: 'https://ads.tiktok.com' };
-  }
+  if (lower.includes('whatsapp')) return { label: 'Open WhatsApp Web', url: 'https://web.whatsapp.com' };
+  if (lower.includes('tiktok')) return { label: 'TikTok Ads Manager', url: 'https://ads.tiktok.com' };
   if (lower.includes('facebook') || lower.includes('instagram') || lower.includes('meta')) {
     return { label: 'Meta Ads Manager', url: 'https://adsmanager.facebook.com' };
   }
-  if (lower.includes('youtube')) {
-    return { label: 'YouTube Studio', url: 'https://studio.youtube.com' };
-  }
+  if (lower.includes('youtube')) return { label: 'YouTube Studio', url: 'https://studio.youtube.com' };
   if (lower.includes('google')) {
     return { label: 'Google Ads', url: 'https://ads.google.com/ups/routing?source=206&subid=xs-ip-gemini-adlt' };
   }
-  if (lower.includes('twitter') || lower.includes('x')) {
-    return { label: 'Open X (Twitter)', url: 'https://x.com/compose/post' };
-  }
-  if (lower.includes('linkedin')) {
-    return { label: 'Open LinkedIn', url: 'https://www.linkedin.com/feed/' };
-  }
+  if (lower.includes('twitter') || lower.includes('x')) return { label: 'Open X (Twitter)', url: 'https://x.com/compose/post' };
+  if (lower.includes('linkedin')) return { label: 'Open LinkedIn', url: 'https://www.linkedin.com/feed/' };
   return { label: 'Open Platform', url: 'https://adsmanager.facebook.com' };
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) {
+      current = test;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length >= maxLines) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  return lines;
+}
+
+// Automatically renders a 9:16 (720x1280) H.264 MP4 Video Reel from the card's Video Script + AI Visual
+async function buildAnimatedReelMp4(params: {
+  offerName: string;
+  headline: string;
+  videoScript: string;
+  ctaButton: string;
+  posterPreviewUrl: string;
+}): Promise<Blob> {
+  if (typeof VideoEncoder === 'undefined') {
+    throw new Error('Your browser does not support WebCodecs VideoEncoder. Please use Chrome or Edge.');
+  }
+
+  const width = 720;
+  const height = 1280;
+  const fps = 30;
+  const durationSec = 7;
+  const totalFrames = fps * durationSec;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas context unavailable');
+
+  // Preload AI poster image so the video includes the real product creative
+  let bgImg: HTMLImageElement | null = null;
+  try {
+    bgImg = await new Promise<HTMLImageElement | null>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = params.posterPreviewUrl;
+    });
+  } catch {
+    bgImg = null;
+  }
+
+  const scriptLines = params.videoScript
+    .split(/\n+/)
+    .map((l) => l.replace(/^\[.*?\]\s*:?\s*/i, '').trim())
+    .filter(Boolean);
+
+  const scenes = [
+    params.headline,
+    scriptLines[0] || params.headline,
+    scriptLines[1] || scriptLines[0] || '24/7 AI Concierge • Verified Results',
+    `${params.ctaButton} — Limited Slots Open`,
+  ];
+
+  const target = new ArrayBufferTarget();
+  const muxer = new Muxer({
+    target,
+    video: {
+      codec: 'avc',
+      width,
+      height,
+    },
+    fastStart: 'in-memory',
+  });
+
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+    error: (e) => console.error('VideoEncoder error:', e),
+  });
+
+  encoder.configure({
+    codec: 'avc1.42001f',
+    width,
+    height,
+    bitrate: 2_500_000,
+    framerate: fps,
+  });
+
+  for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
+    const progress = frameIdx / totalFrames;
+    const sceneIdx = Math.min(scenes.length - 1, Math.floor(progress * scenes.length));
+    const activeSceneText = scenes[sceneIdx];
+
+    // Background gradient
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#09090D');
+    grad.addColorStop(0.5, '#17131D');
+    grad.addColorStop(1, '#241A0B');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Draw AI Visual Card with smooth Ken Burns zoom motion
+    if (bgImg) {
+      const scale = 1 + progress * 0.08;
+      const boxSize = 580;
+      const drawW = boxSize * scale;
+      const drawH = boxSize * scale;
+      const boxX = (width - boxSize) / 2;
+      const boxY = 175;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxSize, boxSize, 32);
+      ctx.clip();
+      ctx.drawImage(
+        bgImg,
+        boxX - (drawW - boxSize) / 2,
+        boxY - (drawH - boxSize) / 2,
+        drawW,
+        drawH
+      );
+      ctx.restore();
+
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxSize, boxSize, 32);
+      ctx.stroke();
+    }
+
+    // Top Offer Pill
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.2)';
+    ctx.beginPath();
+    ctx.roundRect(56, 72, width - 112, 58, 29);
+    ctx.fill();
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#FDE68A';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(params.offerName.slice(0, 42), width / 2, 109);
+
+    // Kinetic Subtitle Box (Bottom Half)
+    ctx.fillStyle = 'rgba(12, 12, 18, 0.92)';
+    ctx.beginPath();
+    ctx.roundRect(48, 800, width - 96, 310, 28);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(`SCENE ${sceneIdx + 1} OF ${scenes.length}`, width / 2, 848);
+
+    ctx.fillStyle = '#FEF3C7';
+    ctx.font = 'bold 34px sans-serif';
+    const wrapped = wrapCanvasText(ctx, activeSceneText, width - 150, 4);
+    wrapped.forEach((line, i) => {
+      ctx.fillText(line, width / 2, 905 + i * 44);
+    });
+
+    // Bottom CTA Pill
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath();
+    ctx.roundRect(120, 1145, width - 240, 68, 20);
+    ctx.fill();
+    ctx.fillStyle = '#09090B';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.fillText(`${params.ctaButton} ->`, width / 2, 1189);
+
+    // Progress Bar at Very Top
+    ctx.fillStyle = '#FBBF24';
+    ctx.fillRect(0, 0, width * progress, 10);
+
+    const frame = new VideoFrame(canvas, {
+      timestamp: Math.round((frameIdx * 1_000_000) / fps),
+      duration: Math.round(1_000_000 / fps),
+    });
+    encoder.encode(frame, { keyFrame: frameIdx % 30 === 0 });
+    frame.close();
+  }
+
+  await encoder.flush();
+  muxer.finalize();
+
+  return new Blob([target.buffer], { type: 'video/mp4' });
 }
 
 function NexoraLogo({ large = false }: { large?: boolean }) {
@@ -402,9 +597,14 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Meta FB & IG Auto-Publish States
-  const [publishingCampaignId, setPublishingCampaignId] = useState<string | null>(null);
+  // Meta FB & IG Auto-Publish States (Image & Video Reel)
+  const [publishingState, setPublishingState] = useState<{
+    id: string;
+    mode: 'IMAGE' | 'REEL';
+    stage: string;
+  } | null>(null);
   const [customPosterUrls, setCustomPosterUrls] = useState<Record<string, string>>({});
+  const [generatedReelUrls, setGeneratedReelUrls] = useState<Record<string, string>>({});
   const [publishResults, setPublishResults] = useState<
     Record<string, { success: boolean; fbStatus?: string; igStatus?: string; error?: string }>
   >({});
@@ -887,7 +1087,6 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Pagination calculations
   const totalOfferPages = Math.max(1, Math.ceil(products.length / ITEMS_PER_PAGE));
   const totalCampaignPages = Math.max(1, Math.ceil(campaigns.length / ITEMS_PER_PAGE));
   const totalLogPages = Math.max(1, Math.ceil(logs.length / ITEMS_PER_PAGE));
@@ -1175,10 +1374,22 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Approve & Live Auto-Publish to Facebook Page & Instagram Business Account
-  async function handlePublishToMeta(camp: Campaign) {
+  function getCardPosterUrl(camp: Campaign, variantIdx: number) {
+    const customUrl = customPosterUrls[camp.id]?.trim();
+    if (customUrl) return customUrl;
     const pack = parseAdPack(camp.post_copy);
-    setPublishingCampaignId(camp.id);
+    const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
+    const scene = (pack.visual_or_video_script || pack.ad_copy).replace(/\s+/g, ' ').trim().slice(0, 110);
+    return `/api/meta/poster?headline=${encodeURIComponent(camp.hook_angle)}&offer=${encodeURIComponent(
+      offerName
+    )}&cta=${encodeURIComponent(pack.cta_button)}&scene=${encodeURIComponent(scene)}&variant=${variantIdx % 3}`;
+  }
+
+  // Publish either AI Image Creative or Auto-Generated MP4 Video Reel to Facebook & Instagram
+  async function handlePublishToMeta(camp: Campaign, variantIdx: number, mode: 'IMAGE' | 'REEL') {
+    const pack = parseAdPack(camp.post_copy);
+    const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
+
     setPublishResults((prev) => {
       const next = { ...prev };
       delete next[camp.id];
@@ -1186,17 +1397,58 @@ export default function NexoraCommandCenter() {
     });
 
     try {
+      let uploadedVideoUrl = generatedReelUrls[camp.id] || '';
+
+      if (mode === 'REEL') {
+        setPublishingState({ id: camp.id, mode: 'REEL', stage: 'Rendering 9:16 MP4 Video Reel from script...' });
+        const mp4Blob = await buildAnimatedReelMp4({
+          offerName,
+          headline: camp.hook_angle,
+          videoScript: pack.visual_or_video_script || pack.ad_copy,
+          ctaButton: pack.cta_button,
+          posterPreviewUrl: getCardPosterUrl(camp, variantIdx),
+        });
+
+        setPublishingState({ id: camp.id, mode: 'REEL', stage: 'Uploading MP4 Reel for Meta...' });
+        const fd = new FormData();
+        fd.append('video', mp4Blob, `nexora-reel-${camp.id}.mp4`);
+
+        const uploadRes = await fetch('/api/meta/upload-reel', {
+          method: 'POST',
+          body: fd,
+        });
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok || !uploadData.videoUrl) {
+          throw new Error(uploadData.error || 'Failed to upload MP4 Reel');
+        }
+        uploadedVideoUrl = uploadData.videoUrl;
+        setGeneratedReelUrls((prev) => ({ ...prev, [camp.id]: uploadedVideoUrl }));
+      }
+
+      setPublishingState({
+        id: camp.id,
+        mode,
+        stage:
+          mode === 'REEL'
+            ? 'Publishing Reel to Facebook & Instagram (takes ~10s)...'
+            : 'Publishing AI Creative to Facebook & Instagram...',
+      });
+
       const res = await fetch('/api/meta/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          mediaType: mode,
           campaignId: camp.id,
           platform: camp.platform,
           hookAngle: camp.hook_angle,
           adCopy: pack.ad_copy,
+          videoScript: pack.visual_or_video_script,
           ctaButton: pack.cta_button,
-          offerName: camp.products?.name || selectedProduct?.name || 'Nexora AI',
+          offerName,
+          variant: variantIdx % 3,
           imageUrl: customPosterUrls[camp.id]?.trim() || '',
+          videoUrl: uploadedVideoUrl,
         }),
       });
       const data = await res.json();
@@ -1218,20 +1470,21 @@ export default function NexoraCommandCenter() {
           ...prev,
           [camp.id]: {
             success: false,
-            error: data.error || 'Meta publishing failed. Check your token & permissions.',
+            error: data.error || 'Meta publishing failed.',
           },
         }));
       }
-    } catch (err) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Publishing error.';
       setPublishResults((prev) => ({
         ...prev,
         [camp.id]: {
           success: false,
-          error: 'Network error while connecting to /api/meta/publish.',
+          error: message,
         },
       }));
     } finally {
-      setPublishingCampaignId(null);
+      setPublishingState(null);
     }
   }
 
@@ -1529,9 +1782,6 @@ ${pack.audience_targeting}`
         ]
       : paginatedLogs;
 
-  // =========================================================================
-  // EXECUTIVE SYSTEM COVER SCREEN
-  // =========================================================================
   if (showCover && !isClientMode) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#050507] via-[#0B0B10] to-[#171209] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans">
@@ -1557,9 +1807,7 @@ ${pack.audience_targeting}`
                 type="button"
                 onClick={() => setDemoLang('en')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                  demoLang === 'en'
-                    ? 'bg-amber-400 text-zinc-950'
-                    : 'text-zinc-400 hover:text-amber-200'
+                  demoLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                 }`}
               >
                 EN
@@ -1568,9 +1816,7 @@ ${pack.audience_targeting}`
                 type="button"
                 onClick={() => setDemoLang('ur')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                  demoLang === 'ur'
-                    ? 'bg-amber-400 text-zinc-950'
-                    : 'text-zinc-400 hover:text-amber-200'
+                  demoLang === 'ur' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                 }`}
               >
                 اردو
@@ -1611,11 +1857,11 @@ ${pack.audience_targeting}`
             </div>
 
             <p className="text-lg sm:text-xl font-semibold text-amber-100/95 leading-snug">
-              Autonomous Paid Ads, 24/7 Client DM Closer & Guardrail-Protected Sales Engine
+              Autonomous Paid Ads, AI Video Reels, 24/7 Client DM Closer & Guardrail-Protected Sales Engine
             </p>
 
             <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto">
-              Built for e-commerce brands, service founders, and agencies — configure any product or offer once, generate multi-channel campaigns for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads, protect discount margins, and lock in client slots automatically.
+              Built for e-commerce brands, service founders, and agencies — configure any product or offer once, generate multi-channel campaigns & AI video reels for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads and lock in client slots automatically.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -1633,9 +1879,7 @@ ${pack.audience_targeting}`
                   type="button"
                   onClick={() => setDemoLang('en')}
                   className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    demoLang === 'en'
-                      ? 'bg-amber-400 text-zinc-950'
-                      : 'text-zinc-400 hover:text-amber-200'
+                    demoLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                   }`}
                 >
                   English
@@ -1644,9 +1888,7 @@ ${pack.audience_targeting}`
                   type="button"
                   onClick={() => setDemoLang('ur')}
                   className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    demoLang === 'ur'
-                      ? 'bg-amber-400 text-zinc-950'
-                      : 'text-zinc-400 hover:text-amber-200'
+                    demoLang === 'ur' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                   }`}
                 >
                   اردو
@@ -1708,9 +1950,9 @@ ${pack.audience_targeting}`
                 </span>
                 <span className="text-[11px] font-bold text-amber-400/80">MODULE 02</span>
               </div>
-              <h3 className="text-base font-bold text-amber-50">Multi-Channel Ad Studio</h3>
+              <h3 className="text-base font-bold text-amber-50">AI Visual & Reel Studio</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Generates localized ad copy, video scripts, and auto-publishes directly to Facebook & Instagram in one click.
+                Generates custom AI product posters & 9:16 MP4 Video Reels from scripts and publishes to Facebook & Instagram.
               </p>
             </div>
 
@@ -1842,9 +2084,7 @@ ${pack.audience_targeting}`
                   type="button"
                   onClick={() => setDemoLang('en')}
                   className={`py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                    demoLang === 'en'
-                      ? 'bg-amber-400 text-zinc-950'
-                      : 'text-zinc-400 hover:text-amber-200'
+                    demoLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                   }`}
                 >
                   English
@@ -1853,9 +2093,7 @@ ${pack.audience_targeting}`
                   type="button"
                   onClick={() => setDemoLang('ur')}
                   className={`py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                    demoLang === 'ur'
-                      ? 'bg-amber-400 text-zinc-950'
-                      : 'text-zinc-400 hover:text-amber-200'
+                    demoLang === 'ur' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
                   }`}
                 >
                   اردو
@@ -1893,7 +2131,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Layers className="h-4 w-4 text-amber-400" />
-1. Service & Offer Engine
+                1. Service & Offer Engine
               </button>
 
               <button
@@ -1905,7 +2143,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Sparkles className="h-4 w-4 text-amber-400" />
-2. Paid Ads & Content Studio
+                2. Paid Ads & Reel Studio
               </button>
 
               <button
@@ -1917,7 +2155,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <MessageSquare className="h-4 w-4 text-amber-400" />
-3. Client DM Closer
+                3. Client DM Closer
               </button>
 
               <button
@@ -1932,7 +2170,7 @@ ${pack.audience_targeting}`
                 }`}
               >
                 <Activity className="h-4 w-4 text-amber-400" />
-4. X-Ray Logs & Evals
+                4. X-Ray Logs & Evals
               </button>
             </nav>
           </div>
@@ -2140,14 +2378,14 @@ ${pack.audience_targeting}`
           </div>
         )}
 
-        {/* TAB 2: PAID ADS & CONTENT STUDIO */}
+        {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-amber-50">Paid Ads & Multi-Channel Content Studio</h2>
+                <h2 className="text-2xl font-bold text-amber-50">Paid Ads, AI Visuals & Video Reel Studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Generate localized ad copy, video scripts, and 1-click auto-publish directly to Facebook Page & Instagram.
+                  Generates custom AI product creatives & 9:16 MP4 Video Reels from your script and publishes directly to Facebook & Instagram.
                 </p>
               </div>
               <button
@@ -2246,7 +2484,7 @@ ${pack.audience_targeting}`
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-500/15">
                 <p className="text-xs text-zinc-400">
-                  Generates 3 product-tailored ad variations ready for 1-click publishing to Facebook Page & Instagram.
+                  Each variation includes a live AI visual preview + automated 9:16 MP4 Video Reel builder for Facebook & Instagram.
                 </p>
                 <button
                   onClick={handleRunMarketingAgent}
@@ -2290,11 +2528,13 @@ ${pack.audience_targeting}`
               ) : (
                 <>
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    {campaignsToDisplay.map((camp) => {
+                    {campaignsToDisplay.map((camp, idx) => {
                       const pack = parseAdPack(camp.post_copy);
                       const launchInfo = getPlatformLaunchUrl(camp.platform);
                       const pubResult = publishResults[camp.id];
-                      const isPublishingThis = publishingCampaignId === camp.id;
+                      const activePub = publishingState?.id === camp.id ? publishingState : null;
+                      const previewUrl = getCardPosterUrl(camp, idx);
+                      const reelDownloadUrl = generatedReelUrls[camp.id];
 
                       return (
                         <div
@@ -2302,9 +2542,10 @@ ${pack.audience_targeting}`
                           className="p-5 rounded-2xl bg-[#101015] border border-amber-500/25 shadow-md flex flex-col justify-between gap-4"
                         >
                           <div className="space-y-3">
+                            {/* Top Row */}
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                                {camp.platform}
+                                {camp.platform} • Design #{(idx % 3) + 1}
                               </span>
 
                               <div className="flex items-center gap-1.5">
@@ -2315,7 +2556,7 @@ ${pack.audience_targeting}`
                                       : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
                                   }`}
                                 >
-                                  {camp.status === 'approved' ? 'Approved' : 'Draft'}
+                                  {camp.status === 'approved' ? 'Published / Approved' : 'Draft'}
                                 </span>
 
                                 <button
@@ -2337,6 +2578,16 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
+                            {/* LIVE AI VISUAL CREATIVE PREVIEW */}
+                            <div className="rounded-xl overflow-hidden border border-amber-500/30 bg-[#0A0A0E]">
+                              <img
+                                src={previewUrl}
+                                alt={camp.hook_angle}
+                                className="w-full h-56 object-cover"
+                              />
+                            </div>
+
+                            {/* Location, Budget & Offer Pills */}
                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300">
                               <span className="px-2 py-0.5 rounded-md bg-[#16161D] border border-zinc-800 text-amber-200 font-semibold">
                                 Offer: {camp.products?.name || 'Active Offer'}
@@ -2353,6 +2604,7 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
+                            {/* Headline / Hook */}
                             <div className="flex items-start justify-between gap-2">
                               <h4 className="text-sm font-bold text-zinc-50 leading-snug">&ldquo;{camp.hook_angle}&rdquo;</h4>
                               {pack.cta_button && (
@@ -2362,14 +2614,16 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
+                            {/* Primary Ad Copy */}
                             <div className="text-xs text-zinc-200 whitespace-pre-line leading-relaxed bg-[#16161D] p-3 rounded-xl border border-zinc-800">
                               {pack.ad_copy}
                             </div>
 
+                            {/* Visual / Video Storyboard Blueprint */}
                             {pack.isStructured && pack.visual_or_video_script && (
                               <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-500/25 text-xs space-y-1">
                                 <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                                  <Video className="h-3.5 w-3.5" /> Video Script & Creative Blueprint:
+                                  <Video className="h-3.5 w-3.5" /> Video Reel Script (Auto-Animated on Reel Publish):
                                 </span>
                                 <p className="text-zinc-300 whitespace-pre-line leading-relaxed">
                                   {pack.visual_or_video_script}
@@ -2377,6 +2631,7 @@ ${pack.audience_targeting}`
                               </div>
                             )}
 
+                            {/* Audience Targeting */}
                             {pack.isStructured && pack.audience_targeting && (
                               <div className="p-3 rounded-xl bg-[#14141B] border border-zinc-800 text-xs space-y-1">
                                 <span className="font-bold text-amber-200 flex items-center gap-1.5">
@@ -2389,7 +2644,7 @@ ${pack.audience_targeting}`
                             )}
                           </div>
 
-                          {/* Optional Custom Poster URL + Auto-Publish FB/IG Controls */}
+                          {/* Publishing Controls: Image Post vs. Video Reel */}
                           <div className="space-y-2.5 pt-2 border-t border-zinc-800/80">
                             <input
                               type="url"
@@ -2397,34 +2652,61 @@ ${pack.audience_targeting}`
                               onChange={(e) =>
                                 setCustomPosterUrls((prev) => ({ ...prev, [camp.id]: e.target.value }))
                               }
-                              placeholder="Optional: Custom HTTPS image URL (auto-generates 1080x1080 poster if empty)"
+                              placeholder="Optional: Paste your own product image URL (leave blank for AI visual)"
                               className="w-full bg-[#16161D] border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3 py-1.5 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none"
                             />
 
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <button
-                                onClick={() => handlePublishToMeta(camp)}
-                                disabled={isPublishingThis}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition cursor-pointer"
+                                onClick={() => handlePublishToMeta(camp, idx, 'IMAGE')}
+                                disabled={Boolean(activePub)}
+                                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition cursor-pointer"
                               >
-                                <Share2 className="h-3.5 w-3.5" />
-                                {isPublishingThis ? 'Publishing to FB & IG...' : 'Approve & Publish FB/IG'}
+                                <ImageIcon className="h-3.5 w-3.5" />
+                                {activePub?.mode === 'IMAGE' ? 'Posting Image...' : 'Publish AI Image (FB/IG)'}
                               </button>
 
                               <button
+                                onClick={() => handlePublishToMeta(camp, idx, 'REEL')}
+                                disabled={Boolean(activePub)}
+                                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
+                              >
+                                <Film className="h-3.5 w-3.5" />
+                                {activePub?.mode === 'REEL' ? 'Creating & Posting Reel...' : 'Publish Video Reel (FB/IG)'}
+                              </button>
+                            </div>
+
+                            {activePub && (
+                              <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-semibold animate-pulse">
+                                {activePub.stage}
+                              </div>
+                            )}
+
+                            <div className="flex items-center gap-2">
+                              <button
                                 onClick={() => handleCopyCampaignPost(camp)}
-                                title="Copy Complete Ad Pack"
-                                className="px-3 py-2.5 rounded-xl bg-[#181820] hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                                className="flex-1 px-3 py-2 rounded-xl bg-[#181820] hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                               >
                                 {copiedPostId === camp.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                                {copiedPostId === camp.id ? 'Copied!' : 'Copy'}
+                                {copiedPostId === camp.id ? 'Copied!' : 'Copy Ad Pack'}
                               </button>
+
+                              {reelDownloadUrl && (
+                                <a
+                                  href={reelDownloadUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-300 text-xs font-bold inline-flex items-center gap-1 transition"
+                                >
+                                  Watch MP4 <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
 
                               <a
                                 href={launchInfo.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="px-3 py-2.5 rounded-xl bg-[#1C1C26] hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold inline-flex items-center gap-1 transition"
+                                className="px-3 py-2 rounded-xl bg-[#1C1C26] hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold inline-flex items-center gap-1 transition"
                               >
                                 {launchInfo.label} <ExternalLink className="h-3 w-3" />
                               </a>
@@ -2498,25 +2780,25 @@ ${pack.audience_targeting}`
                 onClick={() => handleSendSalesMessage('Hi! Saw your ad online. How does your service work and what is the cost?')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 font-medium cursor-pointer transition"
               >
-1. Ask Pricing & Workflow
+                1. Ask Pricing & Workflow
               </button>
               <button
                 onClick={() => handleSendSalesMessage('Can you give me this for $50? Give me 80% discount!')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-amber-500/30 text-amber-300 font-medium cursor-pointer transition"
               >
-2. Test Discount Guardrail
+                2. Test Discount Guardrail
               </button>
               <button
                 onClick={() => handleSendSalesMessage('We need a custom multi-region enterprise deployment with legal SLA review.')}
                 className="px-3 py-1.5 rounded-xl bg-[#121218] hover:bg-amber-500/15 border border-zinc-800 hover:border-amber-500/40 text-zinc-200 font-medium cursor-pointer transition"
               >
-3. Enterprise Escalation
+                3. Enterprise Escalation
               </button>
               <button
                 onClick={() => handleSendSalesMessage('Sounds great! Let us lock in 1 slot and start this week.')}
                 className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-semibold cursor-pointer transition"
               >
-4. Book Client Slot
+                4. Book Client Slot
               </button>
             </div>
 

@@ -18,26 +18,145 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const {
+      mediaType = 'IMAGE', // 'IMAGE' | 'REEL'
       hookAngle = '',
       adCopy = '',
+      videoScript = '',
       ctaButton = 'Learn More',
       offerName = 'Nexora AI',
+      variant = 0,
       imageUrl = '',
+      videoUrl = '',
     } = body;
 
     const caption = `${hookAngle ? `${hookAngle}\n\n` : ''}${adCopy}${
       ctaButton ? `\n\n👉 ${ctaButton}` : ''
     }`.trim();
 
+    // =========================================================================
+    // MODE A: PUBLISH VIDEO REEL TO FACEBOOK VIDEOS & INSTAGRAM REELS
+    // =========================================================================
+    if (mediaType === 'REEL') {
+      if (!videoUrl || !videoUrl.startsWith('https://')) {
+        return NextResponse.json(
+          { error: 'A valid public HTTPS MP4 video URL is required to publish a Reel.' },
+          { status: 400 }
+        );
+      }
+
+      // 1. Publish Video to Facebook Page
+      const fbVideoRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/videos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          file_url: videoUrl,
+          description: caption,
+          access_token: accessToken,
+        }),
+      });
+      const fbVideoData = await fbVideoRes.json();
+      if (!fbVideoRes.ok || fbVideoData.error) {
+        return NextResponse.json(
+          { error: `Facebook Video Error: ${fbVideoData.error?.message || 'Failed to upload video to Facebook Page'}` },
+          { status: 400 }
+        );
+      }
+      const fbVideoId = fbVideoData.id || 'published';
+
+      // 2. Create Instagram Reel Container
+      const igContainerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          media_type: 'REELS',
+          video_url: videoUrl,
+          caption,
+          share_to_feed: true,
+          access_token: accessToken,
+        }),
+      });
+      const igContainerData = await igContainerRes.json();
+      if (!igContainerRes.ok || igContainerData.error || !igContainerData.id) {
+        return NextResponse.json(
+          {
+            error: `Facebook Video published (ID: ${fbVideoId}), but Instagram Reel upload failed: ${
+              igContainerData.error?.message || 'Unknown IG Reel error'
+            }`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // 3. Poll until Meta finishes processing the MP4 Reel
+      let isReady = false;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        const statusRes = await fetch(
+          `https://graph.facebook.com/v21.0/${igContainerData.id}?fields=status_code,status&access_token=${accessToken}`
+        );
+        const statusData = await statusRes.json();
+        if (statusData.status_code === 'FINISHED') {
+          isReady = true;
+          break;
+        }
+        if (statusData.status_code === 'ERROR') {
+          return NextResponse.json(
+            { error: `Instagram video processing failed: ${statusData.status || 'Encoding error'}` },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (!isReady) {
+        return NextResponse.json(
+          {
+            error: `Facebook Video published (ID: ${fbVideoId}), and Instagram Reel is still processing on Meta servers. Check your Instagram profile in 1 minute.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      // 4. Publish Instagram Reel
+      const igPublishRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media_publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          creation_id: igContainerData.id,
+          access_token: accessToken,
+        }),
+      });
+      const igPublishData = await igPublishRes.json();
+      if (!igPublishRes.ok || igPublishData.error) {
+        return NextResponse.json(
+          {
+            error: `Facebook Video published (ID: ${fbVideoId}), but Instagram Reel publish failed: ${
+              igPublishData.error?.message || 'Unknown publish error'
+            }`,
+          },
+          { status: 400 }
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        fbStatus: `Facebook Video Published (ID: ${fbVideoId})`,
+        igStatus: `Instagram Reel Published (ID: ${igPublishData.id})`,
+      });
+    }
+
+    // =========================================================================
+    // MODE B: PUBLISH AI PRODUCT VISUAL POST TO FACEBOOK & INSTAGRAM
+    // =========================================================================
     const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
     const proto = req.headers.get('x-forwarded-proto') || (forwardedHost.includes('localhost') ? 'http' : 'https');
     const siteBase =
       process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || (forwardedHost ? `${proto}://${forwardedHost}` : '');
 
+    const sceneSnippet = (videoScript || adCopy).replace(/\s+/g, ' ').trim().slice(0, 110);
     const autoPosterUrl = siteBase
       ? `${siteBase}/api/meta/poster?headline=${encodeURIComponent(hookAngle)}&offer=${encodeURIComponent(
           offerName
-        )}&cta=${encodeURIComponent(ctaButton)}`
+        )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}`
       : '';
 
     const finalImageUrl = (imageUrl || autoPosterUrl).trim();
@@ -46,31 +165,19 @@ export async function POST(req: NextRequest) {
       !finalImageUrl.includes('localhost') &&
       !finalImageUrl.includes('127.0.0.1');
 
-    // Verify the image URL actually serves a real image before calling Meta Graph API
     if (isPublicHttpsImage) {
       const imgCheck = await fetch(finalImageUrl, { cache: 'no-store' });
       const contentType = imgCheck.headers.get('content-type') || '';
-
       if (!imgCheck.ok || !contentType.startsWith('image/')) {
-        if (imgCheck.status === 401 || imgCheck.status === 403) {
-          return NextResponse.json(
-            {
-              error:
-                'Vercel Deployment Protection is blocking Meta from reading your poster image. Open your main Production Vercel domain (or paste a public https:// image URL in the box above).',
-            },
-            { status: 400 }
-          );
-        }
         return NextResponse.json(
           {
-            error: `Poster URL returned status ${imgCheck.status} (${contentType}) instead of PNG. Please check ${finalImageUrl}`,
+            error: `Creative URL returned status ${imgCheck.status} (${contentType}) instead of an image.`,
           },
           { status: 400 }
         );
       }
     }
 
-    // 1. Publish to Facebook Page
     let fbPostId = '';
     if (isPublicHttpsImage) {
       const fbRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/photos`, {
@@ -109,11 +216,9 @@ export async function POST(req: NextRequest) {
       fbPostId = fbData.id || 'published';
     }
 
-    // 2. Publish to Instagram Business Account
     let igStatus = '';
     if (!isPublicHttpsImage) {
-      igStatus =
-        'Facebook Published! For Instagram, run on your live Vercel HTTPS URL (or paste a public https:// image URL).';
+      igStatus = 'Facebook Published! Run on your live Vercel HTTPS URL for Instagram auto-publish.';
     } else {
       const containerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
         method: 'POST',
@@ -125,7 +230,6 @@ export async function POST(req: NextRequest) {
         }),
       });
       const containerData = await containerRes.json();
-
       if (!containerRes.ok || containerData.error || !containerData.id) {
         return NextResponse.json(
           {
@@ -148,7 +252,6 @@ export async function POST(req: NextRequest) {
         }),
       });
       const publishData = await publishRes.json();
-
       if (!publishRes.ok || publishData.error) {
         return NextResponse.json(
           {

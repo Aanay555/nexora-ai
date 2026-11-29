@@ -1,0 +1,61 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+
+export async function POST(req: NextRequest) {
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const supabaseKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+    if (!supabaseUrl || !supabaseKey) {
+      return NextResponse.json(
+        { error: 'Missing Supabase credentials for video hosting.' },
+        { status: 400 }
+      );
+    }
+
+    const formData = await req.formData();
+    const file = formData.get('video') as File | null;
+    if (!file) {
+      return NextResponse.json({ error: 'No MP4 video file received.' }, { status: 400 });
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey);
+    const bucketName = 'nexora-reels';
+
+    // Ensure public bucket exists
+    const { data: buckets } = await supabase.storage.listBuckets();
+    if (!buckets?.some((b) => b.name === bucketName)) {
+      await supabase.storage.createBucket(bucketName, { public: true });
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const filePath = `reel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.mp4`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(bucketName)
+      .upload(filePath, buffer, {
+        contentType: 'video/mp4',
+        upsert: true,
+      });
+
+    if (uploadError) {
+      return NextResponse.json(
+        { error: `Supabase Storage upload failed: ${uploadError.message}` },
+        { status: 400 }
+      );
+    }
+
+    const { data: publicUrlData } = supabase.storage.from(bucketName).getPublicUrl(filePath);
+
+    return NextResponse.json({
+      success: true,
+      videoUrl: publicUrlData.publicUrl,
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unexpected upload error';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
