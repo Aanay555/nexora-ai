@@ -29,10 +29,10 @@ export async function POST(req: NextRequest) {
       ctaButton ? `\n\n👉 ${ctaButton}` : ''
     }`.trim();
 
-    // Determine public HTTPS image URL (custom URL or built-in 1080x1080 poster)
     const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
     const proto = req.headers.get('x-forwarded-proto') || (forwardedHost.includes('localhost') ? 'http' : 'https');
-    const siteBase = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || (forwardedHost ? `${proto}://${forwardedHost}` : '');
+    const siteBase =
+      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || (forwardedHost ? `${proto}://${forwardedHost}` : '');
 
     const autoPosterUrl = siteBase
       ? `${siteBase}/api/meta/poster?headline=${encodeURIComponent(hookAngle)}&offer=${encodeURIComponent(
@@ -45,6 +45,30 @@ export async function POST(req: NextRequest) {
       finalImageUrl.startsWith('https://') &&
       !finalImageUrl.includes('localhost') &&
       !finalImageUrl.includes('127.0.0.1');
+
+    // Verify the image URL actually serves a real image before calling Meta Graph API
+    if (isPublicHttpsImage) {
+      const imgCheck = await fetch(finalImageUrl, { cache: 'no-store' });
+      const contentType = imgCheck.headers.get('content-type') || '';
+
+      if (!imgCheck.ok || !contentType.startsWith('image/')) {
+        if (imgCheck.status === 401 || imgCheck.status === 403) {
+          return NextResponse.json(
+            {
+              error:
+                'Vercel Deployment Protection is blocking Meta from reading your poster image. Open your main Production Vercel domain (or paste a public https:// image URL in the box above).',
+            },
+            { status: 400 }
+          );
+        }
+        return NextResponse.json(
+          {
+            error: `Poster URL returned status ${imgCheck.status} (${contentType}) instead of PNG. Please check ${finalImageUrl}`,
+          },
+          { status: 400 }
+        );
+      }
+    }
 
     // 1. Publish to Facebook Page
     let fbPostId = '';
@@ -113,8 +137,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Brief pause so Meta finishes processing the image container
-      await new Promise((resolve) => setTimeout(resolve, 2500));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
       const publishRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media_publish`, {
         method: 'POST',

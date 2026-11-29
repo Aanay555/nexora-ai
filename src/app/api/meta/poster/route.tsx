@@ -3,9 +3,18 @@ import { NextRequest } from 'next/server';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const headline = (searchParams.get('headline') || 'Transform Your Business with Nexora AI').slice(0, 110);
-  const offer = (searchParams.get('offer') || 'Nexora AI Growth System').slice(0, 50);
-  const cta = (searchParams.get('cta') || 'Book Now').slice(0, 28);
+  const headline = (searchParams.get('headline') || 'Transform Your Business with Nexora AI')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 110);
+  const offer = (searchParams.get('offer') || 'Nexora AI Growth System')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 50);
+  const cta = (searchParams.get('cta') || 'Book Now')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 28);
 
   return new ImageResponse(
     (
@@ -46,6 +55,7 @@ export async function GET(req: NextRequest) {
           </div>
           <div
             style={{
+              display: 'flex',
               color: '#F59E0B',
               fontSize: '26px',
               fontWeight: 800,
@@ -65,16 +75,18 @@ export async function GET(req: NextRequest) {
         >
           <div
             style={{
-              fontSize: '64px',
+              display: 'flex',
+              fontSize: '62px',
               fontWeight: 800,
-              lineHeight: 1.18,
+              lineHeight: 1.2,
               color: '#FEF3C7',
             }}
           >
-            “{headline}”
+            {`"${headline}"`}
           </div>
           <div
             style={{
+              display: 'flex',
               fontSize: '30px',
               color: '#D4D4D8',
               lineHeight: 1.4,
@@ -89,12 +101,15 @@ export async function GET(req: NextRequest) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '2px solid rgba(245, 158, 11, 0.3)',
+            borderTopWidth: '2px',
+            borderTopStyle: 'solid',
+            borderTopColor: 'rgba(245, 158, 11, 0.35)',
             paddingTop: '40px',
           }}
         >
           <div
             style={{
+              display: 'flex',
               padding: '20px 44px',
               borderRadius: '20px',
               background: 'linear-gradient(90deg, #FCD34D 0%, #F59E0B 100%)',
@@ -103,10 +118,11 @@ export async function GET(req: NextRequest) {
               fontWeight: 800,
             }}
           >
-            {cta} →
+            {`${cta} ->`}
           </div>
           <div
             style={{
+              display: 'flex',
               fontSize: '24px',
               color: '#A1A1AA',
             }}
