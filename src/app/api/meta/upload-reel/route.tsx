@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -10,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(
-        { error: 'Missing Supabase credentials for video hosting.' },
+        { error: 'Missing Supabase credentials in environment variables.' },
         { status: 400 }
       );
     }
@@ -24,7 +26,6 @@ export async function POST(req: NextRequest) {
     const supabase = createClient(supabaseUrl, supabaseKey);
     const bucketName = 'nexora-reels';
 
-    // Ensure public bucket exists
     const { data: buckets } = await supabase.storage.listBuckets();
     if (!buckets?.some((b) => b.name === bucketName)) {
       await supabase.storage.createBucket(bucketName, { public: true });

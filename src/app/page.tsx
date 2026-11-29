@@ -366,7 +366,7 @@ function wrapCanvasText(
   return lines;
 }
 
-// Automatically renders a 9:16 (720x1280) H.264 MP4 Video Reel from the card's Video Script + AI Visual
+// Automatically renders a lightweight 9:16 (720x1280, ~800 KB) H.264 MP4 Video Reel from the card's Video Script + AI Visual
 async function buildAnimatedReelMp4(params: {
   offerName: string;
   headline: string;
@@ -380,8 +380,8 @@ async function buildAnimatedReelMp4(params: {
 
   const width = 720;
   const height = 1280;
-  const fps = 30;
-  const durationSec = 7;
+  const fps = 24;
+  const durationSec = 6;
   const totalFrames = fps * durationSec;
 
   const canvas = document.createElement('canvas');
@@ -436,7 +436,7 @@ async function buildAnimatedReelMp4(params: {
     codec: 'avc1.42001f',
     width,
     height,
-    bitrate: 2_500_000,
+    bitrate: 1_100_000,
     framerate: fps,
   });
 
@@ -533,7 +533,7 @@ async function buildAnimatedReelMp4(params: {
       timestamp: Math.round((frameIdx * 1_000_000) / fps),
       duration: Math.round(1_000_000 / fps),
     });
-    encoder.encode(frame, { keyFrame: frameIdx % 30 === 0 });
+    encoder.encode(frame, { keyFrame: frameIdx % fps === 0 });
     frame.close();
   }
 
@@ -1417,7 +1417,15 @@ export default function NexoraCommandCenter() {
           method: 'POST',
           body: fd,
         });
-        const uploadData = await uploadRes.json();
+        const uploadRaw = await uploadRes.text();
+        let uploadData: { videoUrl?: string; error?: string } = {};
+        try {
+          uploadData = JSON.parse(uploadRaw);
+        } catch {
+          throw new Error(
+            `Reel upload route returned HTTP ${uploadRes.status} instead of JSON. Make sure app/api/meta/upload-reel/route.ts is pushed to GitHub.`
+          );
+        }
         if (!uploadRes.ok || !uploadData.videoUrl) {
           throw new Error(uploadData.error || 'Failed to upload MP4 Reel');
         }
@@ -1430,7 +1438,7 @@ export default function NexoraCommandCenter() {
         mode,
         stage:
           mode === 'REEL'
-            ? 'Publishing Reel to Facebook & Instagram (takes ~10s)...'
+            ? 'Publishing Reel to Facebook & Instagram (takes ~15s)...'
             : 'Publishing AI Creative to Facebook & Instagram...',
       });
 
@@ -1451,7 +1459,13 @@ export default function NexoraCommandCenter() {
           videoUrl: uploadedVideoUrl,
         }),
       });
-      const data = await res.json();
+      const pubRaw = await res.text();
+      let data: { success?: boolean; fbStatus?: string; igStatus?: string; error?: string } = {};
+      try {
+        data = JSON.parse(pubRaw);
+      } catch {
+        throw new Error(`Meta publish route returned HTTP ${res.status}: ${pubRaw.slice(0, 120)}`);
+      }
 
       if (res.ok && data.success) {
         if (!camp.id.startsWith('demo-')) {

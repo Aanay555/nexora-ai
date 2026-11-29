@@ -1,5 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const maxDuration = 60;
+
+async function safeMetaJson(res: Response) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {
+      error: {
+        message: `Meta API returned non-JSON response (HTTP ${res.status}): ${text.slice(0, 140)}`,
+      },
+    };
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const pageId = process.env.META_PAGE_ID?.trim();
@@ -18,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const {
-      mediaType = 'IMAGE', // 'IMAGE' | 'REEL'
+      mediaType = 'IMAGE',
       hookAngle = '',
       adCopy = '',
       videoScript = '',
@@ -54,7 +69,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const fbVideoData = await fbVideoRes.json();
+      const fbVideoData = await safeMetaJson(fbVideoRes);
       if (!fbVideoRes.ok || fbVideoData.error) {
         return NextResponse.json(
           { error: `Facebook Video Error: ${fbVideoData.error?.message || 'Failed to upload video to Facebook Page'}` },
@@ -75,7 +90,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const igContainerData = await igContainerRes.json();
+      const igContainerData = await safeMetaJson(igContainerRes);
       if (!igContainerRes.ok || igContainerData.error || !igContainerData.id) {
         return NextResponse.json(
           {
@@ -89,12 +104,12 @@ export async function POST(req: NextRequest) {
 
       // 3. Poll until Meta finishes processing the MP4 Reel
       let isReady = false;
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 15; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 2500));
         const statusRes = await fetch(
           `https://graph.facebook.com/v21.0/${igContainerData.id}?fields=status_code,status&access_token=${accessToken}`
         );
-        const statusData = await statusRes.json();
+        const statusData = await safeMetaJson(statusRes);
         if (statusData.status_code === 'FINISHED') {
           isReady = true;
           break;
@@ -125,7 +140,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const igPublishData = await igPublishRes.json();
+      const igPublishData = await safeMetaJson(igPublishRes);
       if (!igPublishRes.ok || igPublishData.error) {
         return NextResponse.json(
           {
@@ -189,7 +204,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const fbData = await fbRes.json();
+      const fbData = await safeMetaJson(fbRes);
       if (!fbRes.ok || fbData.error) {
         return NextResponse.json(
           { error: `Facebook Error: ${fbData.error?.message || 'Failed to publish photo to Facebook Page'}` },
@@ -206,7 +221,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const fbData = await fbRes.json();
+      const fbData = await safeMetaJson(fbRes);
       if (!fbRes.ok || fbData.error) {
         return NextResponse.json(
           { error: `Facebook Error: ${fbData.error?.message || 'Failed to publish post to Facebook Page'}` },
@@ -229,7 +244,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const containerData = await containerRes.json();
+      const containerData = await safeMetaJson(containerRes);
       if (!containerRes.ok || containerData.error || !containerData.id) {
         return NextResponse.json(
           {
@@ -251,7 +266,7 @@ export async function POST(req: NextRequest) {
           access_token: accessToken,
         }),
       });
-      const publishData = await publishRes.json();
+      const publishData = await safeMetaJson(publishRes);
       if (!publishRes.ok || publishData.error) {
         return NextResponse.json(
           {
