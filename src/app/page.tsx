@@ -41,6 +41,7 @@ import {
   ShieldCheck,
   Zap,
   Home,
+  Share2,
 } from 'lucide-react';
 
 type Product = {
@@ -195,22 +196,22 @@ const DEMO_STEPS = [
       summary: 'Generate localized ad copy, video scripts, and audience targeting for WhatsApp, TikTok, Meta & Google.',
       highlights: [
         'Supports WhatsApp, TikTok, Facebook, Instagram, YouTube & Google.',
-        '1-click copy and direct launch to Ads Manager.',
+        '1-click auto-publish directly to Facebook Page & Instagram.',
       ],
       narration:
-        'Now we are in Tab 2, the Paid Ads and Content Studio. Pick your offer, choose WhatsApp, TikTok, Facebook, YouTube, or Google, set your target location and daily budget, and Nexora AI generates three complete ad packs with hooks, video scripts, and targeting.',
+        'Now we are in Tab 2, the Paid Ads and Content Studio. Pick your offer, choose WhatsApp, TikTok, Facebook, YouTube, or Google, set your target location and daily budget, and Nexora AI generates three complete ad packs and publishes directly to Facebook and Instagram.',
     },
     ur: {
       title: 'Tab 2: Multi-Channel Paid Ads & Script Studio',
       summary: 'WhatsApp, TikTok, Facebook, YouTube aur Google ke liye mukammal ad copy aur video script tayyar karein.',
       highlights: [
         'Har platform ke mutabiq headline, ad copy aur video script.',
-        '1-click mein copy karein ya seedha Ads Manager kholein.',
+        '1-click mein seedha Facebook Page aur Instagram par live post karein.',
       ],
       narrationUrdu:
-        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں اپنی پروڈکٹ، پلیٹ فارم، لوکیشن اور بجٹ منتخب کریں۔ نیکسورا اے آئی واٹس ایپ، ٹک ٹاک، فیس بک اور یوٹیوب کے لیے مکمل ایڈ کاپی، ویڈیو اسکرپٹ اور آڈینس ٹارگٹنگ تیار کر دیتا ہے۔',
+        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں اپنی پروڈکٹ، پلیٹ فارم، لوکیشن اور بجٹ منتخب کریں۔ نیکسورا اے آئی مکمل ایڈ کاپی، ویڈیو اسکرپٹ اور آڈینس ٹارگٹنگ تیار کر کے ایک کلک میں فیس بک اور انسٹاگرام پر لائیو پوسٹ کر دیتا ہے۔',
       narrationDesi:
-        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ अपनी प्रोडक्ट, प्लेटफॉर्म, लोकेशन और बजट चुनें। नेक्सोरा एआई व्हाट्सऐप, टिक टॉक, फ़ेसबुक और यूट्यूब के लिए मुकम्मल ऐड कॉपी, वीडियो स्क्रिप्ट और ऑडियंस टारगेटिंग तैयार कर देता है।',
+        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ अपनी प्रोडक्ट, प्लेटफॉर्म, लोकेशन और बजट चुनें। नेक्सोरा एआई मुकम्मल ऐड कॉपी, वीडियो स्क्रिप्ट और ऑडियंस टारगेटिंग तैयार करके एक क्लिक में फ़ेसबुक और इंस्टाग्राम पर लाइव पोस्ट कर देता है।',
     },
   },
   {
@@ -392,7 +393,7 @@ export default function NexoraCommandCenter() {
   const [products, setProducts] = useState<Product[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<string>('');
-  const [platform, setPlatform] = useState<string>('WhatsApp Marketing & Click-to-Chat');
+  const [platform, setPlatform] = useState<string>('Facebook & Instagram Ads');
   const [targetLocation, setTargetLocation] = useState<string>('Pakistan (Karachi, Lahore, Islamabad)');
   const [customLocation, setCustomLocation] = useState<string>('');
   const [dailyBudget, setDailyBudget] = useState<string>('20');
@@ -401,7 +402,14 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Interactive Guided Demo Tour State (Default: English, Synced with Urdu/Desi)
+  // Meta FB & IG Auto-Publish States
+  const [publishingCampaignId, setPublishingCampaignId] = useState<string | null>(null);
+  const [customPosterUrls, setCustomPosterUrls] = useState<Record<string, string>>({});
+  const [publishResults, setPublishResults] = useState<
+    Record<string, { success: boolean; fbStatus?: string; igStatus?: string; error?: string }>
+  >({});
+
+  // Interactive Guided Demo Tour State
   const [isDemoPlaying, setIsDemoPlaying] = useState(false);
   const [isDemoPaused, setIsDemoPaused] = useState(false);
   const [isVoiceMuted, setIsVoiceMuted] = useState(false);
@@ -428,7 +436,7 @@ export default function NexoraCommandCenter() {
     telemetry: { reasoning: string; tokens_used: number; latency_ms: number } | null;
   } | null>(null);
 
-  // Pagination States (5 items per page across Offers, Campaigns, and X-Ray Logs)
+  // Pagination States
   const [offersPage, setOffersPage] = useState(1);
   const [campaignsPage, setCampaignsPage] = useState(1);
   const [logsPage, setLogsPage] = useState(1);
@@ -556,7 +564,6 @@ export default function NexoraCommandCenter() {
     }
   }, [isDemoPaused, isDemoPlaying]);
 
-  // Interactive Demo Auto-Play + Synced English / Urdu Voice Narration
   useEffect(() => {
     if (!isDemoPlaying) return;
 
@@ -880,7 +887,7 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Pagination calculations (5 per page)
+  // Pagination calculations
   const totalOfferPages = Math.max(1, Math.ceil(products.length / ITEMS_PER_PAGE));
   const totalCampaignPages = Math.max(1, Math.ceil(campaigns.length / ITEMS_PER_PAGE));
   const totalLogPages = Math.max(1, Math.ceil(logs.length / ITEMS_PER_PAGE));
@@ -912,7 +919,6 @@ export default function NexoraCommandCenter() {
     logsPage * ITEMS_PER_PAGE
   );
 
-  // Admin PIN Guard Helper
   function runWithAdminAuth(action: () => void) {
     if (isAdminUnlocked) {
       action();
@@ -1162,10 +1168,70 @@ export default function NexoraCommandCenter() {
         body: JSON.stringify({ campaignId, status: 'approved' }),
       });
       if (res.ok) {
-        setCampaigns(campaigns.map((c) => (c.id === campaignId ? { ...c, status: 'approved' } : c)));
+        setCampaigns((prev) => prev.map((c) => (c.id === campaignId ? { ...c, status: 'approved' } : c)));
       }
     } catch (err) {
       console.error('Approval failed:', err);
+    }
+  }
+
+  // Approve & Live Auto-Publish to Facebook Page & Instagram Business Account
+  async function handlePublishToMeta(camp: Campaign) {
+    const pack = parseAdPack(camp.post_copy);
+    setPublishingCampaignId(camp.id);
+    setPublishResults((prev) => {
+      const next = { ...prev };
+      delete next[camp.id];
+      return next;
+    });
+
+    try {
+      const res = await fetch('/api/meta/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campaignId: camp.id,
+          platform: camp.platform,
+          hookAngle: camp.hook_angle,
+          adCopy: pack.ad_copy,
+          ctaButton: pack.cta_button,
+          offerName: camp.products?.name || selectedProduct?.name || 'Nexora AI',
+          imageUrl: customPosterUrls[camp.id]?.trim() || '',
+        }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        if (!camp.id.startsWith('demo-')) {
+          await handleApproveCampaign(camp.id);
+        }
+        setPublishResults((prev) => ({
+          ...prev,
+          [camp.id]: {
+            success: true,
+            fbStatus: data.fbStatus,
+            igStatus: data.igStatus,
+          },
+        }));
+      } else {
+        setPublishResults((prev) => ({
+          ...prev,
+          [camp.id]: {
+            success: false,
+            error: data.error || 'Meta publishing failed. Check your token & permissions.',
+          },
+        }));
+      }
+    } catch (err) {
+      setPublishResults((prev) => ({
+        ...prev,
+        [camp.id]: {
+          success: false,
+          error: 'Network error while connecting to /api/meta/publish.',
+        },
+      }));
+    } finally {
+      setPublishingCampaignId(null);
     }
   }
 
@@ -1464,16 +1530,14 @@ ${pack.audience_targeting}`
       : paginatedLogs;
 
   // =========================================================================
-  // EXECUTIVE SYSTEM COVER SCREEN (Highlights System Name, Purpose & Modules)
+  // EXECUTIVE SYSTEM COVER SCREEN
   // =========================================================================
   if (showCover && !isClientMode) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#050507] via-[#0B0B10] to-[#171209] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans">
-        {/* Ambient Golden Glow Orbs */}
         <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-amber-500/12 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 right-0 w-[450px] h-[350px] rounded-full bg-yellow-500/8 blur-3xl" />
 
-        {/* Top Cover Navigation Bar */}
         <header className="max-w-6xl w-full mx-auto px-6 pt-6 pb-4 flex items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3.5">
             <NexoraLogo />
@@ -1532,7 +1596,6 @@ ${pack.audience_targeting}`
           </div>
         </header>
 
-        {/* Center Cover Hero & Purpose Showcase */}
         <section className="max-w-6xl w-full mx-auto px-6 py-8 md:py-12 space-y-10 relative z-10">
           <div className="max-w-3xl mx-auto text-center space-y-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/12 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide uppercase">
@@ -1555,7 +1618,6 @@ ${pack.audience_targeting}`
               Built for e-commerce brands, service founders, and agencies — configure any product or offer once, generate multi-channel campaigns for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads, protect discount margins, and lock in client slots automatically.
             </p>
 
-            {/* Primary Action Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <button
                 type="button"
@@ -1613,7 +1675,6 @@ ${pack.audience_targeting}`
             </div>
           </div>
 
-          {/* 4 Core Purpose & Capability Pillars */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div
               onClick={() => {
@@ -1649,7 +1710,7 @@ ${pack.audience_targeting}`
               </div>
               <h3 className="text-base font-bold text-amber-50">Multi-Channel Ad Studio</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Generates localized ad copy, video scripts, and audience targeting for WhatsApp, TikTok, Meta, YouTube & Google.
+                Generates localized ad copy, video scripts, and auto-publishes directly to Facebook & Instagram in one click.
               </p>
             </div>
 
@@ -1692,7 +1753,6 @@ ${pack.audience_targeting}`
             </div>
           </div>
 
-          {/* Live System Telemetry Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#0E0E14]/90 border border-amber-500/25 text-center">
             <div>
               <span className="text-xl font-extrabold text-amber-300 block">{products.length}</span>
@@ -1713,7 +1773,6 @@ ${pack.audience_targeting}`
           </div>
         </section>
 
-        {/* Bottom Cover Footer */}
         <footer className="max-w-6xl w-full mx-auto px-6 py-5 border-t border-amber-500/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 relative z-10">
           <span>Nexora AI • Autonomous Revenue, Marketing & Sales Command Center</span>
           <span className="text-amber-400/80 font-medium">Next.js • Supabase • Gemini Multi-Agent Orchestration</span>
@@ -1724,7 +1783,6 @@ ${pack.audience_targeting}`
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#060608] via-[#0B0B0F] to-[#13100A] text-zinc-100 flex flex-col md:flex-row font-sans">
-      {/* Left Sidebar — Hidden in Clean Client Mode (?client=true) */}
       {!isClientMode && (
         <aside className="w-full md:w-72 bg-[#0B0B0E]/95 backdrop-blur-md border-b md:border-b-0 md:border-r border-amber-500/25 p-5 flex flex-col justify-between shrink-0 shadow-2xl">
           <div>
@@ -1778,7 +1836,6 @@ ${pack.audience_targeting}`
               </button>
             </div>
 
-            {/* SYNCED VOICE LANGUAGE SWITCH + PLAY DEMO BUTTON IN SIDEBAR */}
             <div className="mb-5 space-y-1.5">
               <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141419] border border-amber-500/30">
                 <button
@@ -1907,9 +1964,7 @@ ${pack.audience_targeting}`
         </aside>
       )}
 
-      {/* Main Content Area */}
       <main className="flex-1 p-6 md:p-8 pb-16 overflow-y-auto">
-        {/* Clean Client-Only Top Bar (?client=true) */}
         {isClientMode && (
           <div className="max-w-6xl mx-auto mb-6 p-4 rounded-2xl bg-[#101015]/95 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3">
@@ -2092,7 +2147,7 @@ ${pack.audience_targeting}`
               <div>
                 <h2 className="text-2xl font-bold text-amber-50">Paid Ads & Multi-Channel Content Studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Generate localized ad copy, video scripts, and audience targeting for WhatsApp, TikTok, Facebook, YouTube & Google.
+                  Generate localized ad copy, video scripts, and 1-click auto-publish directly to Facebook Page & Instagram.
                 </p>
               </div>
               <button
@@ -2129,14 +2184,14 @@ ${pack.audience_targeting}`
                     onChange={(e) => setPlatform(e.target.value)}
                     className="w-full bg-[#16161D] border border-amber-500/35 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 font-medium focus:outline-none focus:border-amber-400"
                   >
+                    <option value="Facebook & Instagram Ads" className="bg-[#16161D]">
+                      Facebook & Instagram Ads
+                    </option>
                     <option value="WhatsApp Marketing & Click-to-Chat" className="bg-[#16161D]">
                       WhatsApp Marketing & Status Ads
                     </option>
                     <option value="TikTok Video Ads" className="bg-[#16161D]">
                       TikTok Video Ads (Short Reel)
-                    </option>
-                    <option value="Facebook & Instagram Ads" className="bg-[#16161D]">
-                      Facebook & Instagram Ads
                     </option>
                     <option value="YouTube Video Ads" className="bg-[#16161D]">
                       YouTube Video Ads (30s Script)
@@ -2191,7 +2246,7 @@ ${pack.audience_targeting}`
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-500/15">
                 <p className="text-xs text-zinc-400">
-                  Generates 3 product-tailored ad variations with hooks, primary copy, video script & audience targeting.
+                  Generates 3 product-tailored ad variations ready for 1-click publishing to Facebook Page & Instagram.
                 </p>
                 <button
                   onClick={handleRunMarketingAgent}
@@ -2238,6 +2293,8 @@ ${pack.audience_targeting}`
                     {campaignsToDisplay.map((camp) => {
                       const pack = parseAdPack(camp.post_copy);
                       const launchInfo = getPlatformLaunchUrl(camp.platform);
+                      const pubResult = publishResults[camp.id];
+                      const isPublishingThis = publishingCampaignId === camp.id;
 
                       return (
                         <div
@@ -2245,7 +2302,6 @@ ${pack.audience_targeting}`
                           className="p-5 rounded-2xl bg-[#101015] border border-amber-500/25 shadow-md flex flex-col justify-between gap-4"
                         >
                           <div className="space-y-3">
-                            {/* Top Row: Platform + Status + Edit/Delete */}
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                 {camp.platform}
@@ -2255,7 +2311,7 @@ ${pack.audience_targeting}`
                                 <span
                                   className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                                     camp.status === 'approved'
-                                      ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
+                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
                                       : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
                                   }`}
                                 >
@@ -2281,7 +2337,6 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* Location, Budget & Offer Pills */}
                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300">
                               <span className="px-2 py-0.5 rounded-md bg-[#16161D] border border-zinc-800 text-amber-200 font-semibold">
                                 Offer: {camp.products?.name || 'Active Offer'}
@@ -2298,7 +2353,6 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
-                            {/* Headline / Hook */}
                             <div className="flex items-start justify-between gap-2">
                               <h4 className="text-sm font-bold text-zinc-50 leading-snug">&ldquo;{camp.hook_angle}&rdquo;</h4>
                               {pack.cta_button && (
@@ -2308,12 +2362,10 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
-                            {/* Primary Ad Copy */}
                             <div className="text-xs text-zinc-200 whitespace-pre-line leading-relaxed bg-[#16161D] p-3 rounded-xl border border-zinc-800">
                               {pack.ad_copy}
                             </div>
 
-                            {/* Visual / Video Storyboard Blueprint */}
                             {pack.isStructured && pack.visual_or_video_script && (
                               <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-500/25 text-xs space-y-1">
                                 <span className="font-bold text-amber-300 flex items-center gap-1.5">
@@ -2325,7 +2377,6 @@ ${pack.audience_targeting}`
                               </div>
                             )}
 
-                            {/* Audience Targeting & Keywords */}
                             {pack.isStructured && pack.audience_targeting && (
                               <div className="p-3 rounded-xl bg-[#14141B] border border-zinc-800 text-xs space-y-1">
                                 <span className="font-bold text-amber-200 flex items-center gap-1.5">
@@ -2338,39 +2389,67 @@ ${pack.audience_targeting}`
                             )}
                           </div>
 
-                          {/* Bottom Actions: Approve + Copy Ad Pack + Launch Platform */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            {camp.status === 'draft' ? (
+                          {/* Optional Custom Poster URL + Auto-Publish FB/IG Controls */}
+                          <div className="space-y-2.5 pt-2 border-t border-zinc-800/80">
+                            <input
+                              type="url"
+                              value={customPosterUrls[camp.id] || ''}
+                              onChange={(e) =>
+                                setCustomPosterUrls((prev) => ({ ...prev, [camp.id]: e.target.value }))
+                              }
+                              placeholder="Optional: Custom HTTPS image URL (auto-generates 1080x1080 poster if empty)"
+                              className="w-full bg-[#16161D] border border-zinc-800 focus:border-amber-400/60 rounded-xl px-3 py-1.5 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none"
+                            />
+
+                            <div className="flex flex-wrap items-center gap-2">
                               <button
-                                onClick={() => handleApproveCampaign(camp.id)}
-                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-gradient-to-r hover:from-amber-400 hover:to-yellow-500 hover:text-zinc-950 text-amber-300 border border-amber-400/40 text-xs font-bold transition cursor-pointer"
+                                onClick={() => handlePublishToMeta(camp)}
+                                disabled={isPublishingThis}
+                                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition cursor-pointer"
                               >
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                Approve
+                                <Share2 className="h-3.5 w-3.5" />
+                                {isPublishingThis ? 'Publishing to FB & IG...' : 'Approve & Publish FB/IG'}
                               </button>
-                            ) : (
-                              <div className="flex-1 py-2 px-3 rounded-xl bg-emerald-500/10 text-emerald-300 text-xs font-semibold text-center border border-emerald-500/30">
-                                Approved
+
+                              <button
+                                onClick={() => handleCopyCampaignPost(camp)}
+                                title="Copy Complete Ad Pack"
+                                className="px-3 py-2.5 rounded-xl bg-[#181820] hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                {copiedPostId === camp.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                                {copiedPostId === camp.id ? 'Copied!' : 'Copy'}
+                              </button>
+
+                              <a
+                                href={launchInfo.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-2.5 rounded-xl bg-[#1C1C26] hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold inline-flex items-center gap-1 transition"
+                              >
+                                {launchInfo.label} <ExternalLink className="h-3 w-3" />
+                              </a>
+                            </div>
+
+                            {pubResult && (
+                              <div
+                                className={`p-3 rounded-xl text-xs leading-relaxed border ${
+                                  pubResult.success
+                                    ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
+                                    : 'bg-red-950/60 border-red-500/50 text-red-200'
+                                }`}
+                              >
+                                {pubResult.success ? (
+                                  <div className="space-y-1">
+                                    <p className="font-bold text-emerald-300 flex items-center gap-1.5">
+                                      <CheckCircle2 className="h-4 w-4 shrink-0" /> {pubResult.fbStatus}
+                                    </p>
+                                    {pubResult.igStatus && <p className="text-emerald-200/90">{pubResult.igStatus}</p>}
+                                  </div>
+                                ) : (
+                                  <p className="font-medium">{pubResult.error}</p>
+                                )}
                               </div>
                             )}
-
-                            <button
-                              onClick={() => handleCopyCampaignPost(camp)}
-                              title="Copy Complete Ad Pack (Copy + Script + Targeting)"
-                              className="px-3 py-2 rounded-xl bg-[#181820] hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                            >
-                              {copiedPostId === camp.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                              {copiedPostId === camp.id ? 'Copied!' : 'Copy Ad Pack'}
-                            </button>
-
-                            <a
-                              href={launchInfo.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-3 py-2 rounded-xl bg-[#1C1C26] hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 text-xs font-bold inline-flex items-center gap-1 transition"
-                            >
-                              {launchInfo.label} <ExternalLink className="h-3 w-3" />
-                            </a>
                           </div>
                         </div>
                       );
@@ -2390,7 +2469,7 @@ ${pack.audience_targeting}`
           </div>
         )}
 
-        {/* TAB 3: CLIENT DM CLOSER + LIVE X-RAY (Shown in both Admin Tab 3 & ?client=true) */}
+        {/* TAB 3: CLIENT DM CLOSER + LIVE X-RAY */}
         {(isClientMode || activeTab === 'sales') && (
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -2442,7 +2521,6 @@ ${pack.audience_targeting}`
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-              {/* Left 3 Cols: Client DM Chat */}
               <div className="lg:col-span-3 rounded-2xl bg-[#101015] border border-amber-500/30 shadow-xl flex flex-col h-[520px]">
                 <div className="p-4 border-b border-amber-500/20 bg-[#15151C] rounded-t-2xl flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -2527,7 +2605,6 @@ ${pack.audience_targeting}`
                 </form>
               </div>
 
-              {/* Right 2 Cols: AI Decision X-Ray */}
               <div className="lg:col-span-2 rounded-2xl bg-[#101015] border border-amber-500/30 shadow-xl p-5 flex flex-col justify-between space-y-4">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
@@ -2736,7 +2813,6 @@ ${pack.audience_targeting}`
         )}
       </main>
 
-      {/* COMPACT SIDE DEMO PLAYER WIDGET (Bottom-Right Corner — Keeps Center & Scrollbar 100% Free) */}
       {isDemoPlaying && activeDemoStep && activeStepCopy && (
         <div className="fixed bottom-4 right-4 w-[320px] sm:w-[355px] z-50">
           <div className="rounded-2xl bg-[#0D0D12]/95 backdrop-blur-md border border-amber-400/75 shadow-2xl shadow-amber-500/25 p-3.5 space-y-2.5">
@@ -2867,7 +2943,6 @@ ${pack.audience_targeting}`
         </div>
       )}
 
-      {/* BUILT-IN ADMIN PIN VERIFICATION MODAL */}
       {showPinModal && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-[#111116] border border-amber-400/55 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
@@ -2928,7 +3003,6 @@ ${pack.audience_targeting}`
         </div>
       )}
 
-      {/* EDIT AD CAMPAIGN MODAL (Tab 2) */}
       {!isClientMode && editingCampaign && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-[#111116] border border-amber-400/45 rounded-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
@@ -3049,7 +3123,6 @@ ${pack.audience_targeting}`
         </div>
       )}
 
-      {/* ADD / EDIT SERVICE / OFFER MODAL (Tab 1 & Demo Step 2) */}
       {!isClientMode && showOfferModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-40">
           <div className="bg-[#111116] border border-amber-400/45 rounded-2xl max-w-xl w-full p-6 max-h-[88vh] overflow-y-auto space-y-4 shadow-2xl">
