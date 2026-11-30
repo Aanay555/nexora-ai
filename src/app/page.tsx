@@ -145,77 +145,77 @@ const DEMO_STEPS = [
     tab: 'products' as const,
     en: {
       title: 'Tab 1: Service & Offer Engine',
-      summary: 'Central business hub — pricing, slots, and discount limits sync automatically to all AI agents.',
+      summary: 'Central business hub — pricing, real product photos/videos, and discount limits sync to all agents.',
       highlights: [
-        'Stores exact package prices, available slots & discount caps.',
+        'Attach real product images & real product videos to any offer.',
         'Feeds verified service details to Ad & Sales agents.',
       ],
       narration:
-        'Welcome to Nexora AI, your autonomous sales and marketing engine. We are starting in Tab 1, the Service and Offer Engine. Every package price, available slot, and discount limit you set here automatically updates all AI agents so they always quote accurate details.',
+        'Welcome to Nexora AI, your autonomous sales and marketing engine. We are starting in Tab 1, the Service and Offer Engine. Every package price, real product photo, product video, and discount limit you set here automatically syncs to all AI agents.',
     },
     ur: {
       title: 'Tab 1: Service & Offer Engine (Easy Urdu)',
-      summary: 'Yeh aapke business ka main brain hai — yahan set ki gayi price, slots aur rules har AI agent ko khud mil jate hain.',
+      summary: 'Yeh aapke business ka main brain hai — yahan set ki gayi price, real product media aur rules har agent ko milte hain.',
       highlights: [
-        'Har service ki package price, available slots aur max discount save rehta hai.',
+        'Har product ke saath uski real photo aur real video save kar sakte hain.',
         'Tamam AI agents isi verified data se sahi maloomat dete hain.',
       ],
       narrationUrdu:
-        'نیکسورا اے آئی میں خوش آمدید۔ ابھی ہم ٹیب ون یعنی سروس اور آفر انجن میں ہیں۔ یہ آپ کے کاروبار کا مین برین ہے۔ آپ یہاں جو بھی قیمت، دستیاب سلاٹس اور ڈسکاؤنٹ کی حد سیٹ کرتے ہیں، وہ خود بخود تمام اے آئی ایجنٹس کو مل جاتی ہے تاکہ وہ ہمیشہ صحیح معلومات دیں۔',
+        'نیکسورا اے آئی میں خوش آمدید۔ ابھی ہم ٹیب ون یعنی سروس اور آفر انجن میں ہیں۔ یہ آپ کے کاروبار کا مین برین ہے۔ آپ یہاں جو بھی قیمت، پروڈکٹ کی اصل تصویر، ویڈیو اور ڈسکاؤنٹ کی حد سیٹ کرتے ہیں، وہ خود بخود تمام اے آئی ایجنٹس کو مل جاتی ہے۔',
       narrationDesi:
-        'नेक्सोरा एआई में खुश आमदीद। अभी हम टैब वन यानी सर्विस और ऑफर इंजन में हैं। यह आपके कारोबार का मेन ब्रेन है। आप यहाँ जो भी कीमत, उपलब्ध स्लॉट्स और डिस्काउंट की हद सेट करते हैं, वह खुद ब खुद तमाम एआई एजेंट्स को मिल जाती है ताकि वह हमेशा सही मालूमात दें।',
+        'नेक्सोरा एआई में खुश आमदीद। अभी हम टैब वन यानी सर्विस और ऑफर इंजन में हैं। यह आपके कारोबार का मेन ब्रेन है। आप यहाँ जो भी कीमत, प्रोडक्ट की असल तस्वीर, वीडियो और डिस्काउंट की हद सेट करते हैं, वह खुद ब खुद तमाम एआई एजेंट्स को मिल जाती है।',
     },
   },
   {
     stepNumber: 2,
     tab: 'products' as const,
     en: {
-      title: 'Tab 1: Adding Any Service (+ Add Offer)',
-      summary: 'Any business or agency can add unlimited services or products in seconds with custom guardrails.',
+      title: 'Tab 1: Adding Client Product & Media (+ Add Offer)',
+      summary: 'Upload real product photos & videos right inside the offer form with custom pricing guardrails.',
       highlights: [
-        'Enter price, slots, target audience & customer pain points.',
+        'Upload client product photo & real product MP4 video.',
         'Set strict AI pricing rules to protect your profit margins.',
       ],
       narration:
-        'Next, look at how easy it is to add a new offer. Clicking Add Service or Offer opens this setup form. You simply enter your package price, available slots, target audience, pain points, and strict pricing guardrails. Once saved, your AI team is immediately ready.',
+        'Next, look at how easy it is to add a client product. Clicking Add Service or Offer opens this setup form where you enter price, slots, target audience, and upload the client real product photo and real product video.',
     },
     ur: {
-      title: 'Tab 1: Nayi Service Ya Product Add Karna',
-      summary: 'Koi bhi business ya client chand seconds mein apni nayi service ya product is form se add kar sakta hai.',
+      title: 'Tab 1: Nayi Service Ya Real Product Add Karna',
+      summary: 'Client apne real product ki photo aur video is form mein upload karke foran save kar sakta hai.',
       highlights: [
-        'Price, slots, target audience aur client ke masail asani se likhein.',
+        'Real product photo aur real product video upload karein.',
         'AI ke liye sakht pricing guardrails lagayein taake munafa mehfooz rahe.',
       ],
       narrationUrdu:
-        'اب دیکھیں کہ نئی سروس شامل کرنا کتنا آسان ہے۔ ایڈ سروس بٹن دبانے سے یہ فارم کھلتا ہے۔ کوئی بھی بزنس یا کلائنٹ یہاں اپنی قیمت، سلاٹس، ٹارگٹ آڈینس اور پرائسنگ کے اصول لکھ کر محفوظ کر سکتا ہے، اور اے آئی ٹیم فوراً کام کے لیے تیار ہو جاتی ہے۔',
+        'اب دیکھیں کہ نئی پروڈکٹ شامل کرنا کتنا آسان ہے۔ ایڈ سروس بٹن دبانے سے یہ فارم کھلتا ہے جہاں کلائنٹ اپنی قیمت، تفصیلات اور اپنے پروڈکٹ کی اصل تصویر اور ویڈیو اپلوڈ کر کے محفوظ کر سکتا ہے۔',
       narrationDesi:
-        'अब देखें कि नई सर्विस शामिल करना कितना आसान है। ऐड सर्विस बटन दबाने से यह फॉर्म खुलता है। कोई भी बिज़नेस या क्लाइंट यहाँ अपनी कीमत, स्लॉट्स, टारगेट ऑडियंस और प्राइसिंग के उसूल लिख कर महफूज़ कर सकता है, और एआई टीम फ़ौरन काम के लिए तैयार हो जाती है।',
+        'अब देखें कि नई प्रोडक्ट शामिल करना कितना आसान है। ऐड सर्विस बटन दबाने से यह फॉर्म खुलता है जहाँ क्लाइंट अपनी कीमत, तफ़सीलात और अपने प्रोडक्ट की असल तस्वीर और वीडियो अपलोड करके महफ़ूज़ कर सकता है।',
     },
   },
   {
     stepNumber: 3,
     tab: 'marketing' as const,
     en: {
-      title: 'Tab 2: Client Product Visual & Voiceover Reel Studio',
-      summary: 'Upload your product photo, write your custom script, and create 15-second voiceover reels.',
+      title: 'Tab 2: Client Real Product Media & Voiceover Reel Studio',
+      summary: 'Use your real product photo & real product video or generate AI voiceover reels for FB & IG.',
       highlights: [
-        'Upload your real product photo or describe any product to generate visuals.',
-        'Customize the video script and render 15-second spoken-voiceover Reels.',
+        'Upload real product photos & real product videos anytime.',
+        'Publish directly to Facebook Page & Instagram Reels in 1 click.',
       ],
       narration:
-        'Now we are in Tab 2, the Paid Ads and Content Studio. Clients can upload their own product photo, customize their video script, and generate 15-second commercial video reels with spoken AI voiceover before publishing to Facebook and Instagram.',
+        'Now we are in Tab 2, the Paid Ads and Content Studio. Clients can upload their real product photo and real product video, customize their script, or render a fifteen-second voiceover reel before publishing directly to Facebook and Instagram.',
     },
     ur: {
-      title: 'Tab 2: Client Product Visual & Voiceover Reel Studio',
-      summary: 'Apne product ki photo upload karein, apna script likhein, aur 15-second ki awaz wali video reel banayein.',
+      title: 'Tab 2: Client Real Product Media & Voiceover Reel Studio',
+      summary: 'Apni real product photo aur real product video upload karein ya AI voiceover reel bana kar FB/IG par post karein.',
       highlights: [
-        'Client khud apne product ki photo upload kar sakta hai ya AI se banwa sakta hai.',
-        'Apna custom video script likh kar 15-second ki voiceover Reel banayein.',
+        'Real product photo aur real product video seedha FB aur IG par post karein.',
+        'Ya real product photo se 15-second ki AI voiceover reel banayein.',
       ],
       narrationUrdu:
-        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں کلائنٹ اپنے پروڈکٹ کی اصل تصویر اپلوڈ کر سکتا ہے، اپنا ویڈیو اسکرپٹ لکھ سکتا ہے، اور پندرہ سیکنڈ کی آواز والی کمرشل ویڈیو ریل تیار کر کے فیس بک اور انسٹاگرام پر پوسٹ کر سکتا ہے۔',
+        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں کلائنٹ اپنے پروڈکٹ کی اصل تصویر اور اصل ویڈیو اپلوڈ کر کے سیدھا فیس بک اور انسٹاگرام پر پوسٹ کر سکتا ہے یا اے آئی وائس اوور ریل بنا سکتا ہے۔',
       narrationDesi:
-        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ क्लाइंट अपने प्रोडक्ट की असल तस्वीर अपलोड कर सकता है, अपना वीडियो स्क्रिप्ट लिख सकता है, और पंद्रह सेकंड की आवाज़ वाली कमर्शियल वीडियो रील तैयार करके फ़ेसबुक और इंस्टाग्राम पर पोस्ट कर सकता है।',
+        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ क्लाइंट अपने प्रोडक्ट की असल तस्वीर और असल वीडियो अपलोड करके सीधा फ़ेसबुक और इंस्टाग्राम पर पोस्ट कर सकता है या एआई वॉयसओवर रील बना सकता है।',
     },
   },
   {
@@ -297,6 +297,99 @@ const DEMO_STEPS = [
     },
   },
 ];
+
+// Safely extracts & embeds Client's Real Product Image URL and Real Product Video URL in Product metadata
+function extractProductMedia(product?: Product | null): {
+  cleanTone: string;
+  imageUrl: string;
+  videoUrl: string;
+} {
+  const raw = product?.brand_tone || '';
+  const match = raw.match(/\|\|MEDIA:(.*?)\|\|/);
+  if (!match) {
+    return { cleanTone: raw, imageUrl: '', videoUrl: '' };
+  }
+  const cleanTone = raw.replace(/\s*\|\|MEDIA:.*?\|\|/, '').trim();
+  try {
+    const parsed = JSON.parse(match[1]);
+    return {
+      cleanTone,
+      imageUrl: typeof parsed.imageUrl === 'string' ? parsed.imageUrl : '',
+      videoUrl: typeof parsed.videoUrl === 'string' ? parsed.videoUrl : '',
+    };
+  } catch {
+    return { cleanTone, imageUrl: '', videoUrl: '' };
+  }
+}
+
+function packBrandToneWithMedia(cleanTone: string, imageUrl: string, videoUrl: string): string {
+  const base = cleanTone.trim() || 'Confident, consultative, executive, and warm';
+  if (!imageUrl.trim() && !videoUrl.trim()) {
+    return base;
+  }
+  return `${base} ||MEDIA:${JSON.stringify({
+    imageUrl: imageUrl.trim(),
+    videoUrl: videoUrl.trim(),
+  })}||`;
+}
+
+// Uploads any Real Product Image or Real Product Video (including large 20-50MB MP4s) to Supabase Storage
+async function uploadMediaFileToStorage(file: File): Promise<string> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+
+  // Ensure public bucket exists first
+  await fetch('/api/meta/upload-reel').catch(() => null);
+
+  // Direct browser upload to Supabase Storage (supports large 50MB real product videos cleanly)
+  if (supabaseUrl && supabaseAnon) {
+    try {
+      const isImage = file.type.startsWith('image/');
+      const ext = isImage ? (file.type.includes('png') ? 'png' : 'jpg') : 'mp4';
+      const filePath = `${isImage ? 'product' : 'reel'}-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 7)}.${ext}`;
+
+      const directRes = await fetch(
+        `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/nexora-reels/${filePath}`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: supabaseAnon,
+            Authorization: `Bearer ${supabaseAnon}`,
+            'Content-Type': file.type || (isImage ? 'image/jpeg' : 'video/mp4'),
+            'x-upsert': 'true',
+          },
+          body: file,
+        }
+      );
+
+      if (directRes.ok) {
+        return `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/nexora-reels/${filePath}`;
+      }
+    } catch {
+      // Fallback to server route below
+    }
+  }
+
+  const fd = new FormData();
+  fd.append('file', file, file.name);
+  const res = await fetch('/api/meta/upload-reel', {
+    method: 'POST',
+    body: fd,
+  });
+  const text = await res.text();
+  let data: { url?: string; videoUrl?: string; error?: string } = {};
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Upload failed (HTTP ${res.status}). If video is over 4MB, ensure Supabase storage is public.`);
+  }
+  if (!res.ok || (!data.url && !data.videoUrl)) {
+    throw new Error(data.error || 'Failed to upload media file');
+  }
+  return (data.url || data.videoUrl)!;
+}
 
 function parseAdPack(rawPostCopy: string): ParsedAdPack {
   try {
@@ -390,7 +483,6 @@ async function resampleAudioTo44100(decoded: AudioBuffer): Promise<Float32Array>
   return rendered.getChannelData(0);
 }
 
-// Renders a 15–18 Second 3-Scene Commercial 9:16 Video Reel WITH 44.1kHz AI Voiceover & Floating Product Motion
 async function buildThreeSceneCommercialReel(params: {
   offerName: string;
   headline: string;
@@ -444,7 +536,6 @@ async function buildThreeSceneCommercialReel(params: {
   const width = 720;
   const height = 1280;
   const fps = 24;
-  // Longer 15–18 second commercial pacing (~5-6 seconds per scene)
   const durationSec =
     useAudioTrack && audioDurationSec > 0
       ? Math.min(20, Math.max(15, Math.ceil(audioDurationSec + 1.2)))
@@ -584,7 +675,6 @@ async function buildThreeSceneCommercialReel(params: {
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, width, height);
 
-    // Floating Hero Product Card (Client's Uploaded Product Photo or AI Studio Hero)
     const heroProduct = uploadedProductImg || currentBg;
     if (heroProduct) {
       const floatY = Math.sin((frameIdx / fps) * Math.PI * 1.2) * 14;
@@ -617,7 +707,6 @@ async function buildThreeSceneCommercialReel(params: {
       ctx.restore();
     }
 
-    // Top Offer Badge
     ctx.fillStyle = 'rgba(15, 15, 22, 0.84)';
     ctx.beginPath();
     ctx.roundRect(48, 52, width - 96, 62, 31);
@@ -631,7 +720,6 @@ async function buildThreeSceneCommercialReel(params: {
     ctx.textAlign = 'center';
     ctx.fillText(params.offerName.slice(0, 40), width / 2, 91);
 
-    // Scene Indicator Pills
     for (let d = 0; d < 3; d++) {
       ctx.fillStyle = d === sceneIdx ? '#F59E0B' : 'rgba(255,255,255,0.32)';
       ctx.beginPath();
@@ -639,7 +727,6 @@ async function buildThreeSceneCommercialReel(params: {
       ctx.fill();
     }
 
-    // Animated Soundwave Equalizer Bars
     if (useAudioTrack) {
       const waveCount = 7;
       for (let w = 0; w < waveCount; w++) {
@@ -651,7 +738,6 @@ async function buildThreeSceneCommercialReel(params: {
       }
     }
 
-    // Kinetic Animated Caption Card
     const slideOffset = Math.max(0, (1 - Math.min(1, localFrame / 12)) * 34);
     const cardY = 820 + slideOffset;
 
@@ -683,7 +769,6 @@ async function buildThreeSceneCommercialReel(params: {
 
     ctx.restore();
 
-    // Pulsing Bottom CTA Button
     const pulse = 1 + Math.sin(localProgress * Math.PI * 3) * 0.03;
     const btnW = 460 * pulse;
     const btnH = 68 * pulse;
@@ -791,16 +876,22 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Client Product Image Upload + Custom AI Visual Prompt + Custom Video Script + Voiceover Video States
+  // Client Real Product Photo & Real Product Video States (Global Product + Per-Campaign Card)
   const [publishingState, setPublishingState] = useState<{
     id: string;
-    mode: 'IMAGE' | 'REEL' | 'PREVIEW_REEL' | 'UPLOAD_PHOTO';
+    mode: 'IMAGE' | 'REEL' | 'PREVIEW_REEL' | 'UPLOAD_MEDIA';
     stage: string;
   } | null>(null);
+  const [uploadingModalMedia, setUploadingModalMedia] = useState<'image' | 'video' | null>(null);
+  const [uploadingTopStudioMedia, setUploadingTopStudioMedia] = useState<'image' | 'video' | null>(null);
+
   const [customProductPrompts, setCustomProductPrompts] = useState<Record<string, string>>({});
   const [customVideoScripts, setCustomVideoScripts] = useState<Record<string, string>>({});
   const [uploadedProductImages, setUploadedProductImages] = useState<
     Record<string, { localUrl: string; publicUrl: string }>
+  >({});
+  const [uploadedClientVideos, setUploadedClientVideos] = useState<
+    Record<string, { localUrl: string; publicUrl: string; fileName: string }>
   >({});
   const [posterSeeds, setPosterSeeds] = useState<Record<string, number>>({});
   const [localReelPreviews, setLocalReelPreviews] = useState<
@@ -887,7 +978,7 @@ export default function NexoraCommandCenter() {
     results: EvalResult[];
   } | null>(null);
 
-  // Service / Product Form State
+  // Service / Product Form State (Includes Real Product Photo & Real Product Video)
   const [formData, setFormData] = useState({
     name: '',
     category: '',
@@ -899,6 +990,8 @@ export default function NexoraCommandCenter() {
     knowledge_base: '',
     guardrail_rules: 'Never promise unverified results. Never exceed max discount limit.',
     brand_tone: 'Confident, consultative, executive, and warm',
+    product_image_url: '',
+    product_video_url: '',
   });
 
   useEffect(() => {
@@ -1010,6 +1103,8 @@ export default function NexoraCommandCenter() {
           'Includes multi-platform ad generator, 24/7 AI DM sales closer, CRM lead capture, and live X-Ray telemetry. Delivered in 5 days.',
         guardrail_rules: 'Never promise unverified results. Never exceed 15% max discount limit.',
         brand_tone: 'Confident, consultative, executive, and warm',
+        product_image_url: '',
+        product_video_url: '',
       });
       setShowOfferModal(true);
     } else {
@@ -1432,6 +1527,8 @@ export default function NexoraCommandCenter() {
         knowledge_base: '',
         guardrail_rules: 'Never promise unverified results. Never exceed max discount limit.',
         brand_tone: 'Confident, consultative, executive, and warm',
+        product_image_url: '',
+        product_video_url: '',
       });
       setShowOfferModal(true);
     });
@@ -1440,6 +1537,7 @@ export default function NexoraCommandCenter() {
   function openEditModal(e: React.MouseEvent, product: Product) {
     e.stopPropagation();
     runWithAdminAuth(() => {
+      const media = extractProductMedia(product);
       setEditingProductId(product.id);
       setFormData({
         name: product.name,
@@ -1451,10 +1549,29 @@ export default function NexoraCommandCenter() {
         pain_points: product.pain_points || '',
         knowledge_base: product.knowledge_base || '',
         guardrail_rules: product.guardrail_rules || 'Never promise unverified results. Never exceed max discount limit.',
-        brand_tone: product.brand_tone || 'Confident, consultative, executive, and warm',
+        brand_tone: media.cleanTone || 'Confident, consultative, executive, and warm',
+        product_image_url: media.imageUrl,
+        product_video_url: media.videoUrl,
       });
       setShowOfferModal(true);
     });
+  }
+
+  async function handleModalMediaUpload(kind: 'image' | 'video', file?: File) {
+    if (!file) return;
+    setUploadingModalMedia(kind);
+    try {
+      const publicUrl = await uploadMediaFileToStorage(file);
+      if (kind === 'image') {
+        setFormData((prev) => ({ ...prev, product_image_url: publicUrl }));
+      } else {
+        setFormData((prev) => ({ ...prev, product_video_url: publicUrl }));
+      }
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Media upload failed');
+    } finally {
+      setUploadingModalMedia(null);
+    }
   }
 
   function handleDeleteProduct(e: React.MouseEvent, product: Product) {
@@ -1496,11 +1613,30 @@ export default function NexoraCommandCenter() {
     }
     setSavingProduct(true);
     try {
+      const packedTone = packBrandToneWithMedia(
+        formData.brand_tone,
+        formData.product_image_url,
+        formData.product_video_url
+      );
+
+      const payload = {
+        name: formData.name,
+        category: formData.category,
+        price: formData.price,
+        stock_count: formData.stock_count,
+        max_discount_percent: formData.max_discount_percent,
+        target_audience: formData.target_audience,
+        pain_points: formData.pain_points,
+        knowledge_base: formData.knowledge_base,
+        guardrail_rules: formData.guardrail_rules,
+        brand_tone: packedTone,
+      };
+
       const isEditing = Boolean(editingProductId);
       const res = await fetch('/api/products', {
         method: isEditing ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(isEditing ? { id: editingProductId, ...formData } : formData),
+        body: JSON.stringify(isEditing ? { id: editingProductId, ...payload } : payload),
       });
       const data = await res.json();
       if (res.ok && data.product) {
@@ -1520,6 +1656,45 @@ export default function NexoraCommandCenter() {
       alert('Network error while saving service.');
     } finally {
       setSavingProduct(false);
+    }
+  }
+
+  // Update Active Product's Real Image or Real Video directly from Tab 2 Studio Bar
+  async function handleTopStudioMediaUpload(kind: 'image' | 'video', file?: File) {
+    if (!file || !selectedProduct) return;
+    setUploadingTopStudioMedia(kind);
+    try {
+      const publicUrl = await uploadMediaFileToStorage(file);
+      const currentMedia = extractProductMedia(selectedProduct);
+      const nextImg = kind === 'image' ? publicUrl : currentMedia.imageUrl;
+      const nextVid = kind === 'video' ? publicUrl : currentMedia.videoUrl;
+      const packedTone = packBrandToneWithMedia(currentMedia.cleanTone, nextImg, nextVid);
+
+      const res = await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: selectedProduct.id,
+          name: selectedProduct.name,
+          category: selectedProduct.category,
+          price: selectedProduct.price,
+          stock_count: selectedProduct.stock_count,
+          max_discount_percent: selectedProduct.max_discount_percent,
+          target_audience: selectedProduct.target_audience,
+          pain_points: selectedProduct.pain_points,
+          knowledge_base: selectedProduct.knowledge_base,
+          guardrail_rules: selectedProduct.guardrail_rules,
+          brand_tone: packedTone,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.product) {
+        setProducts((prev) => prev.map((p) => (p.id === selectedProduct.id ? data.product : p)));
+      }
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Upload failed');
+    } finally {
+      setUploadingTopStudioMedia(null);
     }
   }
 
@@ -1575,7 +1750,7 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Upload Client's Own Product Image to Supabase so it renders in Poster, Video Reel & FB/IG
+  // Upload Client's Real Product Photo on a specific Campaign Card
   async function handleUploadClientProductPhoto(campId: string, file?: File) {
     if (!file) return;
     const localUrl = URL.createObjectURL(file);
@@ -1591,36 +1766,61 @@ export default function NexoraCommandCenter() {
 
     setPublishingState({
       id: campId,
-      mode: 'UPLOAD_PHOTO',
-      stage: 'Uploading your product photo...',
+      mode: 'UPLOAD_MEDIA',
+      stage: 'Uploading client product photo...',
     });
 
     try {
-      const fd = new FormData();
-      fd.append('file', file, file.name);
-      const res = await fetch('/api/meta/upload-reel', {
-        method: 'POST',
-        body: fd,
-      });
-      const data = await res.json();
-      if (res.ok && data.url) {
-        setUploadedProductImages((prev) => ({
-          ...prev,
-          [campId]: { localUrl, publicUrl: data.url },
-        }));
-      }
-    } catch {
-      // Keeps local preview working even if offline
+      const publicUrl = await uploadMediaFileToStorage(file);
+      setUploadedProductImages((prev) => ({
+        ...prev,
+        [campId]: { localUrl, publicUrl },
+      }));
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Photo upload failed');
     } finally {
       setPublishingState(null);
     }
   }
 
+  // Upload Client's Real Product Video (MP4/MOV) on a specific Campaign Card
+  async function handleUploadClientProductVideo(campId: string, file?: File) {
+    if (!file) return;
+    const localUrl = URL.createObjectURL(file);
+    setUploadedClientVideos((prev) => ({
+      ...prev,
+      [campId]: { localUrl, publicUrl: '', fileName: file.name },
+    }));
+
+    setPublishingState({
+      id: campId,
+      mode: 'UPLOAD_MEDIA',
+      stage: 'Uploading client real product video...',
+    });
+
+    try {
+      const publicUrl = await uploadMediaFileToStorage(file);
+      setUploadedClientVideos((prev) => ({
+        ...prev,
+        [campId]: { localUrl, publicUrl, fileName: file.name },
+      }));
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Video upload failed');
+    } finally {
+      setPublishingState(null);
+    }
+  }
+
+  function getProductForCampaign(camp: Campaign): Product | undefined {
+    return products.find((p) => p.id === camp.product_id) || selectedProduct;
+  }
+
   function getCardVisualQuery(camp: Campaign) {
     const customPrompt = customProductPrompts[camp.id]?.trim();
     if (customPrompt) return customPrompt;
-    const offerName = camp.products?.name || selectedProduct?.name || 'Commercial Product';
-    const categoryText = selectedProduct?.category || '';
+    const prod = getProductForCampaign(camp);
+    const offerName = camp.products?.name || prod?.name || 'Commercial Product';
+    const categoryText = prod?.category || '';
     return `${offerName} ${categoryText}`.trim();
   }
 
@@ -1633,10 +1833,62 @@ export default function NexoraCommandCenter() {
     return pack.visual_or_video_script || pack.ad_copy;
   }
 
+  function getCardEffectiveImage(camp: Campaign): {
+    previewUrl: string;
+    publicUrl: string;
+    isClientRealPhoto: boolean;
+  } {
+    const cardUploaded = uploadedProductImages[camp.id];
+    if (cardUploaded?.localUrl) {
+      return {
+        previewUrl: cardUploaded.localUrl,
+        publicUrl: cardUploaded.publicUrl,
+        isClientRealPhoto: true,
+      };
+    }
+    const prodMedia = extractProductMedia(getProductForCampaign(camp));
+    if (prodMedia.imageUrl) {
+      return {
+        previewUrl: prodMedia.imageUrl,
+        publicUrl: prodMedia.imageUrl,
+        isClientRealPhoto: true,
+      };
+    }
+    return {
+      previewUrl: '',
+      publicUrl: '',
+      isClientRealPhoto: false,
+    };
+  }
+
+  function getCardEffectiveRealVideo(camp: Campaign): {
+    previewUrl: string;
+    publicUrl: string;
+    label: string;
+  } | null {
+    const cardVid = uploadedClientVideos[camp.id];
+    if (cardVid?.localUrl) {
+      return {
+        previewUrl: cardVid.localUrl,
+        publicUrl: cardVid.publicUrl,
+        label: cardVid.fileName || 'Client Real Video',
+      };
+    }
+    const prodMedia = extractProductMedia(getProductForCampaign(camp));
+    if (prodMedia.videoUrl) {
+      return {
+        previewUrl: prodMedia.videoUrl,
+        publicUrl: prodMedia.videoUrl,
+        label: 'Client Product Video',
+      };
+    }
+    return null;
+  }
+
   function getCardPosterUrl(camp: Campaign, variantIdx: number) {
-    const uploaded = uploadedProductImages[camp.id];
-    if (uploaded?.localUrl) {
-      return uploaded.localUrl;
+    const effImg = getCardEffectiveImage(camp);
+    if (effImg.isClientRealPhoto && effImg.previewUrl) {
+      return effImg.previewUrl;
     }
     const pack = parseAdPack(camp.post_copy);
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
@@ -1653,11 +1905,12 @@ export default function NexoraCommandCenter() {
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
     const visualQuery = getCardVisualQuery(camp);
     const activeScript = getCardEffectiveScript(camp);
+    const effImg = getCardEffectiveImage(camp);
 
     setPublishingState({
       id: camp.id,
       mode: 'PREVIEW_REEL',
-      stage: 'Creating 15s Voiceover + 3 Commercial Scenes...',
+      stage: 'Creating 15s Voiceover + Product Motion Video...',
     });
 
     try {
@@ -1673,7 +1926,7 @@ export default function NexoraCommandCenter() {
         videoScript: activeScript,
         ctaButton: pack.cta_button,
         sceneVisualUrls: sceneUrls,
-        uploadedProductUrl: uploadedProductImages[camp.id]?.localUrl,
+        uploadedProductUrl: effImg.previewUrl || undefined,
       });
 
       const localUrl = URL.createObjectURL(blob);
@@ -1697,6 +1950,8 @@ export default function NexoraCommandCenter() {
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
     const extraSeed = posterSeeds[camp.id] || 0;
     const activeScript = getCardEffectiveScript(camp);
+    const effImg = getCardEffectiveImage(camp);
+    const effRealVid = getCardEffectiveRealVideo(camp);
 
     setPublishResults((prev) => {
       const next = { ...prev };
@@ -1708,54 +1963,43 @@ export default function NexoraCommandCenter() {
       let uploadedVideoUrl = '';
 
       if (mode === 'REEL') {
-        let reelBlob = localReelPreviews[camp.id]?.blob;
-        if (!reelBlob) {
-          setPublishingState({
-            id: camp.id,
-            mode: 'REEL',
-            stage: 'Creating 15s AI Voiceover + 3-Scene Reel...',
-          });
-          const visualQuery = getCardVisualQuery(camp);
-          const sceneUrls = [0, 1, 2].map(
-            (s) =>
-              `/api/meta/visual?prompt=${encodeURIComponent(visualQuery)}&scene=${
-                (variantIdx + extraSeed + s) % 3
-              }&r=${extraSeed}`
-          );
-          const built = await buildThreeSceneCommercialReel({
-            offerName,
-            headline: camp.hook_angle,
-            videoScript: activeScript,
-            ctaButton: pack.cta_button,
-            sceneVisualUrls: sceneUrls,
-            uploadedProductUrl: uploadedProductImages[camp.id]?.localUrl,
-          });
-          reelBlob = built.blob;
-          setLocalReelPreviews((prev) => ({
-            ...prev,
-            [camp.id]: { url: URL.createObjectURL(reelBlob!), blob: reelBlob!, hasVoiceover: built.hasVoiceover },
-          }));
-        }
+        if (effRealVid?.publicUrl) {
+          // Use the client's real product video directly!
+          uploadedVideoUrl = effRealVid.publicUrl;
+        } else {
+          let reelBlob = localReelPreviews[camp.id]?.blob;
+          if (!reelBlob) {
+            setPublishingState({
+              id: camp.id,
+              mode: 'REEL',
+              stage: 'Creating 15s AI Voiceover + Product Reel...',
+            });
+            const visualQuery = getCardVisualQuery(camp);
+            const sceneUrls = [0, 1, 2].map(
+              (s) =>
+                `/api/meta/visual?prompt=${encodeURIComponent(visualQuery)}&scene=${
+                  (variantIdx + extraSeed + s) % 3
+                }&r=${extraSeed}`
+            );
+            const built = await buildThreeSceneCommercialReel({
+              offerName,
+              headline: camp.hook_angle,
+              videoScript: activeScript,
+              ctaButton: pack.cta_button,
+              sceneVisualUrls: sceneUrls,
+              uploadedProductUrl: effImg.previewUrl || undefined,
+            });
+            reelBlob = built.blob;
+            setLocalReelPreviews((prev) => ({
+              ...prev,
+              [camp.id]: { url: URL.createObjectURL(reelBlob!), blob: reelBlob!, hasVoiceover: built.hasVoiceover },
+            }));
+          }
 
-        setPublishingState({ id: camp.id, mode: 'REEL', stage: 'Uploading MP4 Reel for Meta...' });
-        const fd = new FormData();
-        fd.append('video', reelBlob, `nexora-reel-${camp.id}.mp4`);
-
-        const uploadRes = await fetch('/api/meta/upload-reel', {
-          method: 'POST',
-          body: fd,
-        });
-        const uploadRaw = await uploadRes.text();
-        let uploadData: { videoUrl?: string; error?: string } = {};
-        try {
-          uploadData = JSON.parse(uploadRaw);
-        } catch {
-          throw new Error(`Reel upload route returned HTTP ${uploadRes.status} instead of JSON.`);
+          setPublishingState({ id: camp.id, mode: 'REEL', stage: 'Uploading MP4 Reel for Meta...' });
+          const reelFile = new File([reelBlob], `nexora-reel-${camp.id}.mp4`, { type: 'video/mp4' });
+          uploadedVideoUrl = await uploadMediaFileToStorage(reelFile);
         }
-        if (!uploadRes.ok || !uploadData.videoUrl) {
-          throw new Error(uploadData.error || 'Failed to upload MP4 Reel');
-        }
-        uploadedVideoUrl = uploadData.videoUrl;
       }
 
       setPublishingState({
@@ -1763,8 +2007,8 @@ export default function NexoraCommandCenter() {
         mode,
         stage:
           mode === 'REEL'
-            ? 'Publishing 15s Voiceover Reel to Facebook & Instagram (~15s)...'
-            : 'Publishing Product Poster to Facebook & Instagram...',
+            ? 'Publishing Video/Reel to Facebook & Instagram (~15s)...'
+            : 'Publishing Product Image to Facebook & Instagram...',
       });
 
       const res = await fetch('/api/meta/publish', {
@@ -1780,7 +2024,7 @@ export default function NexoraCommandCenter() {
           ctaButton: pack.cta_button,
           offerName,
           variant: (variantIdx + extraSeed) % 3,
-          imageUrl: uploadedProductImages[camp.id]?.publicUrl || '',
+          imageUrl: effImg.publicUrl || '',
           videoUrl: uploadedVideoUrl,
         }),
       });
@@ -2068,6 +2312,7 @@ ${pack.audience_targeting}`
   }
 
   const selectedProduct = products.find((p) => p.id === selectedProductId);
+  const selectedProductMedia = extractProductMedia(selectedProduct);
   const activeDemoStep = DEMO_STEPS[demoStepIndex];
   const activeStepCopy = activeDemoStep ? activeDemoStep[demoLang] : null;
 
@@ -2201,11 +2446,11 @@ ${pack.audience_targeting}`
             </div>
 
             <p className="text-lg sm:text-xl font-semibold text-amber-100/95 leading-snug">
-              Autonomous Paid Ads, Voiceover AI Video Reels, 24/7 Client DM Closer & Guardrail-Protected Sales Engine
+              Autonomous Paid Ads, Client Real Product Media & Videos, 24/7 DM Closer & Guardrail Sales Engine
             </p>
 
             <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto">
-              Built for e-commerce brands, service founders, and agencies — configure any product or offer once, upload or generate product visuals & spoken voiceover video reels for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads automatically.
+              Built for e-commerce brands, service founders, and agencies — upload your real product photos & videos or generate AI voiceover reels for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads automatically.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -2277,7 +2522,7 @@ ${pack.audience_targeting}`
               </div>
               <h3 className="text-base font-bold text-amber-50">Service & Offer Engine</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Single source of truth for pricing, available client slots, pain points, and strict discount caps across all agents.
+                Upload client real product photos & real product videos, pricing, slots, and strict discount caps.
               </p>
             </div>
 
@@ -2294,9 +2539,9 @@ ${pack.audience_targeting}`
                 </span>
                 <span className="text-[11px] font-bold text-amber-400/80">MODULE 02</span>
               </div>
-              <h3 className="text-base font-bold text-amber-50">AI Visual & Voiceover Reel</h3>
+              <h3 className="text-base font-bold text-amber-50">Real Product & Reel Studio</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Upload product photos, customize video scripts, and render 15-second voiceover Video Reels in 1 click.
+                Publish client real product photos & videos or render 15s AI voiceover Video Reels to FB & IG.
               </p>
             </div>
 
@@ -2590,7 +2835,7 @@ ${pack.audience_targeting}`
                   </span>
                 </div>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Configure your services or client products. Ads and Sales agents dynamically inherit your pricing, slots, and rules.
+                  Configure your products & upload real product photos or real product videos. Ads and Sales agents inherit everything automatically.
                 </p>
               </div>
 
@@ -2642,78 +2887,97 @@ ${pack.audience_targeting}`
             ) : (
               <>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  {paginatedProducts.map((product) => (
-                    <div
-                      key={product.id}
-                      onClick={() => setSelectedProductId(product.id)}
-                      className={`p-5 rounded-2xl border transition cursor-pointer bg-[#101015]/95 flex flex-col justify-between ${
-                        selectedProductId === product.id
-                          ? 'border-amber-400 ring-2 ring-amber-400/25 shadow-xl shadow-amber-500/10'
-                          : 'border-zinc-800 hover:border-amber-500/40'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <span className="text-xs font-semibold px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                              {product.category}
-                            </span>
-                            <h3 className="text-lg font-bold text-zinc-50 mt-2">{product.name}</h3>
+                  {paginatedProducts.map((product) => {
+                    const media = extractProductMedia(product);
+                    return (
+                      <div
+                        key={product.id}
+                        onClick={() => setSelectedProductId(product.id)}
+                        className={`p-5 rounded-2xl border transition cursor-pointer bg-[#101015]/95 flex flex-col justify-between ${
+                          selectedProductId === product.id
+                            ? 'border-amber-400 ring-2 ring-amber-400/25 shadow-xl shadow-amber-500/10'
+                            : 'border-zinc-800 hover:border-amber-500/40'
+                        }`}
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start gap-3">
+                              {media.imageUrl && (
+                                <img
+                                  src={media.imageUrl}
+                                  alt={product.name}
+                                  className="h-14 w-14 rounded-xl object-cover border border-amber-400/50 shrink-0"
+                                />
+                              )}
+                              <div>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-xs font-semibold px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    {product.category}
+                                  </span>
+                                  {media.videoUrl && (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 inline-flex items-center gap-1">
+                                      <Film className="h-3 w-3" /> Real Video Attached
+                                    </span>
+                                  )}
+                                </div>
+                                <h3 className="text-lg font-bold text-zinc-50 mt-1.5">{product.name}</h3>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {selectedProductId === product.id && (
+                                <span className="text-xs font-bold text-zinc-950 bg-gradient-to-r from-amber-300 to-amber-500 px-2.5 py-1 rounded-full shadow-xs mr-1">
+                                  Active
+                                </span>
+                              )}
+                              <button
+                                onClick={(e) => openEditModal(e, product)}
+                                title="Edit Offer & Upload Product Photo/Video"
+                                className="p-2 rounded-lg bg-[#181820] hover:bg-amber-500/20 border border-zinc-700 hover:border-amber-400/50 text-amber-300 transition cursor-pointer"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                onClick={(e) => handleDeleteProduct(e, product)}
+                                disabled={deletingProductId === product.id}
+                                title="Delete Offer"
+                                className="p-2 rounded-lg bg-[#181820] hover:bg-red-950/70 border border-zinc-700 hover:border-red-500/50 text-red-400 disabled:opacity-50 transition cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {selectedProductId === product.id && (
-                              <span className="text-xs font-bold text-zinc-950 bg-gradient-to-r from-amber-300 to-amber-500 px-2.5 py-1 rounded-full shadow-xs mr-1">
-                                Active
-                              </span>
-                            )}
-                            <button
-                              onClick={(e) => openEditModal(e, product)}
-                              title="Edit Offer"
-                              className="p-2 rounded-lg bg-[#181820] hover:bg-amber-500/20 border border-zinc-700 hover:border-amber-400/50 text-amber-300 transition cursor-pointer"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              onClick={(e) => handleDeleteProduct(e, product)}
-                              disabled={deletingProductId === product.id}
-                              title="Delete Offer"
-                              className="p-2 rounded-lg bg-[#181820] hover:bg-red-950/70 border border-zinc-700 hover:border-red-500/50 text-red-400 disabled:opacity-50 transition cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                          <div className="grid grid-cols-3 gap-3 my-4 p-3 rounded-xl bg-[#16161D] border border-amber-500/20 text-xs font-medium">
+                            <div className="flex items-center gap-1.5 text-zinc-200">
+                              <DollarSign className="h-4 w-4 text-amber-400" />
+                              <span>${product.price}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-zinc-200">
+                              <Package className="h-4 w-4 text-amber-400" />
+                              <span>{product.stock_count} slots left</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-zinc-200">
+                              <ShieldAlert className="h-4 w-4 text-amber-400" />
+                              <span>Max {product.max_discount_percent}% off</span>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="grid grid-cols-3 gap-3 my-4 p-3 rounded-xl bg-[#16161D] border border-amber-500/20 text-xs font-medium">
-                          <div className="flex items-center gap-1.5 text-zinc-200">
-                            <DollarSign className="h-4 w-4 text-amber-400" />
-                            <span>${product.price}</span>
+                          <div className="space-y-2 text-xs text-zinc-300">
+                            <p>
+                              <span className="text-zinc-400 font-semibold">Ideal Clients:</span> {product.target_audience}
+                            </p>
+                            <p>
+                              <span className="text-zinc-400 font-semibold">Problems Solved:</span> {product.pain_points}
+                            </p>
+                            <p className="text-amber-200 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl">
+                              <span className="font-bold text-amber-300">AI Guardrails:</span> {product.guardrail_rules}
+                            </p>
                           </div>
-                          <div className="flex items-center gap-1.5 text-zinc-200">
-                            <Package className="h-4 w-4 text-amber-400" />
-                            <span>{product.stock_count} slots left</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-zinc-200">
-                            <ShieldAlert className="h-4 w-4 text-amber-400" />
-                            <span>Max {product.max_discount_percent}% off</span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2 text-xs text-zinc-300">
-                          <p>
-                            <span className="text-zinc-400 font-semibold">Ideal Clients:</span> {product.target_audience}
-                          </p>
-                          <p>
-                            <span className="text-zinc-400 font-semibold">Problems Solved:</span> {product.pain_points}
-                          </p>
-                          <p className="text-amber-200 bg-amber-500/10 border border-amber-500/30 p-2.5 rounded-xl">
-                            <span className="font-bold text-amber-300">AI Guardrails:</span> {product.guardrail_rules}
-                          </p>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {renderPaginationBar(products.length, offersPage, totalOfferPages, setOffersPage, 'offers')}
@@ -2727,9 +2991,9 @@ ${pack.audience_targeting}`
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-amber-50">Paid Ads, Client Product Visuals & Voiceover Reel Studio</h2>
+                <h2 className="text-2xl font-bold text-amber-50">Paid Ads, Client Real Product Media & Reel Studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Upload your product photo, write or customize your video script, and render 15-second spoken-voiceover Reels.
+                  Upload the client&apos;s real product photo & real product video below, or generate AI voiceover reels for FB & IG.
                 </p>
               </div>
               <button
@@ -2826,9 +3090,62 @@ ${pack.audience_targeting}`
                 </div>
               </div>
 
+              {/* TOP-LEVEL CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO BAR */}
+              {selectedProduct && (
+                <div className="p-3.5 rounded-xl bg-[#16161F] border border-amber-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                      <Upload className="h-3.5 w-3.5" /> 5. Client Real Product Media for &ldquo;{selectedProduct.name}&rdquo;
+                    </span>
+                    <p className="text-[11px] text-zinc-400">
+                      Upload your client&apos;s real product image and real product video here — they automatically attach to all ad packs below.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {selectedProductMedia.imageUrl && (
+                      <img
+                        src={selectedProductMedia.imageUrl}
+                        alt={selectedProduct.name}
+                        className="h-9 w-9 rounded-lg object-cover border border-amber-400/60"
+                      />
+                    )}
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer transition">
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      {uploadingTopStudioMedia === 'image'
+                        ? 'Uploading Image...'
+                        : selectedProductMedia.imageUrl
+                        ? 'Change Real Product Image'
+                        : 'Upload Real Product Image'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleTopStudioMediaUpload('image', e.target.files?.[0])}
+                      />
+                    </label>
+
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold cursor-pointer transition">
+                      <Film className="h-3.5 w-3.5" />
+                      {uploadingTopStudioMedia === 'video'
+                        ? 'Uploading Video...'
+                        : selectedProductMedia.videoUrl
+                        ? 'Change Real Product Video'
+                        : 'Upload Real Product Video'}
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={(e) => handleTopStudioMediaUpload('video', e.target.files?.[0])}
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-500/15">
                 <p className="text-xs text-zinc-400">
-                  Zero tokens used for video rendering • Upload your own product image & customize script on any card.
+                  Publish your real product image & real product video directly, or render 15s AI voiceover reels.
                 </p>
                 <button
                   onClick={handleRunMarketingAgent}
@@ -2878,8 +3195,9 @@ ${pack.audience_targeting}`
                       const pubResult = publishResults[camp.id];
                       const activePub = publishingState?.id === camp.id ? publishingState : null;
                       const previewUrl = getCardPosterUrl(camp, idx);
+                      const effImg = getCardEffectiveImage(camp);
+                      const effRealVid = getCardEffectiveRealVideo(camp);
                       const reelPreview = localReelPreviews[camp.id];
-                      const hasUploadedProduct = Boolean(uploadedProductImages[camp.id]?.localUrl);
                       const currentScriptValue =
                         customVideoScripts[camp.id] ?? pack.visual_or_video_script;
 
@@ -2925,26 +3243,39 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* CLIENT PRODUCT MEDIA & SCRIPT STUDIO */}
+                            {/* CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO STUDIO */}
                             <div className="p-3 rounded-xl bg-[#15151E] border border-amber-500/30 space-y-2.5">
-                              <div className="flex items-center justify-between gap-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                                  <Wand2 className="h-3.5 w-3.5" /> Client Product Photo & Custom Script
+                                  <Wand2 className="h-3.5 w-3.5" /> Client Real Product Photo & Video
                                 </span>
 
-                                <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer transition">
-                                  <Upload className="h-3 w-3" />
-                                  {hasUploadedProduct ? 'Change Product Photo' : 'Upload Product Photo'}
-                                  <input
-                                    type="file"
-                                    accept="image/*"
-                                    className="hidden"
-                                    onChange={(e) => handleUploadClientProductPhoto(camp.id, e.target.files?.[0])}
-                                  />
-                                </label>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer transition">
+                                    <Upload className="h-3 w-3" />
+                                    {effImg.isClientRealPhoto ? 'Change Product Image' : 'Upload Product Image'}
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => handleUploadClientProductPhoto(camp.id, e.target.files?.[0])}
+                                    />
+                                  </label>
+
+                                  <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[11px] font-bold cursor-pointer transition">
+                                    <Film className="h-3 w-3" />
+                                    {effRealVid ? 'Change Real Video' : 'Upload Real Video'}
+                                    <input
+                                      type="file"
+                                      accept="video/*"
+                                      className="hidden"
+                                      onChange={(e) => handleUploadClientProductVideo(camp.id, e.target.files?.[0])}
+                                    />
+                                  </label>
+                                </div>
                               </div>
 
-                              {/* Custom AI Visual Prompt */}
+                              {/* Optional Custom AI Visual Prompt */}
                               <div className="flex gap-1.5">
                                 <input
                                   type="text"
@@ -2952,7 +3283,7 @@ ${pack.audience_targeting}`
                                   onChange={(e) =>
                                     setCustomProductPrompts((prev) => ({ ...prev, [camp.id]: e.target.value }))
                                   }
-                                  placeholder={`Or describe your product visual (e.g., "${camp.products?.name || 'Luxury Perfume'} on marble stone")`}
+                                  placeholder={`Or describe AI visual (e.g., "${camp.products?.name || 'Luxury Perfume'} on marble stone")`}
                                   className="flex-1 bg-[#0E0E14] border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
                                 />
                                 <button
@@ -2984,12 +3315,12 @@ ${pack.audience_targeting}`
                                       disabled={Boolean(activePub)}
                                       className="text-[10.5px] font-bold text-emerald-300 hover:underline cursor-pointer"
                                     >
-                                      Re-render Video with Edited Script
+                                      Re-render AI Reel
                                     </button>
                                   )}
                                 </div>
                                 <textarea
-                                  rows={3}
+                                  rows={2}
                                   value={currentScriptValue}
                                   onChange={(e) =>
                                     setCustomVideoScripts((prev) => ({
@@ -3003,7 +3334,7 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* SIDE-BY-SIDE LIVE PREVIEWS: Product Poster + 15s Voiceover Video Reel */}
+                            {/* SIDE-BY-SIDE LIVE PREVIEWS: Client Product Photo + Real Video / AI Voiceover Reel */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="relative rounded-xl overflow-hidden border border-amber-500/30 bg-[#0A0A0E] aspect-square">
                                 <img
@@ -3011,15 +3342,28 @@ ${pack.audience_targeting}`
                                   alt={camp.hook_angle}
                                   className="w-full h-full object-cover"
                                 />
-                                {hasUploadedProduct && (
-                                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500/90 text-zinc-950 text-[10px] font-extrabold">
-                                    Client Product Photo
+                                {effImg.isClientRealPhoto && (
+                                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500/95 text-zinc-950 text-[10px] font-extrabold">
+                                    Real Product Image
                                   </span>
                                 )}
                               </div>
 
                               <div className="relative rounded-xl overflow-hidden border border-emerald-500/35 bg-[#0A0A0E] aspect-square flex flex-col items-center justify-center p-3 text-center">
-                                {reelPreview ? (
+                                {effRealVid ? (
+                                  <>
+                                    <video
+                                      src={effRealVid.previewUrl}
+                                      controls
+                                      loop
+                                      playsInline
+                                      className="w-full h-full object-contain rounded-lg bg-black"
+                                    />
+                                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500/95 text-zinc-950 text-[10px] font-extrabold flex items-center gap-1">
+                                      <Film className="h-3 w-3" /> {effRealVid.label.slice(0, 22)}
+                                    </span>
+                                  </>
+                                ) : reelPreview ? (
                                   <>
                                     <video
                                       src={reelPreview.url}
@@ -3044,13 +3388,13 @@ ${pack.audience_targeting}`
                                     </span>
                                   </>
                                 ) : (
-                                  <div className="space-y-2.5">
+                                  <div className="space-y-2">
                                     <div className="mx-auto h-10 w-10 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
                                       <Film className="h-5 w-5" />
                                     </div>
-                                    <p className="text-xs font-bold text-zinc-200">15s AI Voiceover Reel</p>
+                                    <p className="text-xs font-bold text-zinc-200">Product Video / AI Reel</p>
                                     <p className="text-[11px] text-zinc-400 leading-snug">
-                                      Renders 15s commercial video with spoken voiceover & floating product motion.
+                                      Upload your real product video above or render a 15s AI voiceover reel below.
                                     </p>
                                     <button
                                       type="button"
@@ -3059,7 +3403,7 @@ ${pack.audience_targeting}`
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                                     >
                                       <Play className="h-3.5 w-3.5" />
-                                      {activePub?.mode === 'PREVIEW_REEL' ? 'Creating 15s Video...' : 'Create Video Reel'}
+                                      {activePub?.mode === 'PREVIEW_REEL' ? 'Creating 15s Video...' : 'Create AI Video Reel'}
                                     </button>
                                   </div>
                                 )}
@@ -3120,7 +3464,7 @@ ${pack.audience_targeting}`
                                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition cursor-pointer"
                               >
                                 <ImageIcon className="h-3.5 w-3.5" />
-                                {activePub?.mode === 'IMAGE' ? 'Posting Image...' : 'Publish Poster (FB/IG)'}
+                                {activePub?.mode === 'IMAGE' ? 'Posting Image...' : 'Publish Image (FB/IG)'}
                               </button>
 
                               <button
@@ -3129,7 +3473,11 @@ ${pack.audience_targeting}`
                                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
                               >
                                 <Film className="h-3.5 w-3.5" />
-                                {activePub?.mode === 'REEL' ? 'Posting Reel...' : 'Publish Reel (FB/IG)'}
+                                {activePub?.mode === 'REEL'
+                                  ? 'Posting Video...'
+                                  : effRealVid
+                                  ? 'Publish Real Video (FB/IG)'
+                                  : 'Publish Reel (FB/IG)'}
                               </button>
                             </div>
 
@@ -3148,7 +3496,7 @@ ${pack.audience_targeting}`
                                 {copiedPostId === camp.id ? 'Copied!' : 'Copy Ad Pack'}
                               </button>
 
-                              {reelPreview && (
+                              {reelPreview && !effRealVid && (
                                 <a
                                   href={reelPreview.url}
                                   download={`nexora-reel-${camp.id}.mp4`}
@@ -3861,13 +4209,14 @@ ${pack.audience_targeting}`
         </div>
       )}
 
+      {/* ADD / EDIT SERVICE / CLIENT PRODUCT MODAL (Includes Real Product Photo & Real Product Video Upload!) */}
       {!isClientMode && showOfferModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-40">
           <div className="bg-[#111116] border border-amber-400/45 rounded-2xl max-w-xl w-full p-6 max-h-[88vh] overflow-y-auto space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
               <div className="flex items-center gap-2.5">
                 <h3 className="text-lg font-bold text-amber-50">
-                  {editingProductId ? 'Edit Service / Client Offer' : 'Add New Service / Client Offer'}
+                  {editingProductId ? 'Edit Service / Client Product' : 'Add New Service / Client Product'}
                 </h3>
                 {isDemoPlaying && (
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold uppercase">
@@ -3907,6 +4256,83 @@ ${pack.audience_targeting}`
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full bg-[#181820] border border-amber-500/35 rounded-xl px-3 py-2 text-zinc-100 focus:outline-none focus:border-amber-400"
                   />
+                </div>
+              </div>
+
+              {/* CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO UPLOAD */}
+              <div className="p-3.5 rounded-xl bg-[#16161F] border border-amber-500/35 space-y-3">
+                <span className="text-xs font-bold text-amber-300 block">
+                  Client Real Product Photo & Real Product Video (Optional)
+                </span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Real Product Photo Upload */}
+                  <div className="p-2.5 rounded-xl bg-[#101016] border border-zinc-800 space-y-2">
+                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer transition">
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      {uploadingModalMedia === 'image'
+                        ? 'Uploading Photo...'
+                        : formData.product_image_url
+                        ? 'Change Product Photo'
+                        : 'Upload Real Product Photo'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleModalMediaUpload('image', e.target.files?.[0])}
+                      />
+                    </label>
+                    {formData.product_image_url && (
+                      <div className="relative">
+                        <img
+                          src={formData.product_image_url}
+                          alt="Real Product"
+                          className="w-full h-24 object-cover rounded-lg border border-amber-400/40"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, product_image_url: '' }))}
+                          className="mt-1 text-[10px] text-red-400 hover:underline cursor-pointer"
+                        >
+                          Remove Photo
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Real Product Video Upload */}
+                  <div className="p-2.5 rounded-xl bg-[#101016] border border-zinc-800 space-y-2">
+                    <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold cursor-pointer transition">
+                      <Film className="h-3.5 w-3.5" />
+                      {uploadingModalMedia === 'video'
+                        ? 'Uploading Video...'
+                        : formData.product_video_url
+                        ? 'Change Product Video'
+                        : 'Upload Real Product Video'}
+                      <input
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={(e) => handleModalMediaUpload('video', e.target.files?.[0])}
+                      />
+                    </label>
+                    {formData.product_video_url && (
+                      <div>
+                        <video
+                          src={formData.product_video_url}
+                          controls
+                          className="w-full h-24 object-cover rounded-lg bg-black border border-emerald-400/40"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, product_video_url: '' }))}
+                          className="mt-1 text-[10px] text-red-400 hover:underline cursor-pointer"
+                        >
+                          Remove Video
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -4000,8 +4426,8 @@ ${pack.audience_targeting}`
                 </button>
                 <button
                   type="submit"
-                  disabled={savingProduct}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-bold text-xs cursor-pointer shadow-sm"
+                  disabled={savingProduct || Boolean(uploadingModalMedia)}
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 font-bold text-xs cursor-pointer shadow-sm"
                 >
                   <Send className="h-3.5 w-3.5" />
                   {isDemoPlaying ? 'Next Step' : savingProduct ? 'Saving...' : editingProductId ? 'Update Offer' : 'Save Offer'}

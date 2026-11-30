@@ -3,13 +3,36 @@ import { createClient } from '@supabase/supabase-js';
 
 export const maxDuration = 60;
 
+function getSupabaseAdmin() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() || '';
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    '';
+  return { supabaseUrl, supabaseKey, supabase: createClient(supabaseUrl, supabaseKey) };
+}
+
+export async function GET() {
+  try {
+    const { supabaseUrl, supabaseKey, supabase } = getSupabaseAdmin();
+    if (!supabaseUrl || !supabaseKey) {
+      return NextResponse.json({ error: 'Missing Supabase credentials.' }, { status: 400 });
+    }
+    const bucketName = 'nexora-reels';
+    const { data: buckets } = await supabase.storage.listBuckets();
+    if (!buckets?.some((b) => b.name === bucketName)) {
+      await supabase.storage.createBucket(bucketName, { public: true });
+    }
+    return NextResponse.json({ success: true, bucketName });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Bucket check failed';
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-    const supabaseKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-
+    const { supabaseUrl, supabaseKey, supabase } = getSupabaseAdmin();
     if (!supabaseUrl || !supabaseKey) {
       return NextResponse.json(
         { error: 'Missing Supabase credentials in environment variables.' },
@@ -23,9 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No media file received.' }, { status: 400 });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
     const bucketName = 'nexora-reels';
-
     const { data: buckets } = await supabase.storage.listBuckets();
     if (!buckets?.some((b) => b.name === bucketName)) {
       await supabase.storage.createBucket(bucketName, { public: true });
