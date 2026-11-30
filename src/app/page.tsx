@@ -197,25 +197,25 @@ const DEMO_STEPS = [
     tab: 'marketing' as const,
     en: {
       title: 'Tab 2: Client Product Visual & Voiceover Reel Studio',
-      summary: 'Upload your product photo or prompt AI to generate product images & voiceover video reels.',
+      summary: 'Upload your product photo, write your custom script, and create 15-second voiceover reels.',
       highlights: [
         'Upload your real product photo or describe any product to generate visuals.',
-        'Creates 3-scene 9:16 Video Reels with spoken AI voiceover & product motion.',
+        'Customize the video script and render 15-second spoken-voiceover Reels.',
       ],
       narration:
-        'Now we are in Tab 2, the Paid Ads and Content Studio. Clients can upload their own product photo or type a custom product prompt to generate commercial visuals and 3-scene video reels with spoken AI voiceover before publishing to Facebook and Instagram.',
+        'Now we are in Tab 2, the Paid Ads and Content Studio. Clients can upload their own product photo, customize their video script, and generate 15-second commercial video reels with spoken AI voiceover before publishing to Facebook and Instagram.',
     },
     ur: {
       title: 'Tab 2: Client Product Visual & Voiceover Reel Studio',
-      summary: 'Apne product ki photo upload karein ya AI prompt likh kar awaz aur movement wali video reel banayein.',
+      summary: 'Apne product ki photo upload karein, apna script likhein, aur 15-second ki awaz wali video reel banayein.',
       highlights: [
         'Client khud apne product ki photo upload kar sakta hai ya AI se banwa sakta hai.',
-        '3-scene video reel mein real AI voiceover awaz aur product movement shamil hai.',
+        'Apna custom video script likh kar 15-second ki voiceover Reel banayein.',
       ],
       narrationUrdu:
-        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں کلائنٹ اپنے پروڈکٹ کی اصل تصویر اپلوڈ کر سکتا ہے یا کسٹم پرامپٹ لکھ کر اے آئی امیج اور آواز والی کمرشل ویڈیو ریل تیار کر کے فیس بک اور انسٹاگرام پر پوسٹ کر سکتا ہے۔',
+        'اب ہم ٹیب ٹو یعنی پیڈ ایڈز اور کنٹینٹ اسٹوڈیو میں ہیں۔ یہاں کلائنٹ اپنے پروڈکٹ کی اصل تصویر اپلوڈ کر سکتا ہے، اپنا ویڈیو اسکرپٹ لکھ سکتا ہے، اور پندرہ سیکنڈ کی آواز والی کمرشل ویڈیو ریل تیار کر کے فیس بک اور انسٹاگرام پر پوسٹ کر سکتا ہے۔',
       narrationDesi:
-        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ क्लाइंट अपने प्रोडक्ट की असल तस्वीर अपलोड कर सकता है या कस्टम प्रॉम्पट लिख कर एआई इमेज और आवाज़ वाली कमर्शियल वीडियो रील तैयार करके फ़ेसबुक और इंस्टाग्राम पर पोस्ट कर सकता है।',
+        'अब हम टैब टू यानी पेड ऐड्स और कंटेंट स्टूडियो में हैं। यहाँ क्लाइंट अपने प्रोडक्ट की असल तस्वीर अपलोड कर सकता है, अपना वीडियो स्क्रिप्ट लिख सकता है, और पंद्रह सेकंड की आवाज़ वाली कमर्शियल वीडियो रील तैयार करके फ़ेसबुक और इंस्टाग्राम पर पोस्ट कर सकता है।',
     },
   },
   {
@@ -378,7 +378,6 @@ function loadImageElement(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-// Resamples decoded voiceover audio cleanly to 44100 Hz Mono for universal AAC / Meta compatibility
 async function resampleAudioTo44100(decoded: AudioBuffer): Promise<Float32Array> {
   const targetRate = 44100;
   const totalSamples = Math.max(1, Math.ceil(decoded.duration * targetRate));
@@ -391,7 +390,7 @@ async function resampleAudioTo44100(decoded: AudioBuffer): Promise<Float32Array>
   return rendered.getChannelData(0);
 }
 
-// Renders a 3-Scene Commercial 9:16 Video Reel WITH 44.1kHz AI Voiceover Audio & Floating Product Motion
+// Renders a 15–18 Second 3-Scene Commercial 9:16 Video Reel WITH 44.1kHz AI Voiceover & Floating Product Motion
 async function buildThreeSceneCommercialReel(params: {
   offerName: string;
   headline: string;
@@ -404,7 +403,6 @@ async function buildThreeSceneCommercialReel(params: {
     throw new Error('Your browser does not support WebCodecs VideoEncoder. Please use Chrome or Edge.');
   }
 
-  // 1. Fetch and decode Spoken AI Voiceover Audio
   let resampledPcm: Float32Array | null = null;
   let audioDurationSec = 0;
   try {
@@ -446,10 +444,11 @@ async function buildThreeSceneCommercialReel(params: {
   const width = 720;
   const height = 1280;
   const fps = 24;
+  // Longer 15–18 second commercial pacing (~5-6 seconds per scene)
   const durationSec =
     useAudioTrack && audioDurationSec > 0
-      ? Math.min(15, Math.max(7, Math.ceil(audioDurationSec + 0.5)))
-      : 9;
+      ? Math.min(20, Math.max(15, Math.ceil(audioDurationSec + 1.2)))
+      : 15;
   const totalFrames = fps * durationSec;
 
   const canvas = document.createElement('canvas');
@@ -516,7 +515,7 @@ async function buildThreeSceneCommercialReel(params: {
     codec: 'avc1.42001f',
     width,
     height,
-    bitrate: 1_300_000,
+    bitrate: 1_150_000,
     framerate: fps,
   });
 
@@ -571,27 +570,27 @@ async function buildThreeSceneCommercialReel(params: {
       const drawY = (height - drawH) / 2;
 
       ctx.save();
-      ctx.globalAlpha = Math.min(1, localFrame / 8);
+      ctx.globalAlpha = Math.min(1, localFrame / 10);
       ctx.drawImage(currentBg, drawX, drawY, drawW, drawH);
       ctx.restore();
     }
 
     const scrim = ctx.createLinearGradient(0, 0, 0, height);
     scrim.addColorStop(0, 'rgba(9, 9, 13, 0.72)');
-    scrim.addColorStop(0.24, 'rgba(9, 9, 13, 0.22)');
-    scrim.addColorStop(0.62, 'rgba(9, 9, 13, 0.35)');
+    scrim.addColorStop(0.24, 'rgba(9, 9, 13, 0.20)');
+    scrim.addColorStop(0.62, 'rgba(9, 9, 13, 0.32)');
     scrim.addColorStop(0.82, 'rgba(9, 9, 13, 0.90)');
     scrim.addColorStop(1, 'rgba(9, 9, 13, 0.98)');
     ctx.fillStyle = scrim;
     ctx.fillRect(0, 0, width, height);
 
-    // Floating Hero Product Card with 3D Tilt & Levitation
+    // Floating Hero Product Card (Client's Uploaded Product Photo or AI Studio Hero)
     const heroProduct = uploadedProductImg || currentBg;
     if (heroProduct) {
-      const floatY = Math.sin((frameIdx / fps) * Math.PI * 1.4) * 14;
-      const tiltAngle = Math.sin((frameIdx / fps) * Math.PI * 1.1) * 0.035;
-      const prodSize = sceneIdx === 1 ? 450 : 390;
-      const prodScale = 0.95 + Math.min(1, localFrame / 12) * 0.05;
+      const floatY = Math.sin((frameIdx / fps) * Math.PI * 1.2) * 14;
+      const tiltAngle = Math.sin((frameIdx / fps) * Math.PI * 0.9) * 0.035;
+      const prodSize = sceneIdx === 1 ? 460 : 400;
+      const prodScale = 0.95 + Math.min(1, localFrame / 14) * 0.05;
 
       ctx.save();
       ctx.translate(width / 2, 470 + floatY);
@@ -619,7 +618,7 @@ async function buildThreeSceneCommercialReel(params: {
     }
 
     // Top Offer Badge
-    ctx.fillStyle = 'rgba(15, 15, 22, 0.82)';
+    ctx.fillStyle = 'rgba(15, 15, 22, 0.84)';
     ctx.beginPath();
     ctx.roundRect(48, 52, width - 96, 62, 31);
     ctx.fill();
@@ -640,11 +639,11 @@ async function buildThreeSceneCommercialReel(params: {
       ctx.fill();
     }
 
-    // Animated Soundwave Equalizer Bars (Visualizes Voiceover)
+    // Animated Soundwave Equalizer Bars
     if (useAudioTrack) {
       const waveCount = 7;
       for (let w = 0; w < waveCount; w++) {
-        const barH = 10 + Math.abs(Math.sin(frameIdx * 0.45 + w * 0.9)) * 22;
+        const barH = 10 + Math.abs(Math.sin(frameIdx * 0.42 + w * 0.9)) * 22;
         ctx.fillStyle = '#34D399';
         ctx.beginPath();
         ctx.roundRect(width / 2 - 42 + w * 13, 768 - barH / 2, 7, barH, 3.5);
@@ -653,11 +652,11 @@ async function buildThreeSceneCommercialReel(params: {
     }
 
     // Kinetic Animated Caption Card
-    const slideOffset = Math.max(0, (1 - Math.min(1, localFrame / 10)) * 34);
+    const slideOffset = Math.max(0, (1 - Math.min(1, localFrame / 12)) * 34);
     const cardY = 820 + slideOffset;
 
     ctx.save();
-    ctx.globalAlpha = Math.min(1, localFrame / 8);
+    ctx.globalAlpha = Math.min(1, localFrame / 10);
 
     ctx.fillStyle = '#F59E0B';
     ctx.beginPath();
@@ -685,7 +684,7 @@ async function buildThreeSceneCommercialReel(params: {
     ctx.restore();
 
     // Pulsing Bottom CTA Button
-    const pulse = 1 + Math.sin(localProgress * Math.PI * 2) * 0.03;
+    const pulse = 1 + Math.sin(localProgress * Math.PI * 3) * 0.03;
     const btnW = 460 * pulse;
     const btnH = 68 * pulse;
     ctx.fillStyle = '#F59E0B';
@@ -707,7 +706,6 @@ async function buildThreeSceneCommercialReel(params: {
 
   await videoEncoder.flush();
 
-  // Encode 44.1kHz Voiceover Track into MP4
   let hasVoiceover = false;
   if (useAudioTrack && audioEncoder && resampledPcm) {
     const maxSamples = Math.min(resampledPcm.length, durationSec * targetSampleRate);
@@ -793,14 +791,17 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Client Product Image Upload + Custom AI Visual Prompt + Voiceover Video States
+  // Client Product Image Upload + Custom AI Visual Prompt + Custom Video Script + Voiceover Video States
   const [publishingState, setPublishingState] = useState<{
     id: string;
-    mode: 'IMAGE' | 'REEL' | 'PREVIEW_REEL';
+    mode: 'IMAGE' | 'REEL' | 'PREVIEW_REEL' | 'UPLOAD_PHOTO';
     stage: string;
   } | null>(null);
   const [customProductPrompts, setCustomProductPrompts] = useState<Record<string, string>>({});
-  const [uploadedProductImages, setUploadedProductImages] = useState<Record<string, string>>({});
+  const [customVideoScripts, setCustomVideoScripts] = useState<Record<string, string>>({});
+  const [uploadedProductImages, setUploadedProductImages] = useState<
+    Record<string, { localUrl: string; publicUrl: string }>
+  >({});
   const [posterSeeds, setPosterSeeds] = useState<Record<string, number>>({});
   const [localReelPreviews, setLocalReelPreviews] = useState<
     Record<string, { url: string; blob: Blob; hasVoiceover: boolean }>
@@ -1017,7 +1018,7 @@ export default function NexoraCommandCenter() {
 
     if (demoStepIndex === 2) {
       setTelemetry({
-        reasoning: `Allocated $${dailyBudget}/day across high-intent audiences in ${targetLocation} for "${offerName}". Paired direct-response copy with a 3-scene voiceover Reel and "${platform === 'Google Search Ads' ? 'Get Quote' : 'Book Now'}" CTA.`,
+        reasoning: `Allocated $${dailyBudget}/day across high-intent audiences in ${targetLocation} for "${offerName}". Paired direct-response copy with a 15-second voiceover Reel and "${platform === 'Google Search Ads' ? 'Get Quote' : 'Book Now'}" CTA.`,
         tokens_used: 1180,
         latency_ms: 1420,
       });
@@ -1574,15 +1575,45 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  function handleUploadClientProductPhoto(campId: string, file?: File) {
+  // Upload Client's Own Product Image to Supabase so it renders in Poster, Video Reel & FB/IG
+  async function handleUploadClientProductPhoto(campId: string, file?: File) {
     if (!file) return;
-    const localObjectUrl = URL.createObjectURL(file);
-    setUploadedProductImages((prev) => ({ ...prev, [campId]: localObjectUrl }));
+    const localUrl = URL.createObjectURL(file);
+    setUploadedProductImages((prev) => ({
+      ...prev,
+      [campId]: { localUrl, publicUrl: '' },
+    }));
     setLocalReelPreviews((prev) => {
       const next = { ...prev };
       delete next[campId];
       return next;
     });
+
+    setPublishingState({
+      id: campId,
+      mode: 'UPLOAD_PHOTO',
+      stage: 'Uploading your product photo...',
+    });
+
+    try {
+      const fd = new FormData();
+      fd.append('file', file, file.name);
+      const res = await fetch('/api/meta/upload-reel', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setUploadedProductImages((prev) => ({
+          ...prev,
+          [campId]: { localUrl, publicUrl: data.url },
+        }));
+      }
+    } catch {
+      // Keeps local preview working even if offline
+    } finally {
+      setPublishingState(null);
+    }
   }
 
   function getCardVisualQuery(camp: Campaign) {
@@ -1593,9 +1624,19 @@ export default function NexoraCommandCenter() {
     return `${offerName} ${categoryText}`.trim();
   }
 
+  function getCardEffectiveScript(camp: Campaign) {
+    const edited = customVideoScripts[camp.id];
+    if (typeof edited === 'string' && edited.trim().length > 0) {
+      return edited.trim();
+    }
+    const pack = parseAdPack(camp.post_copy);
+    return pack.visual_or_video_script || pack.ad_copy;
+  }
+
   function getCardPosterUrl(camp: Campaign, variantIdx: number) {
-    if (uploadedProductImages[camp.id]) {
-      return uploadedProductImages[camp.id];
+    const uploaded = uploadedProductImages[camp.id];
+    if (uploaded?.localUrl) {
+      return uploaded.localUrl;
     }
     const pack = parseAdPack(camp.post_copy);
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
@@ -1611,11 +1652,12 @@ export default function NexoraCommandCenter() {
     const pack = parseAdPack(camp.post_copy);
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
     const visualQuery = getCardVisualQuery(camp);
+    const activeScript = getCardEffectiveScript(camp);
 
     setPublishingState({
       id: camp.id,
       mode: 'PREVIEW_REEL',
-      stage: 'Generating AI Voiceover + 3 Product Scenes & Motion Video...',
+      stage: 'Creating 15s Voiceover + 3 Commercial Scenes...',
     });
 
     try {
@@ -1628,10 +1670,10 @@ export default function NexoraCommandCenter() {
       const { blob, hasVoiceover } = await buildThreeSceneCommercialReel({
         offerName,
         headline: camp.hook_angle,
-        videoScript: pack.visual_or_video_script || pack.ad_copy,
+        videoScript: activeScript,
         ctaButton: pack.cta_button,
         sceneVisualUrls: sceneUrls,
-        uploadedProductUrl: uploadedProductImages[camp.id],
+        uploadedProductUrl: uploadedProductImages[camp.id]?.localUrl,
       });
 
       const localUrl = URL.createObjectURL(blob);
@@ -1654,6 +1696,7 @@ export default function NexoraCommandCenter() {
     const pack = parseAdPack(camp.post_copy);
     const offerName = camp.products?.name || selectedProduct?.name || 'Nexora AI';
     const extraSeed = posterSeeds[camp.id] || 0;
+    const activeScript = getCardEffectiveScript(camp);
 
     setPublishResults((prev) => {
       const next = { ...prev };
@@ -1670,7 +1713,7 @@ export default function NexoraCommandCenter() {
           setPublishingState({
             id: camp.id,
             mode: 'REEL',
-            stage: 'Generating AI Voiceover + 3-scene MP4 Reel...',
+            stage: 'Creating 15s AI Voiceover + 3-Scene Reel...',
           });
           const visualQuery = getCardVisualQuery(camp);
           const sceneUrls = [0, 1, 2].map(
@@ -1682,10 +1725,10 @@ export default function NexoraCommandCenter() {
           const built = await buildThreeSceneCommercialReel({
             offerName,
             headline: camp.hook_angle,
-            videoScript: pack.visual_or_video_script || pack.ad_copy,
+            videoScript: activeScript,
             ctaButton: pack.cta_button,
             sceneVisualUrls: sceneUrls,
-            uploadedProductUrl: uploadedProductImages[camp.id],
+            uploadedProductUrl: uploadedProductImages[camp.id]?.localUrl,
           });
           reelBlob = built.blob;
           setLocalReelPreviews((prev) => ({
@@ -1720,7 +1763,7 @@ export default function NexoraCommandCenter() {
         mode,
         stage:
           mode === 'REEL'
-            ? 'Publishing Voiceover Reel to Facebook & Instagram (~15s)...'
+            ? 'Publishing 15s Voiceover Reel to Facebook & Instagram (~15s)...'
             : 'Publishing Product Poster to Facebook & Instagram...',
       });
 
@@ -1737,6 +1780,7 @@ export default function NexoraCommandCenter() {
           ctaButton: pack.cta_button,
           offerName,
           variant: (variantIdx + extraSeed) % 3,
+          imageUrl: uploadedProductImages[camp.id]?.publicUrl || '',
           videoUrl: uploadedVideoUrl,
         }),
       });
@@ -1790,7 +1834,7 @@ export default function NexoraCommandCenter() {
       setCampaignForm({
         hook_angle: camp.hook_angle,
         ad_copy: pack.ad_copy,
-        visual_or_video_script: pack.visual_or_video_script,
+        visual_or_video_script: customVideoScripts[camp.id] ?? pack.visual_or_video_script,
         audience_targeting: pack.audience_targeting,
         cta_button: pack.cta_button || 'Book Now',
         location: pack.location || targetLocation,
@@ -1827,6 +1871,10 @@ export default function NexoraCommandCenter() {
       const data = await res.json();
       if (res.ok && data.campaign) {
         setCampaigns(campaigns.map((c) => (c.id === editingCampaign.id ? data.campaign : c)));
+        setCustomVideoScripts((prev) => ({
+          ...prev,
+          [editingCampaign.id]: campaignForm.visual_or_video_script,
+        }));
         setEditingCampaign(null);
       } else {
         alert(data.error || 'Failed to update campaign');
@@ -1864,6 +1912,7 @@ export default function NexoraCommandCenter() {
 
   function handleCopyCampaignPost(camp: Campaign) {
     const pack = parseAdPack(camp.post_copy);
+    const activeScript = getCardEffectiveScript(camp);
     const formatted = pack.isStructured
       ? `PLATFORM: ${camp.platform}
 LOCATION: ${pack.location} | DAILY BUDGET: $${pack.daily_budget}/day
@@ -1874,7 +1923,7 @@ AD COPY:
 ${pack.ad_copy}
 
 VISUAL / VIDEO SCRIPT:
-${pack.visual_or_video_script}
+${activeScript}
 
 AUDIENCE TARGETING & KEYWORDS:
 ${pack.audience_targeting}`
@@ -2034,7 +2083,7 @@ ${pack.audience_targeting}`
               location: targetLocation,
               daily_budget: dailyBudget,
               ad_copy: `Running ads without instant lead follow-up burns half your budget.\n\nNexora AI responds to every inquiry in under 3 seconds, answers service questions from your verified knowledge base, enforces your exact pricing rules, and locks in booked slots 24/7.\n\nTap below to test the live AI concierge right now.`,
-              visual_or_video_script: `[Scene 1 - 0-3s Hook]: Losing leads to slow DM replies? Stop burning ad budget.\n[Scene 2 - 3-7s Product Transformation]: Nexora AI qualifies buyers and locks bookings in 3 seconds.\n[Scene 3 - 7-10s Offer & CTA]: Tap Book Now to deploy your own AI Sales Engine.`,
+              visual_or_video_script: `[Scene 1 - 0-5s Hook]: Losing leads to slow DM replies? Stop burning ad budget.\n[Scene 2 - 5-10s Product Transformation]: Nexora AI qualifies buyers and locks bookings in 3 seconds.\n[Scene 3 - 10-15s Offer & CTA]: Tap Book Now to deploy your own AI Sales Engine.`,
               audience_targeting: `Location: ${targetLocation} | Age: 25–54 | Interests: Business Owners, E-Commerce Founders, Digital Marketing | Budget: $${dailyBudget}/day (70% Prospecting, 30% Retargeting)`,
               cta_button: 'Book Now',
             }),
@@ -2066,7 +2115,7 @@ ${pack.audience_targeting}`
             agent_name: 'AdCreativeStrategist',
             user_message: `Generate ${platform} ads for ${targetLocation} ($${dailyBudget}/day)`,
             ai_reasoning:
-              'Generated 3 direct-response ad variations with 3-scene voiceover Reel and audience targeting.',
+              'Generated 3 direct-response ad variations with 15-second voiceover Reel and audience targeting.',
             tool_called: 'build_commercial_ad_pack',
             guardrail_triggered: false,
             tokens_used: 1180,
@@ -2247,7 +2296,7 @@ ${pack.audience_targeting}`
               </div>
               <h3 className="text-base font-bold text-amber-50">AI Visual & Voiceover Reel</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Upload product photos or prompt AI to generate product visuals & spoken voiceover Video Reels in 1 click.
+                Upload product photos, customize video scripts, and render 15-second voiceover Video Reels in 1 click.
               </p>
             </div>
 
@@ -2680,7 +2729,7 @@ ${pack.audience_targeting}`
               <div>
                 <h2 className="text-2xl font-bold text-amber-50">Paid Ads, Client Product Visuals & Voiceover Reel Studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Upload your product photo or prompt AI to generate product posters & spoken-voiceover Video Reels before publishing to FB & IG.
+                  Upload your product photo, write or customize your video script, and render 15-second spoken-voiceover Reels.
                 </p>
               </div>
               <button
@@ -2779,7 +2828,7 @@ ${pack.audience_targeting}`
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-500/15">
                 <p className="text-xs text-zinc-400">
-                  Generates 3 high-converting commercial scripts with spoken voiceover Reels & product-customizable visuals.
+                  Zero tokens used for video rendering • Upload your own product image & customize script on any card.
                 </p>
                 <button
                   onClick={handleRunMarketingAgent}
@@ -2830,7 +2879,9 @@ ${pack.audience_targeting}`
                       const activePub = publishingState?.id === camp.id ? publishingState : null;
                       const previewUrl = getCardPosterUrl(camp, idx);
                       const reelPreview = localReelPreviews[camp.id];
-                      const hasUploadedProduct = Boolean(uploadedProductImages[camp.id]);
+                      const hasUploadedProduct = Boolean(uploadedProductImages[camp.id]?.localUrl);
+                      const currentScriptValue =
+                        customVideoScripts[camp.id] ?? pack.visual_or_video_script;
 
                       return (
                         <div
@@ -2857,7 +2908,7 @@ ${pack.audience_targeting}`
 
                                 <button
                                   onClick={() => openEditCampaignModal(camp)}
-                                  title="Edit Ad Campaign"
+                                  title="Edit Full Ad Pack"
                                   className="p-1.5 rounded-lg bg-[#181820] hover:bg-amber-500/20 border border-zinc-700 hover:border-amber-400/50 text-amber-300 transition cursor-pointer"
                                 >
                                   <Pencil className="h-3 w-3" />
@@ -2874,11 +2925,11 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* CLIENT PRODUCT CREATIVE STUDIO */}
+                            {/* CLIENT PRODUCT MEDIA & SCRIPT STUDIO */}
                             <div className="p-3 rounded-xl bg-[#15151E] border border-amber-500/30 space-y-2.5">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                                  <Wand2 className="h-3.5 w-3.5" /> Client Product Media Studio
+                                  <Wand2 className="h-3.5 w-3.5" /> Client Product Photo & Custom Script
                                 </span>
 
                                 <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-bold cursor-pointer transition">
@@ -2893,6 +2944,7 @@ ${pack.audience_targeting}`
                                 </label>
                               </div>
 
+                              {/* Custom AI Visual Prompt */}
                               <div className="flex gap-1.5">
                                 <input
                                   type="text"
@@ -2900,7 +2952,7 @@ ${pack.audience_targeting}`
                                   onChange={(e) =>
                                     setCustomProductPrompts((prev) => ({ ...prev, [camp.id]: e.target.value }))
                                   }
-                                  placeholder={`Describe your product visual (e.g., "${camp.products?.name || 'Herbal Hair Oil'} bottle with botanical leaves")`}
+                                  placeholder={`Or describe your product visual (e.g., "${camp.products?.name || 'Luxury Perfume'} on marble stone")`}
                                   className="flex-1 bg-[#0E0E14] border border-zinc-700 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
                                 />
                                 <button
@@ -2918,9 +2970,40 @@ ${pack.audience_targeting}`
                                   Create Image
                                 </button>
                               </div>
+
+                              {/* Direct In-Card Custom Video Script Input */}
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-[10.5px] font-semibold text-emerald-300 flex items-center gap-1">
+                                    <Video className="h-3 w-3" /> Video Voiceover Script (Editable):
+                                  </span>
+                                  {reelPreview && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleGenerateReelPreview(camp, idx)}
+                                      disabled={Boolean(activePub)}
+                                      className="text-[10.5px] font-bold text-emerald-300 hover:underline cursor-pointer"
+                                    >
+                                      Re-render Video with Edited Script
+                                    </button>
+                                  )}
+                                </div>
+                                <textarea
+                                  rows={3}
+                                  value={currentScriptValue}
+                                  onChange={(e) =>
+                                    setCustomVideoScripts((prev) => ({
+                                      ...prev,
+                                      [camp.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="Write your own 3-scene commercial script here — AI voiceover will speak these exact lines..."
+                                  className="w-full bg-[#0E0E14] border border-zinc-700 focus:border-emerald-400 rounded-lg px-2.5 py-1.5 text-[11px] text-zinc-200 leading-relaxed focus:outline-none"
+                                />
+                              </div>
                             </div>
 
-                            {/* SIDE-BY-SIDE LIVE PREVIEWS: Product Poster + Voiceover Video Reel Player */}
+                            {/* SIDE-BY-SIDE LIVE PREVIEWS: Product Poster + 15s Voiceover Video Reel */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="relative rounded-xl overflow-hidden border border-amber-500/30 bg-[#0A0A0E] aspect-square">
                                 <img
@@ -2930,7 +3013,7 @@ ${pack.audience_targeting}`
                                 />
                                 {hasUploadedProduct && (
                                   <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-emerald-500/90 text-zinc-950 text-[10px] font-extrabold">
-                                    Your Product Photo
+                                    Client Product Photo
                                   </span>
                                 )}
                               </div>
@@ -2957,7 +3040,7 @@ ${pack.audience_targeting}`
                                       }`}
                                     >
                                       <Volume2 className="h-3 w-3" />
-                                      {reelPreview.hasVoiceover ? 'Voiceover Active' : 'Silent Mode'}
+                                      {reelPreview.hasVoiceover ? '15s Voiceover Active' : '15s Visual Reel'}
                                     </span>
                                   </>
                                 ) : (
@@ -2965,9 +3048,9 @@ ${pack.audience_targeting}`
                                     <div className="mx-auto h-10 w-10 rounded-full bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
                                       <Film className="h-5 w-5" />
                                     </div>
-                                    <p className="text-xs font-bold text-zinc-200">AI Voiceover Product Reel</p>
+                                    <p className="text-xs font-bold text-zinc-200">15s AI Voiceover Reel</p>
                                     <p className="text-[11px] text-zinc-400 leading-snug">
-                                      Generates spoken AI voiceover + floating product motion across 3 scenes.
+                                      Renders 15s commercial video with spoken voiceover & floating product motion.
                                     </p>
                                     <button
                                       type="button"
@@ -2976,7 +3059,7 @@ ${pack.audience_targeting}`
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                                     >
                                       <Play className="h-3.5 w-3.5" />
-                                      {activePub?.mode === 'PREVIEW_REEL' ? 'Creating Video...' : 'Create Video Reel'}
+                                      {activePub?.mode === 'PREVIEW_REEL' ? 'Creating 15s Video...' : 'Create Video Reel'}
                                     </button>
                                   </div>
                                 )}
@@ -3014,18 +3097,6 @@ ${pack.audience_targeting}`
                             <div className="text-xs text-zinc-200 whitespace-pre-line leading-relaxed bg-[#16161D] p-3 rounded-xl border border-zinc-800">
                               {pack.ad_copy}
                             </div>
-
-                            {/* Visual / Video Storyboard Blueprint */}
-                            {pack.isStructured && pack.visual_or_video_script && (
-                              <div className="p-3 rounded-xl bg-amber-500/8 border border-amber-500/25 text-xs space-y-1">
-                                <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                                  <Video className="h-3.5 w-3.5" /> 3-Scene Commercial & Voiceover Script:
-                                </span>
-                                <p className="text-zinc-300 whitespace-pre-line leading-relaxed">
-                                  {pack.visual_or_video_script}
-                                </p>
-                              </div>
-                            )}
 
                             {/* Audience Targeting */}
                             {pack.isStructured && pack.audience_targeting && (

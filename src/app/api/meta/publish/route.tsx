@@ -48,9 +48,6 @@ export async function POST(req: NextRequest) {
       ctaButton ? `\n\n👉 ${ctaButton}` : ''
     }`.trim();
 
-    // =========================================================================
-    // MODE A: PUBLISH VIDEO REEL TO FACEBOOK VIDEOS & INSTAGRAM REELS
-    // =========================================================================
     if (mediaType === 'REEL') {
       if (!videoUrl || !videoUrl.startsWith('https://')) {
         return NextResponse.json(
@@ -59,7 +56,6 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // 1. Publish Video to Facebook Page
       const fbVideoRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/videos`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -78,7 +74,6 @@ export async function POST(req: NextRequest) {
       }
       const fbVideoId = fbVideoData.id || 'published';
 
-      // 2. Create Instagram Reel Container
       const igContainerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -102,7 +97,6 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // 3. Poll until Meta finishes processing the MP4 Reel
       let isReady = false;
       for (let attempt = 0; attempt < 15; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 2500));
@@ -131,7 +125,6 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // 4. Publish Instagram Reel
       const igPublishRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media_publish`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -159,22 +152,20 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // =========================================================================
-    // MODE B: PUBLISH AI PRODUCT VISUAL POST TO FACEBOOK & INSTAGRAM
-    // =========================================================================
     const forwardedHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
     const proto = req.headers.get('x-forwarded-proto') || (forwardedHost.includes('localhost') ? 'http' : 'https');
     const siteBase =
       process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || (forwardedHost ? `${proto}://${forwardedHost}` : '');
 
     const sceneSnippet = (videoScript || adCopy).replace(/\s+/g, ' ').trim().slice(0, 110);
+    const customImgParam = imageUrl && imageUrl.startsWith('https://') ? `&customImg=${encodeURIComponent(imageUrl)}` : '';
     const autoPosterUrl = siteBase
       ? `${siteBase}/api/meta/poster?headline=${encodeURIComponent(hookAngle)}&offer=${encodeURIComponent(
           offerName
-        )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}`
+        )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}${customImgParam}`
       : '';
 
-    const finalImageUrl = (imageUrl || autoPosterUrl).trim();
+    const finalImageUrl = autoPosterUrl.trim();
     const isPublicHttpsImage =
       finalImageUrl.startsWith('https://') &&
       !finalImageUrl.includes('localhost') &&

@@ -18,9 +18,9 @@ export async function POST(req: NextRequest) {
     }
 
     const formData = await req.formData();
-    const file = formData.get('video') as File | null;
+    const file = (formData.get('file') || formData.get('video')) as File | null;
     if (!file) {
-      return NextResponse.json({ error: 'No MP4 video file received.' }, { status: 400 });
+      return NextResponse.json({ error: 'No media file received.' }, { status: 400 });
     }
 
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -31,14 +31,20 @@ export async function POST(req: NextRequest) {
       await supabase.storage.createBucket(bucketName, { public: true });
     }
 
+    const isImage = file.type.startsWith('image/');
+    const ext = isImage ? (file.type.includes('png') ? 'png' : 'jpg') : 'mp4';
+    const contentType = file.type || (isImage ? 'image/jpeg' : 'video/mp4');
+
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const filePath = `reel-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.mp4`;
+    const filePath = `${isImage ? 'product' : 'reel'}-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 7)}.${ext}`;
 
     const { error: uploadError } = await supabase.storage
       .from(bucketName)
       .upload(filePath, buffer, {
-        contentType: 'video/mp4',
+        contentType,
         upsert: true,
       });
 
@@ -53,6 +59,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      url: publicUrlData.publicUrl,
       videoUrl: publicUrlData.publicUrl,
     });
   } catch (err: unknown) {

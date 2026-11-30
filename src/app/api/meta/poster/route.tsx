@@ -8,41 +8,45 @@ export async function GET(req: NextRequest) {
   const headline = (searchParams.get('headline') || 'Upgrade Your Results Today')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 90);
+    .slice(0, 88);
   const offer = (searchParams.get('offer') || 'Featured Offer')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 42);
+    .slice(0, 40);
   const cta = (searchParams.get('cta') || 'Book Now')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 24);
+    .slice(0, 22);
   const scene = (searchParams.get('scene') || offer)
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 120);
+  const customImg = (searchParams.get('customImg') || '').trim();
   const variant = Number(searchParams.get('variant') || '0') % 3;
 
-  // Fetch the real AI / HD commercial photo from /api/meta/visual
   let bgDataUri: string | null = null;
   try {
-    const visualRes = await fetch(
-      `${origin}/api/meta/visual?prompt=${encodeURIComponent(`${offer} ${scene}`)}&scene=${variant}`,
-      { cache: 'no-store' }
-    );
+    const targetVisualUrl =
+      customImg && customImg.startsWith('https://')
+        ? customImg
+        : `${origin}/api/meta/visual?prompt=${encodeURIComponent(`${offer} ${scene}`)}&scene=${variant}`;
+
+    const visualRes = await fetch(targetVisualUrl, { cache: 'no-store' });
     if (visualRes.ok) {
       const buf = Buffer.from(await visualRes.arrayBuffer());
       const mime = visualRes.headers.get('content-type') || 'image/jpeg';
-      bgDataUri = `data:${mime};base64,${buf.toString('base64')}`;
+      if (mime.startsWith('image/')) {
+        bgDataUri = `data:${mime};base64,${buf.toString('base64')}`;
+      }
     }
   } catch {
     bgDataUri = null;
   }
 
   const accents = [
-    { badgeBg: '#F59E0B', badgeText: '#09090B', border: '#FBBF24' },
-    { badgeBg: '#10B981', badgeText: '#042F2E', border: '#34D399' },
-    { badgeBg: '#EC4899', badgeText: '#FFFFFF', border: '#F472B6' },
+    { badgeBg: '#F59E0B', badgeText: '#09090B', border: '#FBBF24', glow: 'rgba(245, 158, 11, 0.35)' },
+    { badgeBg: '#10B981', badgeText: '#042F2E', border: '#34D399', glow: 'rgba(16, 185, 129, 0.35)' },
+    { badgeBg: '#F43F5E', badgeText: '#FFFFFF', border: '#FB7185', glow: 'rgba(244, 63, 94, 0.35)' },
   ];
   const palette = accents[variant] || accents[0];
 
@@ -56,11 +60,11 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           justifyContent: 'space-between',
           position: 'relative',
-          backgroundColor: '#111827',
+          backgroundColor: '#09090D',
           fontFamily: 'sans-serif',
         }}
       >
-        {/* Full-Bleed Real Commercial Photography Background */}
+        {/* Full-Bleed Commercial Product Photography */}
         {bgDataUri && (
           <img
             src={bgDataUri}
@@ -77,7 +81,7 @@ export async function GET(req: NextRequest) {
           />
         )}
 
-        {/* Editorial Bottom Gradient Scrim (Keeps top 55% photo crystal clear & vibrant) */}
+        {/* Top & Bottom Editorial Vignette */}
         <div
           style={{
             position: 'absolute',
@@ -87,30 +91,30 @@ export async function GET(req: NextRequest) {
             height: '1080px',
             display: 'flex',
             background:
-              'linear-gradient(180deg, rgba(9,9,13,0.45) 0%, rgba(9,9,13,0.08) 42%, rgba(9,9,13,0.86) 76%, rgba(9,9,13,0.96) 100%)',
+              'linear-gradient(180deg, rgba(9,9,13,0.62) 0%, rgba(9,9,13,0.05) 36%, rgba(9,9,13,0.75) 68%, rgba(9,9,13,0.97) 100%)',
           }}
         />
 
-        {/* Top Row: Brand Pill */}
+        {/* Top Header Bar */}
         <div
           style={{
             position: 'relative',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '54px 60px 0 60px',
+            padding: '50px 56px 0 56px',
           }}
         >
           <div
             style={{
               display: 'flex',
-              padding: '14px 30px',
+              padding: '14px 28px',
               borderRadius: '999px',
-              backgroundColor: 'rgba(15, 15, 22, 0.78)',
+              backgroundColor: 'rgba(10, 10, 16, 0.84)',
               border: `2px solid ${palette.border}`,
               color: '#FFFFFF',
-              fontSize: '26px',
-              fontWeight: 700,
+              fontSize: '25px',
+              fontWeight: 800,
             }}
           >
             {offer}
@@ -119,33 +123,37 @@ export async function GET(req: NextRequest) {
           <div
             style={{
               display: 'flex',
-              padding: '10px 22px',
-              borderRadius: '12px',
-              backgroundColor: palette.badgeBg,
-              color: palette.badgeText,
+              padding: '12px 24px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(10, 10, 16, 0.84)',
+              border: '2px solid rgba(255,255,255,0.25)',
+              color: '#FDE68A',
               fontSize: '22px',
               fontWeight: 800,
-              letterSpacing: '1px',
             }}
           >
-            FEATURED
+            ★ 4.9 VERIFIED
           </div>
         </div>
 
-        {/* Bottom Editorial Overlay: Headline + CTA */}
+        {/* Bottom Glassmorphic Commercial Card */}
         <div
           style={{
             position: 'relative',
             display: 'flex',
             flexDirection: 'column',
-            gap: '28px',
-            padding: '0 60px 60px 60px',
+            gap: '24px',
+            margin: '0 48px 48px 48px',
+            padding: '40px 44px',
+            borderRadius: '32px',
+            backgroundColor: 'rgba(12, 12, 18, 0.88)',
+            border: `2px solid ${palette.border}`,
           }}
         >
           <div
             style={{
               display: 'flex',
-              fontSize: '56px',
+              fontSize: '50px',
               fontWeight: 800,
               lineHeight: 1.15,
               color: '#FFFFFF',
@@ -159,16 +167,17 @@ export async function GET(req: NextRequest) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              paddingTop: '8px',
             }}
           >
             <div
               style={{
                 display: 'flex',
-                padding: '20px 44px',
+                padding: '18px 40px',
                 borderRadius: '18px',
                 backgroundColor: palette.badgeBg,
                 color: palette.badgeText,
-                fontSize: '30px',
+                fontSize: '28px',
                 fontWeight: 800,
               }}
             >
@@ -178,12 +187,12 @@ export async function GET(req: NextRequest) {
             <div
               style={{
                 display: 'flex',
-                fontSize: '24px',
-                fontWeight: 600,
+                fontSize: '22px',
+                fontWeight: 700,
                 color: '#E4E4E7',
               }}
             >
-              Limited Availability • Book Today
+              Limited Slots • Fast Delivery
             </div>
           </div>
         </div>

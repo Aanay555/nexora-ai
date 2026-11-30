@@ -42,7 +42,7 @@ function splitTextForFallbackTts(text: string, maxLen = 175): string[] {
   const chunks: string[] = [];
   let current = '';
   for (const w of words) {
-    const next = current ? `${current}${w}` : w;
+    const next = current ? `${current} ${w}` : w;
     if (next.length <= maxLen) {
       current = next;
     } else {
@@ -51,7 +51,7 @@ function splitTextForFallbackTts(text: string, maxLen = 175): string[] {
     }
   }
   if (current) chunks.push(current);
-  return chunks.slice(0, 4);
+  return chunks.slice(0, 5);
 }
 
 export async function POST(req: NextRequest) {
@@ -64,15 +64,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No script provided' }, { status: 400 });
     }
 
-    // Clean stage directions so the voice announcer reads only natural commercial lines
     const spokenText = rawScript
       .replace(/\[.*?\]\s*:?\s*/g, ' ')
       .replace(/[*#_"`]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 450);
+      .slice(0, 650);
 
-    // 1. Primary: Official Gemini Native Text-to-Speech Model
     if (geminiKey) {
       try {
         const ttsRes = await fetch(
@@ -127,7 +125,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. Guaranteed Backup: Multi-chunk MP3 Voice Synthesis (Never silent)
     const chunks = splitTextForFallbackTts(spokenText);
     const mp3Buffers: Buffer[] = [];
 
