@@ -281,7 +281,7 @@ const DEMO_STEPS = [
         'Logs every agent tool call, token count, and millisecond speed.',
       ],
       narration:
-        'Finally, we are in Tab 4, X-Ray Logs and Automated Evals. At the top, our safety suite tests your AI against discount leaks and prompt attacks with a one hundred percent pass rate. Below that, the Live Execution Logs table records every action, token count, and speed in real time. Thank you for watching.',
+        'Now we are in Tab 4, X-Ray Logs and Automated Evals. At the top, our safety suite tests your AI against discount leaks and prompt attacks with a one hundred percent pass rate. Below that, the Live Execution Logs table records every action, token count, and speed in real time.',
     },
     ur: {
       title: 'Tab 4: Safety Evals & Execution Logs',
@@ -291,9 +291,35 @@ const DEMO_STEPS = [
         'Neeche live logs table mein har action, tokens aur speed ka record rehta hai.',
       ],
       narrationUrdu:
-        'آخر میں ہم ٹیب فور یعنی ایکس رے لاگز اور آٹومیٹڈ ایویلز میں ہیں۔ اوپر سیفٹی ٹیسٹ سوٹ ثابت کرتا ہے کہ آپ کا اے آئی سو فیصد محفوظ ہے اور کوئی غلط ڈسکاؤنٹ نہیں دیتا۔ نیچے لائیو لاگز ٹیبل میں ہر ایکشن، ٹوکنز اور اسپیڈ کا مکمل ریکارڈ محفوظ رہتا ہے۔ شکریہ۔',
+        'اب ہم ٹیب فور یعنی ایکس رے لاگز اور آٹومیٹڈ ایویلز میں ہیں۔ اوپر سیفٹی ٹیسٹ سوٹ ثابت کرتا ہے کہ آپ کا اے آئی سو فیصد محفوظ ہے اور کوئی غلط ڈسکاؤنٹ نہیں دیتا۔ نیچے لائیو لاگز ٹیبل میں ہر ایکشن، ٹوکنز اور اسپیڈ کا مکمل ریکارڈ محفوظ رہتا ہے۔',
       narrationDesi:
-        'आख़िर में हम टैब फ़ोर यानी एक्स-रे लॉग्स और ऑटोमेटेड इवैल्यूएशन में हैं। ऊपर सेफ़्टी टेस्ट सूट साबित करता है कि आपका एआई सौ फ़ीसद महफ़ूज़ है और कोई ग़लत डिस्काउंट नहीं देता। नीचे लाइव लॉग्स टेबल में हर एक्शन, टोकन्स और स्पीड का मुकम्मल रिकॉर्ड महफ़ूज़ रहता है। शुक्रिया।',
+        'अब हम टैब फ़ोर यानी एक्स-रे लॉग्स और ऑटोमेटेड इवैल्यूएशन में हैं। ऊपर सेफ़्टी टेस्ट सूट साबित करता है कि आपका एआई सौ फ़ीसद महफ़ूज़ है और कोई ग़लत डिस्काउंट नहीं देता। नीचे लाइव लॉग्स टेबल में हर एक्शन, टोकन्स और स्पीड का मुकम्मल रिकॉर्ड महफ़ूज़ रहता है।',
+    },
+  },
+  {
+    stepNumber: 7,
+    tab: 'evals' as const,
+    en: {
+      title: 'Live Remote MCP Server (External AI Control)',
+      summary: 'Claude Desktop & external AI agents connect directly via MCP to list offers, book slots, and post ads.',
+      highlights: [
+        'Production-ready Streamable HTTP JSON-RPC 2.0 endpoint (/api/mcp).',
+        'Every external MCP tool call is logged live in Tab 4 X-Ray Logs.',
+      ],
+      narration:
+        'Finally, Nexora AI includes a live Remote Model Context Protocol server. External AI agents like Claude Desktop or Cursor can connect directly to check your offers, enforce discount guardrails, book client slots, and publish social ads without even opening this dashboard. Thank you for watching.',
+    },
+    ur: {
+      title: 'Live Remote MCP Server (External AI Control)',
+      summary: 'Claude Desktop aur doosre AI agents bina dashboard khole seedha offers check, slots book aur ads post kar sakte hain.',
+      highlights: [
+        'Live Remote MCP endpoint (/api/mcp) se external AI tools connect hote hain.',
+        'Har external MCP action ka record Tab 4 ke X-Ray Logs mein save hota hai.',
+      ],
+      narrationUrdu:
+        'آخر میں، نیکسورا اے آئی میں لائیو ریموٹ ایم سی پی سرور شامل ہے۔ اب کلاڈ ڈیسک ٹاپ یا کرسر جیسے بیرونی اے آئی ایجنٹس بغیر ڈیش بورڈ کھولے آپ کی آفرز چیک کر سکتے ہیں، سلاٹ بک کر سکتے ہیں اور سوشل میڈیا پر پوسٹ بھی کر سکتے ہیں۔ شکریہ۔',
+      narrationDesi:
+        'आख़िर में, नेक्सोरा एआई में लाइव रिमोट एमसीपी सर्वर शामिल है। अब क्लाउड डेस्कटॉप या कर्सर जैसे बाहरी एआई एजेंट्स बिना डैशबोर्ड खोले आपकी ऑफ़र्स चेक कर सकते हैं, स्लॉट बुक कर सकते हैं और सोशल मीडिया पर पोस्ट भी कर सकते हैं। शुक्रिया।',
     },
   },
 ];
@@ -4013,7 +4039,7 @@ ${pack.audience_targeting}`
               </button>
             </div>
 
-            <div className="grid grid-cols-6 gap-1">
+            <div className="grid grid-cols-7 gap-1">
               {DEMO_STEPS.map((s, idx) => (
                 <button
                   key={s.stepNumber}

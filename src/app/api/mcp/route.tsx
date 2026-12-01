@@ -49,25 +49,26 @@ const MCP_TOOLS = [
       required: ['product_id', 'client_name', 'client_contact'],
     },
   },
-  {
-    name: 'nexora_publish_social_post',
-    description:
-      'Publish an approved promotional post directly to the connected Facebook Page via Meta Graph API and record the action in Nexora X-Ray Logs.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        headline: {
-          type: 'string',
-          description: 'Attention-grabbing hook or headline',
-        },
-        post_copy: {
-          type: 'string',
-          description: 'Main promotional message body',
-        },
-      },
-      required: ['headline', 'post_copy'],
+// 1. Tool Definition (tools/list mein)
+{
+  name: "nexora_publish_social_post",
+  description: "Publish a complete ad (text + image/video) to Facebook Page and Instagram. Can auto-fetch media from Supabase using offer_id.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      message: { type: "string", description: "Ad caption / post text" },
+      offer_id: { type: "string", description: "Optional product/offer ID to auto-fetch image or video" },
+      image_url: { type: "string", description: "Optional public HTTPS image URL" },
+      video_url: { type: "string", description: "Optional public HTTPS video URL" },
+      platforms: {
+        type: "array",
+        items: { type: "string", enum: ["facebook", "instagram"] },
+        description: "Target platforms (defaults to both)"
+      }
     },
-  },
+    required: ["message"]
+  }
+}
 ];
 
 // GET endpoint for quick browser verification of the MCP Server
