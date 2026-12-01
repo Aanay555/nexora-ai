@@ -49,26 +49,29 @@ const MCP_TOOLS = [
       required: ['product_id', 'client_name', 'client_contact'],
     },
   },
-// 1. Tool Definition (tools/list mein)
-{
-  name: "nexora_publish_social_post",
-  description: "Publish a complete ad (text + image/video) to Facebook Page and Instagram. Can auto-fetch media from Supabase using offer_id.",
-  inputSchema: {
-    type: "object",
-    properties: {
-      message: { type: "string", description: "Ad caption / post text" },
-      offer_id: { type: "string", description: "Optional product/offer ID to auto-fetch image or video" },
-      image_url: { type: "string", description: "Optional public HTTPS image URL" },
-      video_url: { type: "string", description: "Optional public HTTPS video URL" },
-      platforms: {
-        type: "array",
-        items: { type: "string", enum: ["facebook", "instagram"] },
-        description: "Target platforms (defaults to both)"
-      }
+  {
+    name: 'nexora_publish_social_post',
+    description:
+      'Publish a complete ad (text + image/video) to Facebook Page and Instagram. Can auto-fetch media from Supabase using offer_id.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        message: { type: 'string', description: 'Ad caption / post text' },
+        offer_id: {
+          type: 'string',
+          description: 'Optional product/offer ID to auto-fetch image or video',
+        },
+        image_url: { type: 'string', description: 'Optional public HTTPS image URL' },
+        video_url: { type: 'string', description: 'Optional public HTTPS video URL' },
+        platforms: {
+          type: 'array',
+          items: { type: 'string', enum: ['facebook', 'instagram'] },
+          description: 'Target platforms (defaults to both)',
+        },
+      },
+      required: ['message'],
     },
-    required: ["message"]
-  }
-}
+  },
 ];
 
 // GET endpoint for quick browser verification of the MCP Server
@@ -85,7 +88,6 @@ export async function GET() {
 // POST endpoint implementing MCP JSON-RPC 2.0
 export async function POST(req: NextRequest) {
   try {
-    // Optional Bearer token protection if MCP_SECRET_KEY is configured in environment variables
     const requiredSecret = process.env.MCP_SECRET_KEY?.trim();
     if (requiredSecret) {
       const authHeader = req.headers.get('authorization') || '';
@@ -105,7 +107,6 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { id = null, method, params } = body;
 
-    // 1. MCP Handshake: initialize
     if (method === 'initialize') {
       return NextResponse.json({
         jsonrpc: '2.0',
@@ -123,12 +124,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2. MCP Handshake notification
     if (method === 'notifications/initialized') {
       return new NextResponse(null, { status: 202 });
     }
 
-    // 3. List available Nexora AI tools
     if (method === 'tools/list') {
       return NextResponse.json({
         jsonrpc: '2.0',
@@ -139,7 +138,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 4. Execute a Nexora AI tool
     if (method === 'tools/call') {
       const toolName = params?.name;
       const args = params?.arguments || {};
@@ -197,7 +195,6 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        // Enforce Pricing Guardrail
         if (Number(requested_discount_percent) > Number(product.max_discount_percent)) {
           await supabase.from('agent_logs').insert({
             agent_name: 'MCP_External_Agent',
@@ -267,11 +264,35 @@ export async function POST(req: NextRequest) {
       }
 
       if (toolName === 'nexora_publish_social_post') {
-        const { headline = '', post_copy = '' } = args;
-        const pageId = process.env.META_PAGE_ID?.trim();
-        const accessToken = process.env.META_PAGE_ACCESS_TOKEN?.trim();
+        const { message = '', offer_id, platforms = ['facebook', 'instagram'] } = args;
+        let { image_url = '', video_url = '' } = args;
 
-        if (!pageId || !accessToken) {
+        if (offer_id && !image_url && !video_url) {
+          const { data: offer } = await supabase
+            .from('products')
+            .select('brand_tone')
+            .eq('id', offer_id)
+            .single();
+
+          if (offer?.brand_tone) {
+            const match = offer.brand_tone.match(/\|\|MEDIA:(.*?)\|\|/);
+            if (match) {
+              try {
+                const parsed = JSON.parse(match[1]);
+                image_url = parsed.imageUrl || '';
+                video_url = parsed.videoUrl || '';
+              } catch {
+                // ignore parse error
+              }
+            }
+          }
+        }
+
+        const fbPageId = process.env.META_PAGE_ID?.trim();
+        const igUserId = (process.env.META_IG_USER_ID || process.env.META_INSTAGRAM_ACCOUNT_ID)?.trim();
+        const token = (process.env.META_PAGE_ACCESS_TOKEN || process.env.META_ACCESS_TOKEN)?.trim();
+
+        if (!fbPageId || !token) {
           return NextResponse.json({
             jsonrpc: '2.0',
             id,
@@ -282,29 +303,65 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        const message = `${headline}\n\n${post_copy}`.trim();
-        const fbRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/feed`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, access_token: accessToken }),
-        });
-        const fbData = await fbRes.json();
+        const results: Record<string, unknown> = {};
 
-        if (!fbRes.ok || fbData.error) {
-          return NextResponse.json({
-            jsonrpc: '2.0',
-            id,
-            result: {
-              isError: true,
-              content: [{ type: 'text', text: `Facebook API Error: ${fbData.error?.message || 'Publish failed'}` }],
-            },
+        // A. Facebook Page Publish
+        if (platforms.includes('facebook')) {
+          const fbEndpoint = video_url
+            ? `https://graph.facebook.com/v21.0/${fbPageId}/videos`
+            : image_url
+            ? `https://graph.facebook.com/v21.0/${fbPageId}/photos`
+            : `https://graph.facebook.com/v21.0/${fbPageId}/feed`;
+
+          const fbBody = video_url
+            ? { file_url: video_url, description: message, access_token: token }
+            : image_url
+            ? { url: image_url, caption: message, access_token: token }
+            : { message, access_token: token };
+
+          const fbRes = await fetch(fbEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fbBody),
           });
+          results.facebook = await fbRes.json();
+        }
+
+        // B. Instagram Business Publish (Requires Image or Video URL)
+        if (platforms.includes('instagram')) {
+          if (!igUserId) {
+            results.instagram = { skipped: 'META_IG_USER_ID is not configured on the server.' };
+          } else if (!image_url && !video_url) {
+            results.instagram = { skipped: 'Instagram requires an image_url or video_url.' };
+          } else {
+            const containerBody = video_url
+              ? { media_type: 'REELS', video_url, caption: message, access_token: token }
+              : { image_url, caption: message, access_token: token };
+
+            const containerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(containerBody),
+            });
+            const containerData = await containerRes.json();
+
+            if (containerData.id) {
+              const pubRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media_publish`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ creation_id: containerData.id, access_token: token }),
+              });
+              results.instagram = await pubRes.json();
+            } else {
+              results.instagram = { error: containerData };
+            }
+          }
         }
 
         await supabase.from('agent_logs').insert({
           agent_name: 'MCP_External_Agent',
-          user_message: `[MCP] Publish social post: ${headline}`,
-          ai_reasoning: `Published post to Facebook Page via MCP tool call (Post ID: ${fbData.id}).`,
+          user_message: `[MCP] Publish social post to ${platforms.join(' & ')}`,
+          ai_reasoning: `Published ad via MCP to ${platforms.join(' & ')}.`,
           tool_called: 'nexora_publish_social_post',
           guardrail_triggered: false,
           tokens_used: 0,
@@ -318,7 +375,7 @@ export async function POST(req: NextRequest) {
             content: [
               {
                 type: 'text',
-                text: `PUBLISHED TO FACEBOOK: Post ID ${fbData.id}`,
+                text: JSON.stringify(results, null, 2),
               },
             ],
           },
