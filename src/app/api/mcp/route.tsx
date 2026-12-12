@@ -72,6 +72,34 @@ const MCP_TOOLS = [
       required: ['message'],
     },
   },
+  {
+    name: 'nexora_publish_blog_post',
+    description:
+      'Generate an SEO-optimized blog article with a featured image and publish it directly to the connected Google Blogger site (iqguidehub.blogspot.com).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: {
+          type: 'string',
+          description: 'The title or main topic of the blog post to write and publish.',
+        },
+        keywords: {
+          type: 'string',
+          description: 'Optional comma-separated SEO keywords to include in the article.',
+        },
+        imageUrl: {
+          type: 'string',
+          description: 'Optional custom featured image URL. If omitted, an AI header image is generated automatically.',
+        },
+        labels: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional Blogger category tags/labels (e.g., ["Tech Guide", "AI"]).',
+        },
+      },
+      required: ['topic'],
+    },
+  },
 ];
 
 // GET endpoint for quick browser verification of the MCP Server
@@ -376,6 +404,61 @@ export async function POST(req: NextRequest) {
               {
                 type: 'text',
                 text: JSON.stringify(results, null, 2),
+              },
+            ],
+          },
+        });
+      }
+
+      if (toolName === 'nexora_publish_blog_post') {
+        const origin = new URL(req.url).origin;
+        const blogRes = await fetch(`${origin}/api/blog/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            topic: args?.topic,
+            keywords: args?.keywords,
+            imageUrl: args?.imageUrl,
+            labels: args?.labels,
+          }),
+        });
+
+        const blogData = await blogRes.json();
+
+        if (!blogRes.ok || !blogData.success) {
+          return NextResponse.json({
+            jsonrpc: '2.0',
+            id,
+            result: {
+              isError: true,
+              content: [
+                {
+                  type: 'text',
+                  text: `Blog publish failed: ${blogData.error || 'Unknown error'}`,
+                },
+              ],
+            },
+          });
+        }
+
+        await supabase.from('agent_logs').insert({
+          agent_name: 'MCP_External_Agent',
+          user_message: `[MCP] Publish blog post: "${args?.topic}"`,
+          ai_reasoning: `Published SEO blog post to Blogger: ${blogData.url}`,
+          tool_called: 'nexora_publish_blog_post',
+          guardrail_triggered: false,
+          tokens_used: 0,
+          latency_ms: Date.now() - startTime,
+        });
+
+        return NextResponse.json({
+          jsonrpc: '2.0',
+          id,
+          result: {
+            content: [
+              {
+                type: 'text',
+                text: `Blog post published successfully!\nTitle: ${blogData.title}\nLive URL: ${blogData.url}`,
               },
             ],
           },
