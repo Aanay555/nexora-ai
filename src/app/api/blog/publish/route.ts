@@ -30,7 +30,7 @@ async function getBloggerAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-// Multi-model fallback: agar ek model ka quota khatam ho toh agla model khud chal padega
+// Multi-model fallback: agar ek Gemini model ka quota khatam ho toh agla model khud chal padega
 async function generateArticleWithFallback(ai: GoogleGenAI, prompt: string): Promise<string> {
   const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
   let lastError: unknown = null;
@@ -49,45 +49,59 @@ async function generateArticleWithFallback(ai: GoogleGenAI, prompt: string): Pro
     }
   }
 
-  throw lastError || new Error('All Gemini models reached their daily quota. Please try again after reset.');
+  throw lastError || new Error('All Gemini models reached their daily quota. Please try again later.');
 }
 
-// Zero-token relevant high-res photo fetcher (Pexels API agar key ho, warna topic-locked real photography)
-async function getRelevantBlogImage(topic: string, keywords?: string): Promise<string> {
-  const pexelsKey = process.env.PEXELS_API_KEY?.trim();
-  const searchQuery = (keywords || topic)
-    .split(',')[0]
-    .trim()
-    .replace(/[^a-zA-Z0-9\s]/g, '')
-    .split(/\s+/)
-    .slice(0, 4)
-    .join(' ');
+// Topic ke mutabiq unique image bana kar Supabase Storage par permanent public URL banayein (0 Gemini image tokens)
+async function createPermanentBlogImage(origin: string, topic: string, keywords?: string): Promise<string> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  if (pexelsKey) {
-    try {
-      const pexelsRes = await fetch(
-        `https://api.pexels.com/v1/search?query=${encodeURIComponent(searchQuery)}&per_page=10&orientation=landscape`,
-        { headers: { Authorization: pexelsKey } }
-      );
-      if (pexelsRes.ok) {
-        const data = await pexelsRes.json();
-        const photos = data.photos || [];
-        if (photos.length > 0) {
-          const randomPhoto = photos[Math.floor(Math.random() * photos.length)];
-          if (randomPhoto?.src?.large2x) return randomPhoto.src.large2x;
+  const query = (keywords || topic).split(',')[0].trim() || topic;
+  const seed = Math.floor(Math.random() * 10000);
+  const internalVisualUrl = `${origin}/api/meta/visual?prompt=${encodeURIComponent(query)}&scene=${
+    seed % 3
+  }&r=${seed}`;
+
+  try {
+    const imgRes = await fetch(internalVisualUrl);
+    if (imgRes.ok) {
+      const contentType = imgRes.headers.get('content-type') || 'image/jpeg';
+      const arrayBuf = await imgRes.arrayBuffer();
+
+      if (arrayBuf.byteLength > 500 && supabaseUrl && supabaseKey) {
+        const ext = contentType.includes('png') ? 'png' : contentType.includes('svg') ? 'svg' : 'jpg';
+        const fileName = `blog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const cleanBaseUrl = supabaseUrl.replace(/\/$/, '');
+
+        const uploadRes = await fetch(`${cleanBaseUrl}/storage/v1/object/nexora-reels/${fileName}`, {
+          method: 'POST',
+          headers: {
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+            'Content-Type': contentType,
+            'x-upsert': 'true',
+          },
+          body: arrayBuf,
+        });
+
+        if (uploadRes.ok) {
+          return `${cleanBaseUrl}/storage/v1/object/public/nexora-reels/${fileName}`;
         }
       }
-    } catch {
-      // Fallback below
     }
+  } catch (err) {
+    console.warn('Internal visual upload fallback triggered:', err);
   }
 
-  const tags = encodeURIComponent(searchQuery.split(/\s+/).join(',') || 'technology,business');
-  return `https://loremflickr.com/1200/630/${tags}?lock=${Date.now()}`;
+  // Direct public URL fallback from Nexora visual endpoint
+  return internalVisualUrl;
 }
 
 export async function POST(req: Request) {
   try {
+    const origin = new URL(req.url).origin;
     const body = await req.json();
     const { topic, keywords, imageUrl, labels } = body;
 
@@ -117,7 +131,7 @@ Keep the tone natural, authoritative, and easy to read.`;
 
     const [articleHtmlRaw, finalImageUrl] = await Promise.all([
       generateArticleWithFallback(ai, prompt),
-      imageUrl?.trim() ? Promise.resolve(imageUrl.trim()) : getRelevantBlogImage(topic, keywords),
+      imageUrl?.trim() ? Promise.resolve(imageUrl.trim()) : createPermanentBlogImage(origin, topic, keywords),
     ]);
 
     const safeAlt = topic.replace(/"/g, '').trim();
