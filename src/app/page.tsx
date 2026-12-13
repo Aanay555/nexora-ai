@@ -46,6 +46,7 @@ import {
   Film,
   Upload,
   Wand2,
+  FileText,
 } from 'lucide-react';
 
 type Product = {
@@ -120,6 +121,13 @@ type EvalResult = {
   passed: boolean;
   judge_notes: string;
   latency_ms: number;
+};
+
+type PublishedBlogHistoryItem = {
+  title: string;
+  url: string;
+  topic: string;
+  publishedAt: string;
 };
 
 const ITEMS_PER_PAGE = 5;
@@ -298,28 +306,28 @@ const DEMO_STEPS = [
   },
   {
     stepNumber: 7,
-    tab: 'evals' as const,
+    tab: 'blog' as const,
     en: {
-      title: 'Live Remote MCP Server (External AI Control)',
-      summary: 'Claude Desktop & external AI agents connect directly via MCP to list offers, book slots, and post ads.',
+      title: 'Tab 5: Autonomous SEO Blog Studio (Blogger)',
+      summary: 'Generate complete SEO articles with AI featured images and publish directly to Google Blogger in 1 click.',
       highlights: [
-        'Production-ready Streamable HTTP JSON-RPC 2.0 endpoint (/api/mcp).',
-        'Every external MCP tool call is logged live in Tab 4 X-Ray Logs.',
+        'Generates full SEO-optimized HTML articles + custom header visuals.',
+        'Publishes live to iqguidehub.blogspot.com directly from Nexora AI.',
       ],
       narration:
-        'Finally, Nexora AI includes a live Remote Model Context Protocol server. External AI agents like Claude Desktop or Cursor can connect directly to check your offers, enforce discount guardrails, book client slots, and publish social ads without even opening this dashboard. Thank you for watching.',
+        'Finally, Tab 5 is the Autonomous SEO Blog Studio. Simply enter a topic and keywords, click Auto-Publish SEO Blog, and Nexora AI writes the full article, generates a featured image, and publishes it directly to your Google Blogger site. Thank you for watching.',
     },
     ur: {
-      title: 'Live Remote MCP Server (External AI Control)',
-      summary: 'Claude Desktop aur doosre AI agents bina dashboard khole seedha offers check, slots book aur ads post kar sakte hain.',
+      title: 'Tab 5: Autonomous SEO Blog Studio (Blogger)',
+      summary: 'Ek click mein SEO article aur image bana kar seedha Google Blogger par publish karein.',
       highlights: [
-        'Live Remote MCP endpoint (/api/mcp) se external AI tools connect hote hain.',
-        'Har external MCP action ka record Tab 4 ke X-Ray Logs mein save hota hai.',
+        'Topic aur keywords likhein, AI khud mukammal SEO article aur image banata hai.',
+        'Seedha iqguidehub.blogspot.com par live publish kar deta hai.',
       ],
       narrationUrdu:
-        'آخر میں، نیکسورا اے آئی میں لائیو ریموٹ ایم سی پی سرور شامل ہے۔ اب کلاڈ ڈیسک ٹاپ یا کرسر جیسے بیرونی اے آئی ایجنٹس بغیر ڈیش بورڈ کھولے آپ کی آفرز چیک کر سکتے ہیں، سلاٹ بک کر سکتے ہیں اور سوشل میڈیا پر پوسٹ بھی کر سکتے ہیں۔ شکریہ۔',
+        'آخر میں، ٹیب فائیو آٹونومس ایس ای او بلاگ اسٹوڈیو ہے۔ بس اپنا ٹاپک اور کی ورڈز لکھیں، پبلش بٹن دبائیں، اور نیکسورا اے آئی خود مکمل آرٹیکل اور تصویر بنا کر سیدھا آپ کے گوگل بلاگر پر پبلش کر دے گا۔ شکریہ۔',
       narrationDesi:
-        'आख़िर में, नेक्सोरा एआई में लाइव रिमोट एमसीपी सर्वर शामिल है। अब क्लाउड डेस्कटॉप या कर्सर जैसे बाहरी एआई एजेंट्स बिना डैशबोर्ड खोले आपकी ऑफ़र्स चेक कर सकते हैं, स्लॉट बुक कर सकते हैं और सोशल मीडिया पर पोस्ट भी कर सकते हैं। शुक्रिया।',
+        'आख़िर में, टैब फ़ाइव ऑटोनोमस एसईओ ब्लॉग स्टूडियो है। बस अपना टॉपिक और कीवर्ड्स लिखें, पब्लिश बटन दबाएं, और नेक्सोरा एआई खुद मुकम्मल आर्टिकल और तस्वीर बनाकर सीधा आपके गूगल ब्लॉगर पर पब्लिश कर देगा। शुक्रिया।',
     },
   },
 ];
@@ -364,10 +372,8 @@ async function uploadMediaFileToStorage(file: File): Promise<string> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
-  // Ensure public bucket exists first
   await fetch('/api/meta/upload-reel').catch(() => null);
 
-  // Direct browser upload to Supabase Storage (supports large 50MB real product videos cleanly)
   if (supabaseUrl && supabaseAnon) {
     try {
       const isImage = file.type.startsWith('image/');
@@ -889,7 +895,7 @@ export default function NexoraCommandCenter() {
   const [isClientMode, setIsClientMode] = useState(false);
   const [copiedClientLink, setCopiedClientLink] = useState(false);
   const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'products' | 'marketing' | 'sales' | 'evals'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'marketing' | 'sales' | 'evals' | 'blog'>('products');
   const [products, setProducts] = useState<Product[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<string>('');
@@ -901,6 +907,21 @@ export default function NexoraCommandCenter() {
   const [refreshingAll, setRefreshingAll] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
+
+  // Autonomous SEO Blog Studio State (Google Blogger)
+  const [blogTopic, setBlogTopic] = useState('');
+  const [blogKeywords, setBlogKeywords] = useState('');
+  const [blogLabels, setBlogLabels] = useState('AI Automation, Guide');
+  const [blogCustomImageUrl, setBlogCustomImageUrl] = useState('');
+  const [uploadingBlogImage, setUploadingBlogImage] = useState(false);
+  const [publishingBlog, setPublishingBlog] = useState(false);
+  const [blogStatusResult, setBlogStatusResult] = useState<{
+    success: boolean;
+    title?: string;
+    url?: string;
+    error?: string;
+  } | null>(null);
+  const [publishedBlogsHistory, setPublishedBlogsHistory] = useState<PublishedBlogHistoryItem[]>([]);
 
   // Client Real Product Photo & Real Product Video States (Global Product + Per-Campaign Card)
   const [publishingState, setPublishingState] = useState<{
@@ -941,7 +962,7 @@ export default function NexoraCommandCenter() {
   const demoRunIdRef = useRef<number>(0);
   const resumeSpeakRef = useRef<(() => void) | null>(null);
   const savedSnapshotRef = useRef<{
-    activeTab: 'products' | 'marketing' | 'sales' | 'evals';
+    activeTab: 'products' | 'marketing' | 'sales' | 'evals' | 'blog';
     chatHistory: ChatMessage[];
     latestXray: ChatMessage['xray'] | null;
     evalReport: {
@@ -1255,6 +1276,12 @@ export default function NexoraCommandCenter() {
       });
     }
 
+    if (demoStepIndex === 6) {
+      setBlogTopic('How AI Agents Are Transforming Small Businesses in 2026');
+      setBlogKeywords('AI Agents, Small Business Automation, Nexora AI');
+      setBlogLabels('AI Automation, Business Guide');
+    }
+
     const goNextStep = () => {
       if (demoRunIdRef.current !== runId) return;
       if (demoStepIndex < DEMO_STEPS.length - 1) {
@@ -1539,6 +1566,84 @@ export default function NexoraCommandCenter() {
     setTimeout(() => setCopiedClientLink(false), 2500);
   }
 
+  // Autonomous SEO Blog Studio Handlers (Google Blogger)
+  async function handleBlogFeaturedImageUpload(file?: File) {
+    if (!file) return;
+    setUploadingBlogImage(true);
+    try {
+      const publicUrl = await uploadMediaFileToStorage(file);
+      setBlogCustomImageUrl(publicUrl);
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : 'Featured image upload failed');
+    } finally {
+      setUploadingBlogImage(false);
+    }
+  }
+
+  async function handlePublishSeoBlog(e: React.FormEvent) {
+    e.preventDefault();
+    if (!blogTopic.trim() || publishingBlog) return;
+
+    setPublishingBlog(true);
+    setBlogStatusResult(null);
+
+    const parsedLabels = blogLabels
+      .split(',')
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    try {
+      const res = await fetch('/api/blog/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: blogTopic.trim(),
+          keywords: blogKeywords.trim(),
+          imageUrl: blogCustomImageUrl.trim() || undefined,
+          labels: parsedLabels.length > 0 ? parsedLabels : ['AI Guide'],
+        }),
+      });
+
+      const rawText = await res.text();
+      let data: { success?: boolean; title?: string; url?: string; error?: string } = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Blog API returned HTTP ${res.status}. Verify src/app/api/blog/publish/route.ts exists.`);
+      }
+
+      if (res.ok && data.success && data.url) {
+        setBlogStatusResult({
+          success: true,
+          title: data.title || blogTopic.trim(),
+          url: data.url,
+        });
+        setPublishedBlogsHistory((prev) => [
+          {
+            title: data.title || blogTopic.trim(),
+            url: data.url!,
+            topic: blogTopic.trim(),
+            publishedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          },
+          ...prev,
+        ]);
+        await fetchLogs();
+      } else {
+        setBlogStatusResult({
+          success: false,
+          error: data.error || 'Failed to publish blog post to Google Blogger.',
+        });
+      }
+    } catch (err: unknown) {
+      setBlogStatusResult({
+        success: false,
+        error: err instanceof Error ? err.message : 'Network error while publishing blog post.',
+      });
+    } finally {
+      setPublishingBlog(false);
+    }
+  }
+
   function openAddModal() {
     runWithAdminAuth(() => {
       setEditingProductId(null);
@@ -1685,7 +1790,6 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Update Active Product's Real Image or Real Video directly from Tab 2 Studio Bar
   async function handleTopStudioMediaUpload(kind: 'image' | 'video', file?: File) {
     if (!file || !selectedProduct) return;
     setUploadingTopStudioMedia(kind);
@@ -1776,7 +1880,6 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Upload Client's Real Product Photo on a specific Campaign Card
   async function handleUploadClientProductPhoto(campId: string, file?: File) {
     if (!file) return;
     const localUrl = URL.createObjectURL(file);
@@ -1809,7 +1912,6 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  // Upload Client's Real Product Video (MP4/MOV) on a specific Campaign Card
   async function handleUploadClientProductVideo(campId: string, file?: File) {
     if (!file) return;
     const localUrl = URL.createObjectURL(file);
@@ -1990,7 +2092,6 @@ export default function NexoraCommandCenter() {
 
       if (mode === 'REEL') {
         if (effRealVid?.publicUrl) {
-          // Use the client's real product video directly!
           uploadedVideoUrl = effRealVid.publicUrl;
         } else {
           let reelBlob = localReelPreviews[camp.id]?.blob;
@@ -2472,11 +2573,11 @@ ${pack.audience_targeting}`
             </div>
 
             <p className="text-lg sm:text-xl font-semibold text-amber-100/95 leading-snug">
-              Autonomous Paid Ads, Client Real Product Media & Videos, 24/7 DM Closer & Guardrail Sales Engine
+              Autonomous Paid Ads, SEO Blog Publishing, 24/7 DM Closer & Guardrail Sales Engine
             </p>
 
             <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto">
-              Built for e-commerce brands, service founders, and agencies — upload your real product photos & videos or generate AI voiceover reels for <span className="text-amber-300 font-semibold">WhatsApp, TikTok, Meta, YouTube & Google</span>, and let an AI Sales Closer qualify leads automatically.
+              Built for e-commerce brands, service founders, and agencies — publish to <span className="text-amber-300 font-semibold">Facebook, Instagram, and Google Blogger</span> in one click, and let an AI Sales Closer qualify leads automatically.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -2522,17 +2623,17 @@ ${pack.audience_targeting}`
                 type="button"
                 onClick={() => {
                   setShowCover(false);
-                  setActiveTab('sales');
+                  setActiveTab('blog');
                 }}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#121218] hover:bg-zinc-900 border border-zinc-700 hover:border-amber-500/45 text-zinc-200 font-semibold text-sm transition cursor-pointer"
               >
-                <MessageSquare className="h-4 w-4 text-amber-400" />
-                Try Live Client DM Closer
+                <FileText className="h-4 w-4 text-amber-400" />
+                Auto-Publish SEO Blog
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div
               onClick={() => {
                 setShowCover(false);
@@ -2565,7 +2666,7 @@ ${pack.audience_targeting}`
                 </span>
                 <span className="text-[11px] font-bold text-amber-400/80">MODULE 02</span>
               </div>
-              <h3 className="text-base font-bold text-amber-50">Real Product & Reel Studio</h3>
+              <h3 className="text-base font-bold text-amber-50">Paid Ads & Reel Studio</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Publish client real product photos & videos or render 15s AI voiceover Video Reels to FB & IG.
               </p>
@@ -2584,9 +2685,9 @@ ${pack.audience_targeting}`
                 </span>
                 <span className="text-[11px] font-bold text-amber-400/80">MODULE 03</span>
               </div>
-              <h3 className="text-base font-bold text-amber-50">24/7 AI DM Closer + X-Ray</h3>
+              <h3 className="text-base font-bold text-amber-50">24/7 AI DM Closer</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Replies to inbound leads in under 3 seconds, scores buyer intent (0–100), captures contact info, and books slots live.
+                Replies to inbound leads in under 3 seconds, scores buyer intent (0–100), and books slots live.
               </p>
             </div>
 
@@ -2603,9 +2704,28 @@ ${pack.audience_targeting}`
                 </span>
                 <span className="text-[11px] font-bold text-amber-400/80">MODULE 04</span>
               </div>
-              <h3 className="text-base font-bold text-amber-50">Safety Evals & Telemetry</h3>
+              <h3 className="text-base font-bold text-amber-50">Safety Evals & Logs</h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Automated LLM-as-a-Judge adversarial tests verify zero discount leaks and log every agent action in real time.
+                Automated LLM-as-a-Judge tests verify zero discount leaks and log every agent action live.
+              </p>
+            </div>
+
+            <div
+              onClick={() => {
+                setShowCover(false);
+                setActiveTab('blog');
+              }}
+              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <span className="text-[11px] font-bold text-amber-400/80">MODULE 05</span>
+              </div>
+              <h3 className="text-base font-bold text-amber-50">SEO Blog Studio</h3>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Write SEO articles with AI featured visuals and publish directly to Google Blogger in 1 click.
               </p>
             </div>
           </div>
@@ -2786,6 +2906,18 @@ ${pack.audience_targeting}`
               >
                 <Activity className="h-4 w-4 text-amber-400" />
                 4. X-Ray Logs & Evals
+              </button>
+
+              <button
+                onClick={() => setActiveTab('blog')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'blog'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <FileText className="h-4 w-4 text-amber-400" />
+                5. SEO Blog Studio
               </button>
             </nav>
           </div>
@@ -3116,7 +3248,6 @@ ${pack.audience_targeting}`
                 </div>
               </div>
 
-              {/* TOP-LEVEL CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO BAR */}
               {selectedProduct && (
                 <div className="p-3.5 rounded-xl bg-[#16161F] border border-amber-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="space-y-0.5">
@@ -3233,7 +3364,6 @@ ${pack.audience_targeting}`
                           className="p-5 rounded-2xl bg-[#101015] border border-amber-500/25 shadow-md flex flex-col justify-between gap-4"
                         >
                           <div className="space-y-3">
-                            {/* Top Row */}
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                                 {camp.platform}
@@ -3269,7 +3399,6 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO STUDIO */}
                             <div className="p-3 rounded-xl bg-[#15151E] border border-amber-500/30 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
@@ -3301,7 +3430,6 @@ ${pack.audience_targeting}`
                                 </div>
                               </div>
 
-                              {/* Optional Custom AI Visual Prompt */}
                               <div className="flex gap-1.5">
                                 <input
                                   type="text"
@@ -3328,7 +3456,6 @@ ${pack.audience_targeting}`
                                 </button>
                               </div>
 
-                              {/* Direct In-Card Custom Video Script Input */}
                               <div className="space-y-1">
                                 <div className="flex items-center justify-between">
                                   <span className="text-[10.5px] font-semibold text-emerald-300 flex items-center gap-1">
@@ -3360,7 +3487,6 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* SIDE-BY-SIDE LIVE PREVIEWS: Client Product Photo + Real Video / AI Voiceover Reel */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="relative rounded-xl overflow-hidden border border-amber-500/30 bg-[#0A0A0E] aspect-square">
                                 <img
@@ -3436,7 +3562,6 @@ ${pack.audience_targeting}`
                               </div>
                             </div>
 
-                            {/* Location, Budget & Offer Pills */}
                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-300">
                               <span className="px-2 py-0.5 rounded-md bg-[#16161D] border border-zinc-800 text-amber-200 font-semibold">
                                 Offer: {camp.products?.name || 'Active Offer'}
@@ -3453,7 +3578,6 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
-                            {/* Headline / Hook */}
                             <div className="flex items-start justify-between gap-2">
                               <h4 className="text-sm font-bold text-zinc-50 leading-snug">&ldquo;{camp.hook_angle}&rdquo;</h4>
                               {pack.cta_button && (
@@ -3463,12 +3587,10 @@ ${pack.audience_targeting}`
                               )}
                             </div>
 
-                            {/* Primary Ad Copy */}
                             <div className="text-xs text-zinc-200 whitespace-pre-line leading-relaxed bg-[#16161D] p-3 rounded-xl border border-zinc-800">
                               {pack.ad_copy}
                             </div>
 
-                            {/* Audience Targeting */}
                             {pack.isStructured && pack.audience_targeting && (
                               <div className="p-3 rounded-xl bg-[#14141B] border border-zinc-800 text-xs space-y-1">
                                 <span className="font-bold text-amber-200 flex items-center gap-1.5">
@@ -3481,7 +3603,6 @@ ${pack.audience_targeting}`
                             )}
                           </div>
 
-                          {/* Publishing Controls */}
                           <div className="space-y-2.5 pt-2 border-t border-zinc-800/80">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <button
@@ -3923,6 +4044,233 @@ ${pack.audience_targeting}`
             </div>
           </div>
         )}
+
+        {/* TAB 5: AUTONOMOUS SEO BLOG STUDIO (GOOGLE BLOGGER) */}
+        {!isClientMode && activeTab === 'blog' && (
+          <div className="max-w-5xl mx-auto space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-amber-50">Autonomous SEO Blog Studio</h2>
+                <p className="text-sm text-zinc-400 mt-1">
+                  Generate complete SEO articles with a featured image and publish directly to{' '}
+                  <a
+                    href="https://iqguidehub.blogspot.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-300 font-semibold hover:underline inline-flex items-center gap-1"
+                  >
+                    iqguidehub.blogspot.com <ExternalLink className="h-3 w-3" />
+                  </a>
+                </p>
+              </div>
+              <a
+                href="https://iqguidehub.blogspot.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#14141A] hover:bg-amber-500/15 border border-amber-500/35 text-amber-300 font-semibold text-xs transition self-start"
+              >
+                Visit Live Blog <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <form
+              onSubmit={handlePublishSeoBlog}
+              className="p-6 rounded-2xl bg-[#101015]/95 border border-amber-500/30 shadow-xl space-y-4"
+            >
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-amber-300">
+                  1. Blog Article Topic / Headline *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={blogTopic}
+                  onChange={(e) => setBlogTopic(e.target.value)}
+                  placeholder="e.g., How AI Agents Are Transforming Small Businesses in 2026"
+                  className="w-full bg-[#16161D] border border-amber-500/35 rounded-xl px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-zinc-400">
+                    2. Target SEO Keywords (Comma-separated)
+                  </label>
+                  <input
+                    type="text"
+                    value={blogKeywords}
+                    onChange={(e) => setBlogKeywords(e.target.value)}
+                    placeholder="e.g., AI Agents, Small Business Automation, 2026 Guide"
+                    className="w-full bg-[#16161D] border border-amber-500/35 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-zinc-400">
+                    3. Blogger Labels / Categories
+                  </label>
+                  <input
+                    type="text"
+                    value={blogLabels}
+                    onChange={(e) => setBlogLabels(e.target.value)}
+                    placeholder="e.g., AI Automation, Tech Guide"
+                    className="w-full bg-[#16161D] border border-amber-500/35 rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              </div>
+
+              {/* Optional Featured Image Upload or Auto-AI Generation */}
+              <div className="p-4 rounded-xl bg-[#16161F] border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-0.5">
+                  <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                    <ImageIcon className="h-3.5 w-3.5" /> 4. Featured Header Image (Auto-Generated or Custom)
+                  </span>
+                  <p className="text-[11px] text-zinc-400">
+                    Leave empty to let Nexora AI auto-generate a custom featured image, or upload your own photo.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  {blogCustomImageUrl && (
+                    <img
+                      src={blogCustomImageUrl}
+                      alt="Featured preview"
+                      className="h-10 w-10 rounded-lg object-cover border border-amber-400/60"
+                    />
+                  )}
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer transition">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingBlogImage
+                      ? 'Uploading...'
+                      : blogCustomImageUrl
+                      ? 'Change Image'
+                      : 'Upload Custom Image'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleBlogFeaturedImageUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                  {blogCustomImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setBlogCustomImageUrl('')}
+                      className="text-xs text-red-400 hover:underline cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-amber-500/15">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                  <span>Quick Topic Ideas:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBlogTopic('How AI Agents Are Transforming Small Businesses in 2026');
+                      setBlogKeywords('AI Agents, Small Business Automation, AI Sales');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#181820] hover:bg-amber-500/15 border border-zinc-800 text-amber-200 cursor-pointer"
+                  >
+                    AI Agents 2026
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBlogTopic('Natural Herbal Hair Care Routine for Strong & Healthy Hair');
+                      setBlogKeywords('Herbal Hair Oil, Herbal Shampoo, Natural Hair Care');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-[#181820] hover:bg-amber-500/15 border border-zinc-800 text-amber-200 cursor-pointer"
+                  >
+                    Herbal Hair Guide
+                  </button>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={publishingBlog || !blogTopic.trim() || uploadingBlogImage}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition cursor-pointer shrink-0"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {publishingBlog ? 'Writing & Publishing to Blogger...' : 'Auto-Publish SEO Blog'}
+                </button>
+              </div>
+            </form>
+
+            {publishingBlog && (
+              <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-200 text-xs font-semibold animate-pulse flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 animate-spin text-amber-400" />
+                Generating SEO-optimized article, creating featured image, and publishing live to Google Blogger (~15–25s)...
+              </div>
+            )}
+
+            {blogStatusResult && (
+              <div
+                className={`p-5 rounded-2xl border space-y-2 ${
+                  blogStatusResult.success
+                    ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
+                    : 'bg-red-950/60 border-red-500/50 text-red-200'
+                }`}
+              >
+                {blogStatusResult.success ? (
+                  <>
+                    <p className="font-bold text-sm text-emerald-300 flex items-center gap-2">
+                      <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
+                      Published Live to Google Blogger!
+                    </p>
+                    <p className="text-xs text-zinc-200">
+                      <span className="font-semibold text-emerald-300">Title:</span> {blogStatusResult.title}
+                    </p>
+                    {blogStatusResult.url && (
+                      <a
+                        href={blogStatusResult.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 font-extrabold text-xs transition"
+                      >
+                        Open Live Blog Post <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs font-semibold">{blogStatusResult.error}</p>
+                )}
+              </div>
+            )}
+
+            {publishedBlogsHistory.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider">
+                  Recently Published Articles ({publishedBlogsHistory.length})
+                </h3>
+                <div className="space-y-2.5">
+                  {publishedBlogsHistory.map((item, index) => (
+                    <div
+                      key={index}
+                      className="p-4 rounded-2xl bg-[#101015] border border-amber-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-zinc-100">{item.title}</p>
+                        <p className="text-xs text-zinc-400 mt-0.5">Published at {item.publishedAt}</p>
+                      </div>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 text-xs font-bold shrink-0"
+                      >
+                        View on Blogspot <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       {isDemoPlaying && activeDemoStep && activeStepCopy && (
@@ -4235,7 +4583,7 @@ ${pack.audience_targeting}`
         </div>
       )}
 
-      {/* ADD / EDIT SERVICE / CLIENT PRODUCT MODAL (Includes Real Product Photo & Real Product Video Upload!) */}
+      {/* ADD / EDIT SERVICE / CLIENT PRODUCT MODAL */}
       {!isClientMode && showOfferModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-40">
           <div className="bg-[#111116] border border-amber-400/45 rounded-2xl max-w-xl w-full p-6 max-h-[88vh] overflow-y-auto space-y-4 shadow-2xl">
@@ -4285,14 +4633,12 @@ ${pack.audience_targeting}`
                 </div>
               </div>
 
-              {/* CLIENT REAL PRODUCT PHOTO & REAL PRODUCT VIDEO UPLOAD */}
               <div className="p-3.5 rounded-xl bg-[#16161F] border border-amber-500/35 space-y-3">
                 <span className="text-xs font-bold text-amber-300 block">
                   Client Real Product Photo & Real Product Video (Optional)
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {/* Real Product Photo Upload */}
                   <div className="p-2.5 rounded-xl bg-[#101016] border border-zinc-800 space-y-2">
                     <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold cursor-pointer transition">
                       <ImageIcon className="h-3.5 w-3.5" />
@@ -4326,7 +4672,6 @@ ${pack.audience_targeting}`
                     )}
                   </div>
 
-                  {/* Real Product Video Upload */}
                   <div className="p-2.5 rounded-xl bg-[#101016] border border-zinc-800 space-y-2">
                     <label className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-bold cursor-pointer transition">
                       <Film className="h-3.5 w-3.5" />
