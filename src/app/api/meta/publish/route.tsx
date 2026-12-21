@@ -66,13 +66,13 @@ export async function POST(req: NextRequest) {
         }),
       });
       const fbVideoData = await safeMetaJson(fbVideoRes);
-      if (!fbVideoRes.ok || fbVideoData.error) {
+      if (!fbVideoRes.ok || fbVideoData.error || !fbVideoData.id) {
         return NextResponse.json(
           { error: `Facebook Video Error: ${fbVideoData.error?.message || 'Failed to upload video to Facebook Page'}` },
           { status: 400 }
         );
       }
-      const fbVideoId = fbVideoData.id || 'published';
+      const fbVideoId = fbVideoData.id;
 
       const igContainerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
         method: 'POST',
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
       if (!igContainerRes.ok || igContainerData.error || !igContainerData.id) {
         return NextResponse.json(
           {
-            error: `Facebook Video published (ID: ${fbVideoId}), but Instagram Reel upload failed: ${
+            error: `Facebook video accepted (ID: ${fbVideoId}), but Instagram Reel upload failed: ${
               igContainerData.error?.message || 'Unknown IG Reel error'
             }`,
           },
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
         }
         if (statusData.status_code === 'ERROR') {
           return NextResponse.json(
-            { error: `Instagram video processing failed: ${statusData.status || 'Encoding error'}` },
+            { error: `Facebook accepted video ${fbVideoId}. Check before retrying. Instagram video processing failed: ${statusData.status || 'Encoding error'}` },
             { status: 400 }
           );
         }
@@ -119,7 +119,7 @@ export async function POST(req: NextRequest) {
       if (!isReady) {
         return NextResponse.json(
           {
-            error: `Facebook Video published (ID: ${fbVideoId}), and Instagram Reel is still processing on Meta servers. Check your Instagram profile in 1 minute.`,
+            error: `Facebook video accepted (ID: ${fbVideoId}), and Instagram Reel is still processing on Meta servers. Check both profiles before retrying.`,
           },
           { status: 400 }
         );
@@ -134,10 +134,10 @@ export async function POST(req: NextRequest) {
         }),
       });
       const igPublishData = await safeMetaJson(igPublishRes);
-      if (!igPublishRes.ok || igPublishData.error) {
+      if (!igPublishRes.ok || igPublishData.error || !igPublishData.id) {
         return NextResponse.json(
           {
-            error: `Facebook Video published (ID: ${fbVideoId}), but Instagram Reel publish failed: ${
+            error: `Facebook video accepted (ID: ${fbVideoId}), but Instagram Reel publish failed: ${
               igPublishData.error?.message || 'Unknown publish error'
             }`,
           },
@@ -147,7 +147,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        fbStatus: `Facebook Video Published (ID: ${fbVideoId})`,
+        fbStatus: `Facebook video accepted (ID: ${fbVideoId})`,
         igStatus: `Instagram Reel Published (ID: ${igPublishData.id})`,
       });
     }
@@ -196,13 +196,13 @@ export async function POST(req: NextRequest) {
         }),
       });
       const fbData = await safeMetaJson(fbRes);
-      if (!fbRes.ok || fbData.error) {
+      if (!fbRes.ok || fbData.error || !(fbData.post_id || fbData.id)) {
         return NextResponse.json(
           { error: `Facebook Error: ${fbData.error?.message || 'Failed to publish photo to Facebook Page'}` },
           { status: 400 }
         );
       }
-      fbPostId = fbData.post_id || fbData.id || 'published';
+      fbPostId = fbData.post_id || fbData.id;
     } else {
       const fbRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/feed`, {
         method: 'POST',
@@ -213,18 +213,18 @@ export async function POST(req: NextRequest) {
         }),
       });
       const fbData = await safeMetaJson(fbRes);
-      if (!fbRes.ok || fbData.error) {
+      if (!fbRes.ok || fbData.error || !(fbData.post_id || fbData.id)) {
         return NextResponse.json(
           { error: `Facebook Error: ${fbData.error?.message || 'Failed to publish post to Facebook Page'}` },
           { status: 400 }
         );
       }
-      fbPostId = fbData.id || 'published';
+      fbPostId = fbData.id || fbData.post_id;
     }
 
     let igStatus = '';
     if (!isPublicHttpsImage) {
-      igStatus = 'Facebook Published! Run on your live Vercel HTTPS URL for Instagram auto-publish.';
+      return NextResponse.json({error:'Facebook accepted post '+fbPostId+'. Instagram skipped: a public HTTPS image is required. Check Facebook before retrying.'},{status:422});
     } else {
       const containerRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
         method: 'POST',
@@ -258,7 +258,7 @@ export async function POST(req: NextRequest) {
         }),
       });
       const publishData = await safeMetaJson(publishRes);
-      if (!publishRes.ok || publishData.error) {
+      if (!publishRes.ok || publishData.error || !publishData.id) {
         return NextResponse.json(
           {
             error: `Facebook published (ID: ${fbPostId}), but Instagram publish failed: ${
@@ -278,7 +278,7 @@ export async function POST(req: NextRequest) {
       igStatus,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unexpected server error while publishing to Meta.';
-    return NextResponse.json({ error: message }, { status: 500 });
+
+    return NextResponse.json({ error: 'Publication could not be verified. Check both profiles before retrying.' }, { status: 500 });
   }
 }

@@ -1,3 +1,4 @@
+import {applyPolicy} from '@/app/lib/sales-policy';
 import { NextResponse } from 'next/server';
 import { GoogleGenAI, Type } from '@google/genai';
 import { supabaseAdmin } from '@/app/lib/supabase';
@@ -131,11 +132,13 @@ Respond warmly and persuasively in the same language as the client (English or R
 
     const updatedStock = Number(product.stock_count) || 0;
 
-    if (result.action_tool === 'close_sale' || result.guardrail_triggered) {
-      result.action_tool = 'escalate_to_human';
-      result.guardrail_triggered = true;
-      result.reply = 'The shop must confirm this request. No booking or price change has been made.';
-    }
+    if(typeof result.reply!=='string'||!result.reply.trim()||typeof result.action_tool!=='string'||typeof result.guardrail_triggered!=='boolean') throw Error('Incomplete agent response');
+    const decision=applyPolicy(message,Number(product.max_discount_percent ?? NaN),result);
+    result.reply=decision.reply;
+    result.action_tool=decision.action_tool;
+    result.guardrail_triggered=decision.guardrail_triggered;
+    if(decision.guardrail_triggered) result.reasoning=decision.reason;
+    if(!Number.isInteger(result.intent_score)||result.intent_score<0||result.intent_score>100)result.intent_score=null;
 
     const leadStage = result.guardrail_triggered
       ? 'escalated'
