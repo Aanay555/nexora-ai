@@ -129,11 +129,12 @@ Respond warmly and persuasively in the same language as the client (English or R
     const leadStatusNote =
       cleanName || cleanContact ? ` [Captured Lead: ${formattedCustomer}]` : ' [Lead Contact Pending]';
 
-    let updatedStock = Number(product.stock_count) || 0;
+    const updatedStock = Number(product.stock_count) || 0;
 
-    if (result.action_tool === 'close_sale' && updatedStock > 0) {
-      updatedStock = updatedStock - 1;
-      await supabaseAdmin.from('products').update({ stock_count: updatedStock }).eq('id', product.id);
+    if (result.action_tool === 'close_sale' || result.guardrail_triggered) {
+      result.action_tool = 'escalate_to_human';
+      result.guardrail_triggered = true;
+      result.reply = 'The shop must confirm this request. No booking or price change has been made.';
     }
 
     const leadStage = result.guardrail_triggered
@@ -182,9 +183,9 @@ Respond warmly and persuasively in the same language as the client (English or R
     console.warn('Sales Agent Graceful Fallback triggered:', err?.message);
     return NextResponse.json({
       reply:
-        'Thank you for reaching out! Our AI specialist is currently assisting multiple inquiries. Please share your Name and Email or WhatsApp number, and our Lead Specialist will follow up with you shortly.',
-      reasoning: 'All upstream LLM keys/models hit traffic limits (429/503). Activated Graceful Degradation protocol.',
-      intent_score: 75,
+        'I could not verify this request. Please contact the shop directly.',
+      reasoning: 'Sales processing failed. No buyer score available. Manual review required.',
+      intent_score: null,
       action_tool: 'escalate_to_human',
       guardrail_triggered: true,
       lead_stage: 'escalated',

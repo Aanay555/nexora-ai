@@ -1,3 +1,4 @@
+import {decide,policyTool} from '../../lib/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -108,8 +109,8 @@ export async function GET() {
     status: 'online',
     protocol: 'Model Context Protocol (MCP) — Streamable HTTP JSON-RPC 2.0',
     server: 'nexora-ai-mcp-server',
-    version: '1.0.0',
-    available_tools: MCP_TOOLS.map((t) => t.name),
+    version: '1.1.0',
+    available_tools: [policyTool.name], mode: 'public simulation',
   });
 }
 
@@ -117,36 +118,29 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const requiredSecret = process.env.MCP_SECRET_KEY?.trim();
-    if (requiredSecret) {
-      const authHeader = req.headers.get('authorization') || '';
-      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-      if (token !== requiredSecret) {
-        return NextResponse.json(
-          {
-            jsonrpc: '2.0',
-            id: null,
-            error: { code: -32001, message: 'Unauthorized: Invalid MCP Bearer Token' },
-          },
-          { status: 401 }
-        );
-      }
-    }
-
-    const body = await req.json();
-    const { id = null, method, params } = body;
-
+    const auth = req.headers.get('authorization');
+    const owner = !!requiredSecret && auth === 'Bearer '+requiredSecret;
+    if(auth && !owner)return NextResponse.json({error:'Unauthorized'},{status:401});
+    const origin=req.headers.get('origin');
+    if(origin && origin!==req.nextUrl.origin)return new NextResponse(null,{status:403});
+    let body;
+    try{body=await req.json()}catch{return NextResponse.json({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Parse error'}})}
+    if(body?.jsonrpc!=='2.0'||typeof body.method!=='string')return NextResponse.json({jsonrpc:'2.0',id:null,error:{code:-32600,message:'Invalid request'}})
+    const {id=null,method,params}=body;
+    if(id===null)return new NextResponse(null,{status:202})
+    const tools=owner?MCP_TOOLS.filter(t=>t.name==='nexora_list_offers'||(process.env.NEXORA_MCP_WRITES==='true'&&t.name!=='nexora_publish_blog_post')):[];
     if (method === 'initialize') {
       return NextResponse.json({
         jsonrpc: '2.0',
         id,
         result: {
-          protocolVersion: '2024-11-05',
+          protocolVersion: ['2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion) ? params.protocolVersion : '2025-06-18',
           capabilities: {
             tools: { listChanged: false },
           },
           serverInfo: {
             name: 'nexora-ai-mcp-server',
-            version: '1.0.0',
+            version: '1.1.0',
           },
         },
       });
@@ -161,7 +155,7 @@ export async function POST(req: NextRequest) {
         jsonrpc: '2.0',
         id,
         result: {
-          tools: MCP_TOOLS,
+          tools: [policyTool,...tools],
         },
       });
     }
@@ -169,6 +163,13 @@ export async function POST(req: NextRequest) {
     if (method === 'tools/call') {
       const toolName = params?.name;
       const args = params?.arguments || {};
+      if(toolName===policyTool.name){
+        try{
+          const result=decide(args.topic,args.price,args.cap,args.requested)
+          return NextResponse.json({jsonrpc:'2.0',id,result:{content:[{type:'text',text:JSON.stringify(result)}]}})
+        }catch{return NextResponse.json({jsonrpc:'2.0',id,error:{code:-32602,message:'Invalid pricing arguments'}})}
+      }
+      if(!tools.some(t=>t.name===toolName))return NextResponse.json({jsonrpc:'2.0',id,error:{code:-32602,message:'Tool unavailable'}})
       const supabase = getSupabase();
       const startTime = Date.now();
 
@@ -478,7 +479,7 @@ export async function POST(req: NextRequest) {
       error: { code: -32601, message: `Unsupported MCP method: ${method}` },
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Internal MCP server error';
+    const message = 'Internal MCP server error';
     return NextResponse.json(
       {
         jsonrpc: '2.0',
