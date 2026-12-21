@@ -159,10 +159,11 @@ export async function POST(req: NextRequest) {
 
     const sceneSnippet = (videoScript || adCopy).replace(/\s+/g, ' ').trim().slice(0, 110);
     const customImgParam = imageUrl && imageUrl.startsWith('https://') ? `&customImg=${encodeURIComponent(imageUrl)}` : '';
+    const typeStyle = body.textPoster === true ? "&style=type" : "";
     const autoPosterUrl = siteBase
       ? `${siteBase}/api/meta/poster?headline=${encodeURIComponent(hookAngle)}&offer=${encodeURIComponent(
           offerName
-        )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}${customImgParam}`
+        )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}${typeStyle || customImgParam}`
       : '';
 
     const finalImageUrl = autoPosterUrl.trim();

@@ -24,6 +24,19 @@ export async function GET(req: NextRequest) {
   const customImg = (searchParams.get('customImg') || '').trim();
   const variant = Number(searchParams.get('variant') || '0') % 3;
 
+  if(searchParams.get('style')==='type'){
+    return new ImageResponse(
+      <div style={{display:'flex',width:'100%',height:'100%',backgroundImage:'linear-gradient(138deg,#102c27,#165345 56%,#122c24)',padding:46,color:'#fff7dd'}}>
+        <div style={{display:'flex',flexDirection:'column',justifyContent:'space-between',width:'100%',border:'2px solid #acbb8d',padding:62}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:26,letterSpacing:5,color:'#d6deb3'}}>PRODUCT SPOTLIGHT<span>01</span></div>
+          <div style={{display:'flex',flexDirection:'column'}}><div style={{display:'flex',fontSize:offer.length>25?76:100,fontWeight:800,lineHeight:1.06,letterSpacing:-3}}>{offer}</div>
+          <div style={{display:'flex',width:116,height:5,background:'#c9d595',marginTop:52,marginBottom:42}}/>
+          <div style={{display:'flex',fontSize:39,lineHeight:1.25,color:'#e2ebd0'}}>{headline}</div></div>
+          <div style={{display:'flex',alignSelf:'flex-start',borderRadius:50,background:'#e7efc7',color:'#123d30',fontSize:32,padding:'20px 38px'}}>{cta}</div>
+        </div>
+      </div>,{width:1080,height:1080})
+  }
+
   let bgDataUri: string | null = null;
   try {
     const targetVisualUrl =
@@ -43,6 +56,7 @@ export async function GET(req: NextRequest) {
     bgDataUri = null;
   }
 
+  if(customImg && !bgDataUri) return new Response('Product image not available',{status:422});
   const accents = [
     { badgeBg: '#F59E0B', badgeText: '#09090B', border: '#FBBF24', glow: 'rgba(245, 158, 11, 0.35)' },
     { badgeBg: '#10B981', badgeText: '#042F2E', border: '#34D399', glow: 'rgba(16, 185, 129, 0.35)' },
@@ -132,7 +146,7 @@ export async function GET(req: NextRequest) {
               fontWeight: 800,
             }}
           >
-            ★ 4.9 VERIFIED
+            PRODUCT SPOTLIGHT
           </div>
         </div>
 
@@ -192,7 +206,7 @@ export async function GET(req: NextRequest) {
                 color: '#E4E4E7',
               }}
             >
-              Limited Slots • Fast Delivery
+              Message for details
             </div>
           </div>
         </div>
