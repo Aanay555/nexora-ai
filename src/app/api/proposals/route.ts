@@ -60,6 +60,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
   if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) return NextResponse.json({ error: 'JSON content type required.' }, { status: 415 });
+  const contentLength = Number(req.headers.get('content-length') || 0);
+  if (contentLength > 12000) return NextResponse.json({ error: 'Proposal request is too large.' }, { status: 413 });
   try {
     const input = validateInput(await req.json());
     if (!input) return NextResponse.json({ error: 'Enter a valid client email, service and project brief (20–3,000 characters).' }, { status: 400 });
@@ -140,6 +143,7 @@ The email body must be ready for the owner to review and manually send. Do not s
 
 export async function DELETE(req: NextRequest) {
   if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   const id = req.nextUrl.searchParams.get('id') || '';
   if (!/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: 'Invalid proposal ID.' }, { status: 400 });
   try {
