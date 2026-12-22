@@ -4,9 +4,9 @@ const assert = require('node:assert/strict');
 
 const source = fs.readFileSync('src/app/lib/mcp-validation.ts', 'utf8');
 const js = ts.transpile(source, { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 });
-const exports = {};
-Function('exports', 'require', js)(exports, require);
-const validate = exports.validateMcpSocialPublishInput;
+const apiExports = {};
+Function('exports', 'require', js)(apiExports, require);
+const validate = apiExports.validateMcpSocialPublishInput;
 
 assert.deepEqual(validate({ message: 'Hello', platforms: ['facebook'] }), {
   message: 'Hello',
