@@ -1,6 +1,7 @@
 import {decide,policyTool} from '../../lib/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { validateMcpSocialPublishInput } from '../../lib/mcp-validation';
 
 export const maxDuration = 60;
 
@@ -117,6 +118,9 @@ export async function GET() {
 // POST endpoint implementing MCP JSON-RPC 2.0
 export async function POST(req: NextRequest) {
   try {
+    if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) return NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Content-Type must be application/json.' } }, { status: 415 });
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > 16000) return NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP request is too large.' } }, { status: 413 });
     const requiredSecret = process.env.MCP_SECRET_KEY?.trim();
     const auth = req.headers.get('authorization');
     const owner = !!requiredSecret && auth === 'Bearer '+requiredSecret;
@@ -317,8 +321,14 @@ export async function POST(req: NextRequest) {
       }
 
       if (toolName === 'nexora_publish_social_post') {
-        const { message = '', offer_id, platforms = ['facebook', 'instagram'] } = args;
-        let { image_url = '', video_url = '' } = args;
+        const input = validateMcpSocialPublishInput(args);
+        if (!input) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            error: { code: -32602, message: 'Invalid social post. Check caption length, platform selection, offer ID and public HTTPS media URL. Instagram requires an image or video.' },
+          });
+        }
+        const { message, offer_id, platforms, image_url = '', video_url = '' } = input;
 
         if (offer_id && !image_url && !video_url) {
           const { data: offer } = await supabase
@@ -411,12 +421,15 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        const facebookFailed = platforms.includes('facebook') && !(results.facebook as { id?: string; post_id?: string })?.id && !(results.facebook as { post_id?: string })?.post_id;
+        const instagramFailed = platforms.includes('instagram') && !(results.instagram as { id?: string })?.id;
+        const publishFailed = facebookFailed || instagramFailed;
         await supabase.from('agent_logs').insert({
           agent_name: 'MCP_External_Agent',
           user_message: `[MCP] Publish social post to ${platforms.join(' & ')}`,
-          ai_reasoning: `Published ad via MCP to ${platforms.join(' & ')}.`,
+          ai_reasoning: publishFailed ? `Social publishing was incomplete or rejected by a platform: ${JSON.stringify(results).slice(0, 1200)}` : `Social post accepted by ${platforms.join(' & ')}.`,
           tool_called: 'nexora_publish_social_post',
-          guardrail_triggered: false,
+          guardrail_triggered: publishFailed,
           tokens_used: 0,
           latency_ms: Date.now() - startTime,
         });
@@ -425,6 +438,7 @@ export async function POST(req: NextRequest) {
           jsonrpc: '2.0',
           id,
           result: {
+            isError: publishFailed,
             content: [
               {
                 type: 'text',
