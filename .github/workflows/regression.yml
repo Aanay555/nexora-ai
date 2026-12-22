@@ -56,3 +56,8 @@ jobs:
           IG_USER_ID: ci-placeholder-instagram
           NEXT_PUBLIC_SITE_URL: https://example.vercel.app
         run: npm run build
+      - name: Report dependency vulnerabilities
+        if: always()
+        run: |
+          npm audit --json > /tmp/nexora-audit.json || true
+          node -e "const a=require('/tmp/nexora-audit.json'); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2))"
