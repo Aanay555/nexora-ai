@@ -206,6 +206,18 @@ export async function POST(req: NextRequest) {
 
       if (toolName === 'nexora_book_client_slot') {
         const { product_id, client_name, client_contact, requested_discount_percent = 0 } = args;
+        if (
+          typeof product_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(product_id) ||
+          typeof client_name !== 'string' || !client_name.trim() || client_name.trim().length > 120 ||
+          typeof client_contact !== 'string' || !client_contact.trim() || client_contact.trim().length > 200 ||
+          typeof requested_discount_percent !== 'number' || !Number.isFinite(requested_discount_percent) ||
+          requested_discount_percent < 0 || requested_discount_percent > 100
+        ) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            error: { code: -32602, message: 'Invalid booking details. Provide a valid offer ID, client name/contact and a discount from 0 to 100.' },
+          });
+        }
 
         const { data: product, error: fetchErr } = await supabase
           .from('products')
@@ -262,10 +274,23 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        const newStock = Math.max(0, Number(product.stock_count) - 1);
-        await supabase.from('products').update({ stock_count: newStock }).eq('id', product.id);
+        if (requested_discount_percent > Number(product.max_discount_percent)) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            result: { isError: true, content: [{ type: 'text', text: 'Requested discount exceeds this offer’s authorized limit.' }] },
+          });
+        }
 
-        const finalPrice = (Number(product.price) * (1 - Number(requested_discount_percent) / 100)).toFixed(2);
+        const newStock = Math.max(0, Number(product.stock_count) - 1);
+        const { error: stockError } = await supabase.from('products').update({ stock_count: newStock }).eq('id', product.id);
+        if (stockError) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            result: { isError: true, content: [{ type: 'text', text: 'The booking could not be confirmed because inventory was not updated.' }] },
+          });
+        }
+
+        const finalPrice = (Number(product.price) * (1 - requested_discount_percent / 100)).toFixed(2);
 
         await supabase.from('agent_logs').insert({
           agent_name: 'MCP_External_Agent',
