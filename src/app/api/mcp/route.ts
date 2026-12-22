@@ -274,19 +274,18 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        if (requested_discount_percent > Number(product.max_discount_percent)) {
-          return NextResponse.json({
-            jsonrpc: '2.0', id,
-            result: { isError: true, content: [{ type: 'text', text: 'Requested discount exceeds this offer’s authorized limit.' }] },
-          });
-        }
-
         const newStock = Math.max(0, Number(product.stock_count) - 1);
-        const { error: stockError } = await supabase.from('products').update({ stock_count: newStock }).eq('id', product.id);
-        if (stockError) {
+        const { data: stockUpdate, error: stockError } = await supabase
+          .from('products')
+          .update({ stock_count: newStock })
+          .eq('id', product.id)
+          .eq('stock_count', product.stock_count)
+          .select('id')
+          .maybeSingle();
+        if (stockError || !stockUpdate) {
           return NextResponse.json({
             jsonrpc: '2.0', id,
-            result: { isError: true, content: [{ type: 'text', text: 'The booking could not be confirmed because inventory was not updated.' }] },
+            result: { isError: true, content: [{ type: 'text', text: 'Inventory changed during booking. Refresh available slots and try again; no booking was confirmed.' }] },
           });
         }
 
