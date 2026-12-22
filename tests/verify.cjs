@@ -11,7 +11,7 @@ assert.equal(applyPolicy('Please give me 50% off',10,{reply:'ok',action_tool:'no
 async function run(mediaType,fb,ig,expected){
 const seq=mediaType==='IMAGE'?[new Response('image',{headers:{'content-type':'image/png'}}),fb,{id:'container'},ig]:[fb,{id:'container'},{status_code:'FINISHED'},ig]
 const {POST}=compile('src/app/api/meta/publish/route.tsx',async()=>{const r=seq.shift();return r instanceof Response?r:Response.json(r)})
-const r=await POST(new (require('next/server').NextRequest)('https://example.test',{method:'POST',headers:{origin:'https://example.test','content-type':'application/json'},body:JSON.stringify({mediaType,videoUrl:'https://cdn.example.test/reel.mp4'})}))
+const r=await POST({headers:new Headers({origin:'https://example.test','content-type':'application/json'}),nextUrl:new URL('https://example.test'),json:async()=>({mediaType,videoUrl:'https://cdn.example.test/reel.mp4'})})
 const data=await r.json()
 assert.equal(!!data.success,expected,JSON.stringify(data))
 if(expected){assert.match(data.fbStatus,/abc/);assert.match(data.igStatus,/xyz/)}
