@@ -68,10 +68,11 @@ export default function ClientDesk(){
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
  <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
+ <button className="ml-4 underline text-amber-200" onClick={()=>{setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Enquiry copied into the proposal form. Choose the correct service and review before generating.')}}>Use for AI proposal</button>
  <button className="ml-4 underline" onClick={async()=>{if(confirm('Permanently delete this enquiry?')){const res=await fetch('/api/enquiries?id='+r.id,{method:'DELETE'});if(res.ok)load();else set('Deletion failed.')}}}>Delete</button>
  </article>)}
 
- <section className="rounded-xl border border-amber-300/20 bg-black/25 p-4 space-y-3">
+ <section id="nexora-proposal-form" className="rounded-xl border border-amber-300/20 bg-black/25 p-4 space-y-3">
   <div>
    <h3 className="font-bold text-amber-100">AI Client Proposal Generator</h3>
    <p className="text-sm text-zinc-400 mt-1">Create a tailored first-draft proposal from a real enquiry. Review all scope, price and timeline details before sending.</p>
