@@ -295,7 +295,7 @@ export async function POST(req: NextRequest) {
           agent_name: 'MCP_External_Agent',
           product_id: product.id,
           user_message: `[MCP] Reserve slot for ${client_name} (${client_contact})`,
-          ai_reasoning: `MCP client reserved 1 slot for ${client_name} | ${client_contact} at $${finalPrice} (${requested_discount_percent}% off). Remaining slots: ${newStock}.`,
+          ai_reasoning: `MCP client reserved 1 slot for ${client_name} | ${client_contact} at ${finalPrice} (${requested_discount_percent}% off; offer currency not specified). Remaining slots: ${newStock}.`,
           tool_called: 'nexora_book_client_slot',
           guardrail_triggered: false,
           tokens_used: 0,
@@ -309,7 +309,7 @@ export async function POST(req: NextRequest) {
             content: [
               {
                 type: 'text',
-                text: `CONFIRMED: Reserved 1 slot of "${product.name}" for ${client_name} (${client_contact}) at $${finalPrice}. Remaining slots: ${newStock}.`,
+                text: `CONFIRMED: Reserved 1 slot of "${product.name}" for ${client_name} (${client_contact}) at ${finalPrice} (currency not specified). Remaining slots: ${newStock}.`,
               },
             ],
           },
