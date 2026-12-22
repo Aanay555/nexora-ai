@@ -328,7 +328,9 @@ export async function POST(req: NextRequest) {
             error: { code: -32602, message: 'Invalid social post. Check caption length, platform selection, offer ID and public HTTPS media URL. Instagram requires an image or video.' },
           });
         }
-        const { message, offer_id, platforms, image_url = '', video_url = '' } = input;
+        const { message, offer_id, platforms } = input;
+        let image_url = input.image_url || '';
+        let video_url = input.video_url || '';
 
         if (offer_id && !image_url && !video_url) {
           const { data: offer } = await supabase
