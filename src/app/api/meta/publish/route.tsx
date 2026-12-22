@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { owner } from '@/app/lib/owner';
 
 export const maxDuration = 60;
 
@@ -16,6 +17,8 @@ async function safeMetaJson(res: Response) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const pageId = process.env.META_PAGE_ID?.trim();
     const igUserId = process.env.IG_USER_ID?.trim();
