@@ -14,8 +14,13 @@ async function privateBucket() {
   const storage = supabaseAdmin.storage;
   let result = await storage.getBucket(BUCKET);
   if (!result.data) {
-    result = await storage.createBucket(BUCKET, { public: false, fileSizeLimit: 65536 });
-    if (result.error) throw result.error;
+    const created = await storage.createBucket(BUCKET, { public: false, fileSizeLimit: 65536 });
+    if (created.error) {
+      result = await storage.getBucket(BUCKET);
+      if (!result.data) throw created.error;
+    } else {
+      result = await storage.getBucket(BUCKET);
+    }
   }
   if (result.data?.public !== false) throw new Error('Calendar storage must remain private.');
   return storage.from(BUCKET);
