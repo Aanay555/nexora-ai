@@ -1,5 +1,6 @@
 'use client';
 import ClientDesk from './ClientDesk'
+import SeoDraftStudio from './SeoDraftStudio'
 
 import { evaluate } from './lib/sales-policy';
 import React, { useState, useEffect, useRef } from 'react';
@@ -4109,6 +4110,7 @@ ${pack.audience_targeting}`
         {/* TAB 5: AUTONOMOUS SEO BLOG STUDIO (GOOGLE BLOGGER) */}
         {!isClientMode && activeTab === 'blog' && (
           <div className="max-w-5xl mx-auto space-y-6">
+            <SeoDraftStudio/>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-bold text-amber-50">Autonomous SEO Blog Studio</h2>
