@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { owner } from '@/app/lib/owner';
 import { createClient } from '@supabase/supabase-js';
 
 export const maxDuration = 60;
@@ -13,6 +14,7 @@ function getSupabaseAdmin() {
 }
 
 export async function GET(req:NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
   try {
     const { supabaseUrl, supabaseKey, supabase } = getSupabaseAdmin();
     if (!supabaseUrl || !supabaseKey) {
@@ -39,6 +41,8 @@ export async function GET(req:NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const { supabaseUrl, supabaseKey, supabase } = getSupabaseAdmin();
     if (!supabaseUrl || !supabaseKey) {
