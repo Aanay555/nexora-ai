@@ -1,5 +1,5 @@
 'use client'
-import {useState} from 'react'
+import {useState, type FormEvent} from 'react'
 
 type Row={id:string;email:string;date:string;brief:string}
 type ProposalRow={
@@ -36,7 +36,7 @@ export default function ClientDesk(){
    setProposalMessage(data.drafts?.length?'Saved drafts are private and have not been sent.':'No proposal drafts saved yet.')
   }catch{setProposalMessage('Proposal storage unavailable. Check owner login and Supabase configuration.')}
  }
- async function generateProposal(e:React.FormEvent<HTMLFormElement>){
+ async function generateProposal(e:FormEvent<HTMLFormElement>){
   e.preventDefault()
   setGenerating(true)
   setProposalMessage('Preparing a proposal draft…')
