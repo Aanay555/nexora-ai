@@ -1,5 +1,5 @@
 import {applyPolicy} from '@/app/lib/sales-policy';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, Type } from '@google/genai';
 import { supabaseAdmin } from '@/app/lib/supabase';
 
@@ -38,13 +38,31 @@ async function generateWithFailover(prompt: string, responseSchema: any) {
   throw lastError || new Error('All Gemini API keys/models exhausted');
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const startTime = Date.now();
   try {
-    const { productId, message, history = [] } = await req.json();
-
-    if (!productId || !message) {
-      return NextResponse.json({ error: 'productId and message are required' }, { status: 400 });
+    if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) {
+      return NextResponse.json({ error: 'JSON content type required.' }, { status: 415 });
+    }
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > 16000) {
+      return NextResponse.json({ error: 'Conversation is too large. Please shorten it and try again.' }, { status: 413 });
+    }
+    const body = await req.json();
+    const productId = typeof body?.productId === 'string' ? body.productId.trim() : '';
+    const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    const rawHistory = body?.history === undefined ? [] : body.history;
+    if (!productId || productId.length > 128 || !message || message.length > 1200) {
+      return NextResponse.json({ error: 'A valid product ID and a message of 1–1,200 characters are required.' }, { status: 400 });
+    }
+    if (!Array.isArray(rawHistory) || rawHistory.length > 12 || rawHistory.some((item) =>
+      !item || !['user', 'agent'].includes(item.role) || typeof item.text !== 'string' || item.text.length > 1200
+    )) {
+      return NextResponse.json({ error: 'Conversation history is invalid or too long.' }, { status: 400 });
+    }
+    const history = rawHistory as Array<{ role: 'user' | 'agent'; text: string }>;
+    if (history.reduce((total, item) => total + item.text.length, 0) > 8000) {
+      return NextResponse.json({ error: 'Conversation history is too large. Please start a shorter conversation.' }, { status: 413 });
     }
 
     const { data: product, error: prodErr } = await supabaseAdmin
@@ -54,7 +72,7 @@ export async function POST(req: Request) {
       .single();
 
     if (prodErr || !product) {
-      return NextResponse.json({ error: `Offer not found: ${prodErr?.message || ''}` }, { status: 404 });
+      return NextResponse.json({ error: 'The selected offer is unavailable. Please refresh and try again.' }, { status: 404 });
     }
 
     const conversationText = history
