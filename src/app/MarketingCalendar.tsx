@@ -12,7 +12,8 @@ type Calendar = {
   days: CalendarDay[]; tokensUsed: number; status: string;
 };
 
-export default function MarketingCalendar({ offers }: { offers: Offer[] }) {
+export default function MarketingCalendar() {
+  const [offers, setOffers] = useState<Offer[]>([]);
   const [productId, setProductId] = useState('');
   const [platform, setPlatform] = useState('Facebook & Instagram');
   const [goal, setGoal] = useState('Attract relevant enquiries');
@@ -33,7 +34,14 @@ export default function MarketingCalendar({ offers }: { offers: Offer[] }) {
       setCalendars(Array.isArray(data.calendars) ? data.calendars : []);
     } catch { setMessage('Saved calendars unavailable. Check owner login and private storage.'); }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+    void fetch('/api/products', { cache: 'no-store' }).then(async response => {
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      setOffers(Array.isArray(data.products) ? data.products.map((p: Offer) => ({ id: p.id, name: p.name })) : []);
+    }).catch(() => setMessage('Could not load services. Check owner login and Supabase.'));
+  }, []);
 
   async function generate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
