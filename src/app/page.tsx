@@ -370,40 +370,13 @@ function packBrandToneWithMedia(cleanTone: string, imageUrl: string, videoUrl: s
 
 // Uploads any Real Product Image or Real Product Video (including large 20-50MB MP4s) to Supabase Storage
 async function uploadMediaFileToStorage(file: File): Promise<string> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-
-  await fetch('/api/meta/upload-reel').catch(() => null);
-
-  if (supabaseUrl && supabaseAnon) {
-    try {
-      const isImage = file.type.startsWith('image/');
-      const ext = isImage ? (file.type.includes('png') ? 'png' : 'jpg') : 'mp4';
-      const filePath = `${isImage ? 'product' : 'reel'}-${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 7)}.${ext}`;
-
-      const directRes = await fetch(
-        `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/nexora-reels/${filePath}`,
-        {
-          method: 'POST',
-          headers: {
-            apikey: supabaseAnon,
-            Authorization: `Bearer ${supabaseAnon}`,
-            'Content-Type': file.type || (isImage ? 'image/jpeg' : 'video/mp4'),
-            'x-upsert': 'true',
-          },
-          body: file,
-        }
-      );
-
-      if (directRes.ok) {
-        return `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/nexora-reels/${filePath}`;
-      }
-    } catch {
-      // Fallback to server route below
+  try{
+    const ticket=await fetch('/api/meta/upload-reel?type='+encodeURIComponent(file.type),{cache:'no-store'})
+    if(ticket.ok){
+      const {signedUrl,url}=await ticket.json()
+      if(signedUrl && (await fetch(signedUrl,{method:'PUT',headers:{'Content-Type':file.type,'x-upsert':'false'},body:file})).ok)return url
     }
-  }
+  }catch{/* Small files can still use server upload. */}
 
   const fd = new FormData();
   fd.append('file', file, file.name);
@@ -892,6 +865,7 @@ function NexoraLogo({ large = false }: { large?: boolean }) {
 }
 
 export default function NexoraCommandCenter() {
+  const [authorized,setAuthorized]=useState(false)
   const [showCover, setShowCover] = useState(true);
   const [isClientMode, setIsClientMode] = useState(false);
   const [copiedClientLink, setCopiedClientLink] = useState(false);
@@ -1066,9 +1040,12 @@ export default function NexoraCommandCenter() {
         window.speechSynthesis.onvoiceschanged = loadVoices;
       }
     }
-    fetchProducts();
-    fetchCampaigns();
-    fetchLogs();
+    fetch('/api/owner',{cache:'no-store'}).then(r=>r.json()).then(state=>{
+      if(!state.owner)return
+      setAuthorized(true)
+      if(new URLSearchParams(location.search).has('dashboard'))setShowCover(false)
+      fetchProducts();fetchCampaigns();fetchLogs();
+    }).catch(()=>setAuthorized(false))
 
     return () => {
       demoRunIdRef.current += 1;
@@ -1804,26 +1781,26 @@ export default function NexoraCommandCenter() {
   const [cooldown,setCooldown]=useState(false);
   const [textPoster,useTypePoster]=useState(false);
   const [scheduledFor,setScheduledFor]=useState('');
-  const [queued,setQueued]=useState(0);
+  const [jobs,saveJobs]=useState<{runId:string;due:number;name:string;status:string}[]>([])
+  useEffect(()=>{if(authorized)saveJobs(JSON.parse(localStorage.getItem('nexora.jobs')||'[]'))},[authorized])
+  function remember(next:typeof jobs){saveJobs(next);localStorage.setItem('nexora.jobs',JSON.stringify(next))}
+  async function inspectJob(runId:string,cancel=false){
+    try{
+      const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId,cancel})})
+      const j=await res.json()
+      if(!res.ok)throw Error()
+      remember(jobs.map(job=>job.runId===runId?{...job,status:[j.status,j.result?.fbStatus,j.result?.igStatus,j.result?.error].filter(Boolean).join(' · ')}:job))
+    }catch{showAuto('Unable to confirm status. Check Vercel before retrying.')}
+  }
   const [autoMode,setAutoMode]=useState<'IMAGE'|'REEL'>('IMAGE');
   const [autoArmed,arm]=useState(false);
   const [autoResult,showAuto]=useState('');
   const autoLock=useRef(false);
-  useEffect(()=>{arm(false);showAuto('');setQueued(0)},[selectedProductId,autoMode,platform,isDemoPlaying,textPoster,scheduledFor,targetLocation,customLocation,dailyBudget,activeTab])
-  useEffect(()=>{
-    if(!queued)return;
-    const timer=window.setTimeout(()=>{
-      setQueued(0);
-      if(Date.now()-queued>120000||!navigator.onLine){arm(false);showAuto('Scheduled run missed. No post sent.');return}
-      void handleRunMarketingAgent(autoMode);
-    },Math.max(0,queued-Date.now()));
-    return ()=>window.clearTimeout(timer);
-  },[queued]);
+  useEffect(()=>{arm(false);showAuto('')},[selectedProductId,autoMode,platform,isDemoPlaying,textPoster,scheduledFor,targetLocation,customLocation,dailyBudget,activeTab])
   function startAuto(){
-    if(!scheduledFor){void handleRunMarketingAgent(autoMode);return}
-    const t=Date.parse(scheduledFor);
-    if(!Number.isFinite(t)||t<=Date.now()||t-Date.now()>86400000){showAuto('Choose a time within the next 24 hours.');return}
-    setQueued(t);showAuto('Scheduled on this tab for '+new Date(t).toLocaleString());
+    const when=Date.parse(scheduledFor)
+    if(scheduledFor&&(!Number.isFinite(when)||when<Date.now()+60000||when>Date.now()+30*86400000)){showAuto('Choose a time between one minute and 30 days from now.');return}
+    void handleRunMarketingAgent(autoMode)
   }
   async function handleRunMarketingAgent(auto?:'IMAGE'|'REEL') {
     if (cooldown || !selectedProductId || isDemoPlaying || generating || publishingState || autoLock.current) return;
@@ -1855,7 +1832,7 @@ export default function NexoraCommandCenter() {
       const data = await res.json();
       if(res.status===429){setCooldown(true);setTimeout(()=>setCooldown(false),60000)}
       if (res.ok) {
-        if(data.reused){
+        if(data.reused && !(auto&&scheduledFor)){
           showAuto('Found a matching draft. No new text tokens used. Open the saved campaign below to review and publish it, or choose Fresh copy.');
           setCampaignsPage(1);
           await fetchCampaigns();
@@ -1868,7 +1845,7 @@ export default function NexoraCommandCenter() {
             showAuto('Stopped. No matching draft was saved. Nothing sent.');
           }else{
             showAuto('Preparing the first creative for Facebook and Instagram…');
-            const receipt=await handlePublishToMeta(first,0,auto,textPoster);
+            const receipt=await handlePublishToMeta(first,0,auto,textPoster,scheduledFor?Date.parse(scheduledFor):0);
             showAuto(receipt||'Publication unconfirmed. Check both accounts before retrying.');
           }
         }
@@ -2095,7 +2072,7 @@ export default function NexoraCommandCenter() {
     }
   }
 
-  async function handlePublishToMeta(camp: Campaign, variantIdx: number, mode: 'IMAGE' | 'REEL', useText=false) {
+  async function handlePublishToMeta(camp: Campaign, variantIdx: number, mode: 'IMAGE' | 'REEL', useText=false, due=0) {
     if (isDemoPlaying || publishingState || camp.id.startsWith('demo-')) return;
     if (publishResults[camp.id] && !window.confirm('There was a previous publishing attempt for this campaign. Check Facebook and Instagram first to avoid duplicates. Publish again?')) return;
     const pack = parseAdPack(camp.post_copy);
@@ -2162,10 +2139,10 @@ export default function NexoraCommandCenter() {
             : 'Publishing Product Image to Facebook & Instagram...',
       });
 
-      const res = await fetch('/api/meta/publish', {
+      const res = await fetch(due?'/api/schedule':'/api/meta/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+        body: JSON.stringify(((data:Record<string,unknown>)=>due?{data,due}:data)({
           mediaType: mode,
           textPoster: useText && mode==='IMAGE',
           campaignId: camp.id,
@@ -2178,8 +2155,14 @@ export default function NexoraCommandCenter() {
           variant: (variantIdx + extraSeed) % 3,
           imageUrl: effImg.publicUrl || '',
           videoUrl: uploadedVideoUrl,
-        }),
+        })),
       });
+      if(due){
+        const job=await res.json()
+        if(!res.ok||!job.runId)return job.error||'Schedule unconfirmed. Check before retrying.'
+        remember([{runId:job.runId,due,name:offerName,status:'Submitted'},...jobs].slice(0,100))
+        return 'Cloud schedule saved for '+new Date(due).toLocaleString()+'. You can close this tab.'
+      }
       const pubRaw = await res.text();
       let data: { success?: boolean; fbStatus?: string; igStatus?: string; error?: string } = {};
       try {
@@ -2526,6 +2509,9 @@ ${pack.audience_targeting}`
         ]
       : paginatedLogs;
 
+  if(!authorized&&!isDemoPlaying&&(!showCover||isClientMode))return <main className="max-w-lg mx-auto py-32 px-6 space-y-6 text-amber-100">
+  <h1 className="text-3xl">Private workspace</h1>
+  <a href="/owner" className="block rounded-xl bg-amber-300 text-black p-3 text-center">Owner sign-in</a><a className="block" href="/">Return to guided tour</a></main>
   if (showCover && !isClientMode) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-[#050507] via-[#0B0B10] to-[#171209] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans">
@@ -2578,7 +2564,7 @@ ${pack.audience_targeting}`
 
             <button
               type="button"
-              onClick={() => setShowCover(false)}
+              onClick={() => authorized?setShowCover(false):location.assign('/owner')}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 text-xs font-extrabold cursor-pointer shadow-lg shadow-amber-500/20 transition"
             >
               Open Dashboard <ArrowRight className="h-3.5 w-3.5" />
@@ -2611,7 +2597,7 @@ ${pack.audience_targeting}`
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
               <button
                 type="button"
-                onClick={() => setShowCover(false)}
+                onClick={() => authorized?setShowCover(false):location.assign('/owner')}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition cursor-pointer"
               >
                 Launch Command Center
@@ -3176,6 +3162,7 @@ ${pack.audience_targeting}`
           </div>
         )}
 
+        {authorized&&!isDemoPlaying&&<div className="flex justify-end mb-2"><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
@@ -3337,7 +3324,7 @@ ${pack.audience_targeting}`
                   <label>Ad pack <select value={packCount} disabled={generating} onChange={e=>setPackCount(Number(e.target.value))} className="bg-zinc-900 p-2 rounded-lg"><option value={1}>1 draft · Economy</option><option value={3}>3 variations</option></select></label>
                   <label><input type="checkbox" disabled={generating} checked={fresh} onChange={e=>{setFresh(e.target.checked);arm(false)}}/> Fresh copy · use new tokens once</label>
                 </div>
-                <p className="text-xs text-zinc-400">Checks the last 30 drafts for a matching brief from the past 24 hours. Auto Publish requests one draft and stops on a match to avoid repeat posts. Image and voice generation may use separate quotas.</p>
+                <p className="text-xs text-zinc-400">Checks the last 30 drafts for a matching brief from the past 24 hours. Instant Auto Publish stops on a match. A scheduled post can reuse the draft. Image and voice generation may use separate quotas.</p>
                 {cooldown && <p role="alert">Quota reached. Generation paused for one minute. No automatic retries.</p>}
               </div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-amber-500/15">
@@ -3346,7 +3333,7 @@ ${pack.audience_targeting}`
                 </p>
                 <button
                   onClick={()=>handleRunMarketingAgent()}
-                  disabled={!!queued || cooldown || isDemoPlaying || generating || !!publishingState || !selectedProductId}
+                  disabled={cooldown || isDemoPlaying || generating || !!publishingState || !selectedProductId}
                   className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer shrink-0"
                 >
                   <Sparkles className="h-4 w-4" />
@@ -3363,13 +3350,17 @@ ${pack.audience_targeting}`
                     <option value="IMAGE">Product image</option><option value="REEL">Video / Reel</option>
                   </select>
                 </div>
-                {autoMode==='IMAGE' && <label className="block text-sm text-amber-100"><input type="checkbox" checked={textPoster} disabled={generating||!!queued} onChange={e=>useTypePoster(e.target.checked)}/> Text poster only · no photo or AI image request</label>}
-                <label className="block text-sm">Optional local start time <input aria-label="Local start time" type="datetime-local" value={scheduledFor} disabled={generating||!!queued} className="p-2 rounded-xl bg-zinc-800" onChange={e=>setScheduledFor(e.target.value)}/></label>
-                <p className="text-xs text-zinc-400">One run within 24 hours. This browser must stay awake and online. Changing tabs inside Nexora or reloading cancels the run.</p>
-                {queued>0 && <button className="text-amber-200 underline" onClick={()=>{setQueued(0);arm(false);showAuto('Schedule cancelled.')}}>Cancel scheduled post</button>}
-                <p className="text-sm text-zinc-300">Generate once and send the first draft to both profiles. {autoMode==='IMAGE'&&textPoster?'Use a text poster.':autoMode==='IMAGE'?'Use the offer photo or a generated poster that may use stock imagery.':'Use the saved video or render a reel that may include stock imagery.'} Keep this tab open. No paid ad is launched.</p>
-                <label className="flex gap-2 items-start text-sm text-zinc-200"><input className="mt-1 accent-amber-400" type="checkbox" checked={autoArmed} disabled={!!queued||isDemoPlaying||generating||!!publishingState||!selectedProduct} onChange={e=>arm(e.target.checked)}/>I approve one live post for {selectedProduct?.name||'the selected offer'} without preview.</label>
-                <button className="bg-amber-400 text-black font-bold rounded-xl px-5 py-3 text-sm disabled:opacity-40" disabled={!!queued||cooldown||!autoArmed||generating||!!publishingState||isDemoPlaying||!selectedProduct} onClick={startAuto}>{scheduledFor?"Schedule":"Generate & Publish"} {autoMode==='IMAGE'?'Image':'Video'}</button>
+                {autoMode==='IMAGE' && <label className="block text-sm text-amber-100"><input type="checkbox" checked={textPoster} disabled={generating} onChange={e=>useTypePoster(e.target.checked)}/> Text poster only · no photo or AI image request</label>}
+                <label className="block text-sm">Optional local start time <input aria-label="Local start time" type="datetime-local" value={scheduledFor} disabled={generating} className="p-2 rounded-xl bg-zinc-800" onChange={e=>setScheduledFor(e.target.value)}/></label>
+                <p className="text-xs text-zinc-400">Cloud schedule · Up to 30 days. Keep this tab open until the schedule is saved. A matching draft may be reused. Your browser time zone is used.</p>
+                {jobs.map(job=><div key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
+                  <p>{job.name} · {new Date(job.due).toLocaleString()}</p><p>{job.status}</p>
+                  <button className="underline mr-5" onClick={()=>inspectJob(job.runId)}>Refresh status</button>
+                  {job.due>Date.now()&&!job.status.startsWith('cancel')&&<button className="underline" onClick={()=>inspectJob(job.runId,true)}>Cancel scheduled post</button>}
+                </div>)}
+                <p className="text-sm text-zinc-300">Generate once and send the first draft to both profiles. {autoMode==='IMAGE'&&textPoster?'Use a text poster.':autoMode==='IMAGE'?'Use the offer photo or a generated poster that may use stock imagery.':'Use the saved video or render a reel that may include stock imagery.'} Wait for confirmation. No paid ad is launched.</p>
+                <label className="flex gap-2 items-start text-sm text-zinc-200"><input className="mt-1 accent-amber-400" type="checkbox" checked={autoArmed} disabled={isDemoPlaying||generating||!!publishingState||!selectedProduct} onChange={e=>arm(e.target.checked)}/>I approve one live post for {selectedProduct?.name||'the selected offer'} without preview.</label>
+                <button className="bg-amber-400 text-black font-bold rounded-xl px-5 py-3 text-sm disabled:opacity-40" disabled={cooldown||!autoArmed||generating||!!publishingState||isDemoPlaying||!selectedProduct} onClick={startAuto}>{scheduledFor?"Schedule":"Generate & Publish"} {autoMode==='IMAGE'?'Image':'Video'}</button>
               </section>
             )}
             {autoResult && <p role="status" className="text-sm p-4 rounded-xl border border-amber-400/30 text-amber-100 break-words">{publishingState?.stage||autoResult}</p>}
@@ -3523,7 +3514,7 @@ ${pack.audience_targeting}`
                                     <button
                                       type="button"
                                       onClick={() => handleGenerateReelPreview(camp, idx)}
-                                      disabled={!!queued || generating || Boolean(publishingState) || isDemoPlaying}
+                                      disabled={generating || Boolean(publishingState) || isDemoPlaying}
                                       className="text-[10.5px] font-bold text-emerald-300 hover:underline cursor-pointer"
                                     >
                                       Re-render AI Reel
@@ -3609,7 +3600,7 @@ ${pack.audience_targeting}`
                                     <button
                                       type="button"
                                       onClick={() => handleGenerateReelPreview(camp, idx)}
-                                      disabled={!!queued || generating || Boolean(publishingState) || isDemoPlaying}
+                                      disabled={generating || Boolean(publishingState) || isDemoPlaying}
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                                     >
                                       <Play className="h-3.5 w-3.5" />
@@ -3665,7 +3656,7 @@ ${pack.audience_targeting}`
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               <button
                                 onClick={() => handlePublishToMeta(camp, idx, 'IMAGE')}
-                                disabled={!!queued || generating || Boolean(publishingState) || isDemoPlaying}
+                                disabled={generating || Boolean(publishingState) || isDemoPlaying}
                                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition cursor-pointer"
                               >
                                 <ImageIcon className="h-3.5 w-3.5" />
@@ -3674,7 +3665,7 @@ ${pack.audience_targeting}`
 
                               <button
                                 onClick={() => handlePublishToMeta(camp, idx, 'REEL')}
-                                disabled={!!queued || generating || Boolean(publishingState) || isDemoPlaying}
+                                disabled={generating || Boolean(publishingState) || isDemoPlaying}
                                 className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 disabled:opacity-50 text-zinc-950 text-xs font-extrabold shadow-md shadow-emerald-500/20 transition cursor-pointer"
                               >
                                 <Film className="h-3.5 w-3.5" />

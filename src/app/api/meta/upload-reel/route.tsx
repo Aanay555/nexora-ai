@@ -12,7 +12,7 @@ function getSupabaseAdmin() {
   return { supabaseUrl, supabaseKey, supabase: createClient(supabaseUrl, supabaseKey) };
 }
 
-export async function GET() {
+export async function GET(req:NextRequest) {
   try {
     const { supabaseUrl, supabaseKey, supabase } = getSupabaseAdmin();
     if (!supabaseUrl || !supabaseKey) {
@@ -22,6 +22,14 @@ export async function GET() {
     const { data: buckets } = await supabase.storage.listBuckets();
     if (!buckets?.some((b) => b.name === bucketName)) {
       await supabase.storage.createBucket(bucketName, { public: true });
+    }
+    const type=req.nextUrl.searchParams.get('type')
+    if(type){
+      const path=crypto.randomUUID()+(type.startsWith('image/')?(type.includes('png')?'.png':'.jpg'):'.mp4')
+      const bucket=supabase.storage.from(bucketName)
+      const {data,error}=await bucket.createSignedUploadUrl(path)
+      if(error)return NextResponse.json({error:'Upload ticket unavailable'},{status:503})
+      return NextResponse.json({signedUrl:data.signedUrl,url:bucket.getPublicUrl(path).data.publicUrl},{headers:{'Cache-Control':'no-store'}})
     }
     return NextResponse.json({ success: true, bucketName });
   } catch (err: unknown) {
