@@ -1,7 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { owner } from '@/app/lib/owner';
 import { supabaseAdmin } from '@/app/lib/supabase';
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
   try {
     const { data, error } = await supabaseAdmin
       .from('products')
@@ -12,13 +14,15 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ products: data || [] });
+    return NextResponse.json({ products: data || [] }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || 'Failed to fetch products' }, { status: 500 });
   }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const body = await req.json();
     const {
@@ -67,7 +71,9 @@ export async function POST(req: Request) {
   }
 }
 
-export async function PATCH(req: Request) {
+export async function PATCH(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const body = await req.json();
     const {
@@ -116,7 +122,9 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE(req: Request) {
+export async function DELETE(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
