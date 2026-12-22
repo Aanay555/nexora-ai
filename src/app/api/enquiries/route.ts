@@ -1,0 +1,52 @@
+import {NextRequest} from 'next/server'
+import {supabaseAdmin} from '../../lib/supabase'
+import {owner} from '../../lib/owner'
+import {createHmac} from 'node:crypto'
+
+const name='nexora-private-enquiries'
+const fail=(status=503)=>Response.json({ok:false},{status})
+async function inbox(){
+ if(!process.env.SUPABASE_SERVICE_ROLE_KEY)throw Error()
+ const storage=supabaseAdmin.storage
+ let bucket=await storage.getBucket(name)
+ if(!bucket.data){
+  await storage.createBucket(name,{public:false,fileSizeLimit:8192})
+  bucket=await storage.getBucket(name)
+ }
+ if(bucket.data?.public!==false)throw Error()
+ return storage.from(name)
+}
+export async function POST(req:NextRequest){
+ if(req.headers.get('origin')!==req.nextUrl.origin||!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>5000)return fail(400)
+ try{
+  const {email,brief,companyUrl}=await req.json()
+  if(companyUrl||typeof email!=='string'||email.length>200||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)||typeof brief!=='string'||brief.trim().length<10||brief.length>800)return fail(400)
+  const box=await inbox()
+  const source=req.headers.get('x-vercel-forwarded-for')||req.headers.get('x-forwarded-for')||email
+  const id=createHmac('sha256',process.env.SUPABASE_SERVICE_ROLE_KEY!).update('lead:'+source+':'+Math.floor(Date.now()/60000)).digest('hex')
+  const {error}=await box.upload(id+'.json',Buffer.from(JSON.stringify({email,brief,date:new Date().toISOString()})),{contentType:'application/json',upsert:false})
+  if(error)return fail(error.message.includes('exists')?429:503)
+  return Response.json({ok:true})
+ }catch{return fail()}
+}
+export async function GET(req:NextRequest){
+ if(!owner(req))return fail(401)
+ try{
+  const box=await inbox()
+  const {data,error}=await box.list('',{limit:30,sortBy:{column:'created_at',order:'desc'}})
+  if(error)return fail()
+  const rows=await Promise.all(data.map(async f=>{
+   const {data}=await box.download(f.name)
+   if(!data)throw Error()
+   return {...JSON.parse(await data.text()),id:f.name}
+  }))
+  return Response.json(rows,{headers:{'Cache-Control':'private,no-store'}})
+ }catch{return fail()}
+}
+export async function DELETE(req:NextRequest){
+ if(!owner(req))return fail(401)
+ const id=req.nextUrl.searchParams.get('id')||''
+ if(!/^[a-f0-9]{64}\.json$/.test(id))return fail(400)
+ const {error}=await (await inbox()).remove([id])
+ return error?fail():Response.json({ok:true})
+}

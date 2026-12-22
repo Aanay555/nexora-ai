@@ -1,4 +1,5 @@
 'use client';
+import ClientDesk from './ClientDesk'
 
 import { evaluate } from './lib/sales-policy';
 import React, { useState, useEffect, useRef } from 'react';
@@ -2576,7 +2577,7 @@ ${pack.audience_targeting}`
           <div className="max-w-3xl mx-auto text-center space-y-5">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/12 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide uppercase">
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-              Full-Stack Multi-Agent Revenue Operating System
+              Social media automation for online shops
             </div>
 
             <div className="flex items-center justify-center gap-4 pt-1">
@@ -2587,14 +2588,15 @@ ${pack.audience_targeting}`
             </div>
 
             <p className="text-lg sm:text-xl font-semibold text-amber-100/95 leading-snug">
-      Create campaigns, publish images and reels, and review sales enquiries
+      Schedule Facebook and Instagram posts and reels
             </p>
 
             <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto">
-      Manage your offers, generate ad copy and prepare voiceover reels. Publish to Facebook, Instagram and Google Blogger from one workspace.
+      Turn a product photo into campaign copy, prepare a reel and choose when it goes live. Once your schedule is saved, you can close your laptop.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+              <a className="rounded-2xl border border-amber-300 px-6 py-3.5 font-bold text-amber-200 text-sm" href="/services">Get a custom setup →</a>
               <button
                 type="button"
                 onClick={() => authorized?setShowCover(false):location.assign('/owner')}
@@ -3163,6 +3165,7 @@ ${pack.audience_targeting}`
         )}
 
         {authorized&&!isDemoPlaying&&<div className="flex justify-end mb-2"><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
+        {authorized&&!isDemoPlaying&&<ClientDesk/>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
