@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   regression:
@@ -26,7 +27,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Policy and Meta regression tests
-        run: node tests/verify.cjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node tests/verify.cjs > /tmp/nexora-test.log 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            detail=$(head -n 3 /tmp/nexora-test.log | tr '\\n' ' ' | cut -c1-130)
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=failure -f context='Nexora regression diagnostic' -f description="$detail" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            cat /tmp/nexora-test.log
+            exit "$result"
+          fi
+          cat /tmp/nexora-test.log
       - name: Marketing economy regression tests
         run: node tests/economy.cjs
       - name: MCP publishing validation tests
