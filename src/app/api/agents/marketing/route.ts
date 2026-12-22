@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { owner } from '../../../lib/owner';
 import { createClient } from '@supabase/supabase-js';
 
 export const maxDuration = 60;
@@ -13,7 +14,8 @@ function getSupabase() {
   return createClient(url, key);
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
   try {
     const supabase = getSupabase();
     const { data, error } = await supabase
@@ -24,7 +26,7 @@ export async function GET() {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    return NextResponse.json({ campaigns: data || [] });
+    return NextResponse.json({ campaigns: data || [] }, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Failed to load campaigns';
     return NextResponse.json({ error: message }, { status: 500 });
@@ -32,6 +34,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) return NextResponse.json({ error: 'JSON content type required.' }, { status: 415 });
   const startTime = Date.now();
   try {
     const body = await req.json();
@@ -185,6 +190,9 @@ JSON only: {"strategy_reasoning":"one sentence","variations":[{"hook_angle":"hea
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) return NextResponse.json({ error: 'JSON content type required.' }, { status: 415 });
   try {
     const body = await req.json();
     const { campaignId, status, hook_angle, post_copy } = body;
@@ -218,6 +226,8 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!owner(req)) return NextResponse.json({ error: 'Owner sign-in required.' }, { status: 401 });
+  if (req.headers.get('origin') !== req.nextUrl.origin) return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
