@@ -25,5 +25,9 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Run regression tests
-        run: npm test
+      - name: Policy and Meta regression tests
+        run: node tests/verify.cjs
+      - name: Marketing economy regression tests
+        run: node tests/economy.cjs
+      - name: MCP publishing validation tests
+        run: node tests/mcp-validation.cjs
