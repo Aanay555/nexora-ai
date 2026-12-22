@@ -26,25 +26,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Policy and Meta regression tests
-        id: policy_meta
-        continue-on-error: true
         run: node tests/verify.cjs
       - name: Marketing economy regression tests
-        id: marketing
-        continue-on-error: true
         run: node tests/economy.cjs
       - name: MCP publishing validation tests
-        id: mcp
-        continue-on-error: true
         run: node tests/mcp-validation.cjs
-      - name: Enforce regression test results
-        if: always()
-        env:
-          POLICY_META: ${{ steps.policy_meta.outcome }}
-          MARKETING: ${{ steps.marketing.outcome }}
-          MCP: ${{ steps.mcp.outcome }}
-        run: |
-          echo "Policy/Meta: $POLICY_META"
-          echo "Marketing: $MARKETING"
-          echo "MCP: $MCP"
-          test "$POLICY_META" = "success" && test "$MARKETING" = "success" && test "$MCP" = "success"
