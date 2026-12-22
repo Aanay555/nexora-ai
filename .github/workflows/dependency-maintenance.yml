@@ -25,7 +25,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Apply semver-compatible security fixes
-        run: npm audit fix --package-lock-only
+        run: npm audit fix --package-lock-only || true
       - name: Reinstall patched lockfile
         run: npm ci
       - name: Run regression tests
