@@ -2,6 +2,7 @@
 import {useState, type FormEvent} from 'react'
 
 type Row={id:string;email:string;date:string;brief:string}
+type LeadRow={id:string;customer_name:string;intent_score:number|null;stage:string;created_at:string;product_id?:string;products?:{name:string}|null}
 type ProposalRow={
  id:string;email:string;service:string;createdAt:string;tokensUsed:number;
  draft:{subject:string;summary:string;scope:string;deliverables:string[];assumptions:string[];questions:string[];timeline:string;pricing:string;next_step:string;email_body:string}
@@ -12,6 +13,9 @@ export default function ClientDesk(){
  const [rows,save]=useState<Row[]>([])
  const [message,set]=useState('')
  const [proposals,setProposals]=useState<ProposalRow[]>([])
+ const [leads,setLeads]=useState<LeadRow[]>([])
+ const [leadMessage,setLeadMessage]=useState('')
+ const [leadFilter,setLeadFilter]=useState('all')
  const [proposalMessage,setProposalMessage]=useState('')
  const [generating,setGenerating]=useState(false)
  const [form,setForm]=useState({email:'',service:'AI workflow automation',brief:'',budget:'',timeline:''})
@@ -25,6 +29,18 @@ export default function ClientDesk(){
    save(items)
    set(items.length?'Latest enquiries (up to 30)':'No enquiries yet.')
   }catch{set('Inbox unavailable. Check your login and private storage.')}
+ }
+ async function loadLeads(){
+  setLeadMessage('Loading recent lead activity…')
+  try{
+   const r=await fetch('/api/leads',{cache:'no-store'})
+   if(!r.ok)throw Error()
+   const data=await r.json()
+   setLeads(Array.isArray(data.leads)?data.leads:[])
+   setLeadMessage('Showing the latest '+(Array.isArray(data.leads)?data.leads.length:0)+' sales conversations.')
+  }catch{
+   setLeadMessage('Lead analytics unavailable. Check the Supabase leads table and owner login.')
+  }
  }
  async function loadProposals(){
   setProposalMessage('Loading saved proposal drafts…')
@@ -60,11 +76,52 @@ export default function ClientDesk(){
   }catch{setProposalMessage('Could not delete this draft.')}
  }
 
- return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.currentTarget.open){load();loadProposals()}}}>
+ return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.currentTarget.open){load();loadLeads();loadProposals()}}}>
  <summary className="cursor-pointer text-amber-200 font-bold">Client enquiries, AI proposals &amp; weekly promotion</summary>
  <div className="space-y-4 mt-4">
- <button className="underline" onClick={()=>{load();loadProposals()}}>Refresh private workspace</button>
+ <button className="underline" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
  <p role="status">{message}</p>
+ <section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
+  <div className="flex flex-wrap items-start justify-between gap-2">
+   <div><h3 className="font-bold text-amber-100">Lead acquisition dashboard</h3><p className="text-xs text-zinc-500 mt-1">Sales conversations from the latest 100 records, plus website enquiries and proposal drafts.</p></div>
+   <span className="text-xs text-zinc-400">{leadMessage}</span>
+  </div>
+  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+   <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Sales leads</p><p className="text-2xl font-bold text-amber-200">{leads.length}</p></div>
+   <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Qualified</p><p className="text-2xl font-bold">{leads.filter(x=>x.stage==='qualified').length}</p></div>
+   <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Closed won</p><p className="text-2xl font-bold text-emerald-300">{leads.filter(x=>x.stage==='closed_won').length}</p></div>
+   <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Website enquiries</p><p className="text-2xl font-bold">{rows.length}</p></div>
+  </div>
+  <div className="grid gap-3 sm:grid-cols-2">
+   <div className="rounded-lg bg-zinc-900/70 p-3 space-y-2">
+    <p className="text-sm font-semibold">Pipeline by stage</p>
+    {['new','qualified','closed_won','escalated'].map(stage=>{
+     const count=leads.filter(x=>x.stage===stage).length
+     const width=leads.length?Math.round(count/leads.length*100):0
+     return <div key={stage} className="space-y-1"><div className="flex justify-between text-xs"><span className="capitalize">{stage.replace('_',' ')}</span><span>{count} · {width}%</span></div><div className="h-2 overflow-hidden rounded-full bg-zinc-800"><div className="h-full rounded-full bg-amber-300" style={{width:width+'%'}}/></div></div>
+    })}
+   </div>
+   <div className="rounded-lg bg-zinc-900/70 p-3 space-y-2">
+    <p className="text-sm font-semibold">Follow-up snapshot</p>
+    <p className="text-sm text-zinc-300">{leads.filter(x=>x.stage==='qualified').length} qualified lead(s) may need a personal follow-up.</p>
+    <p className="text-sm text-zinc-300">{proposals.length} proposal draft(s) saved for review.</p>
+    <p className="text-xs text-zinc-500">No messages are sent automatically. Review each conversation before contacting a prospect.</p>
+   </div>
+  </div>
+  <div className="flex flex-wrap items-center justify-between gap-2">
+   <h4 className="font-semibold text-sm">Recent sales conversations</h4>
+   <select aria-label="Filter leads" value={leadFilter} onChange={e=>setLeadFilter(e.target.value)} className="rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm">
+    <option value="all">All stages</option><option value="new">New</option><option value="qualified">Qualified</option><option value="closed_won">Closed won</option><option value="escalated">Escalated</option>
+   </select>
+  </div>
+  <div className="space-y-2">
+   {leads.filter(x=>leadFilter==='all'||x.stage===leadFilter).slice(0,12).map(lead=><article key={lead.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 p-3">
+    <div className="min-w-0"><p className="font-medium text-sm break-words">{lead.customer_name||'Inbound client'}</p><p className="text-xs text-zinc-500">{lead.products?.name||'Service enquiry'} · {lead.created_at?new Date(lead.created_at).toLocaleString():'Date unavailable'}</p></div>
+    <div className="flex items-center gap-3 text-xs"><span className="text-zinc-400">Intent {Number.isFinite(lead.intent_score)?lead.intent_score+'/100':'—'}</span><span className="rounded-full bg-zinc-800 px-2 py-1 capitalize">{(lead.stage||'new').replace('_',' ')}</span></div>
+   </article>)}
+   {!leads.filter(x=>leadFilter==='all'||x.stage===leadFilter).length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
+  </div>
+ </section>
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
  <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
