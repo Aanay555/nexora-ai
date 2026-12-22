@@ -15,7 +15,7 @@ if(throttle)return new Response('',{status:429})
 const v={ad_copy:'ad',hook_angle:'hook',visual_or_video_script:'script',audience_targeting:'audience',cta_button:'CTA'}
 return Response.json({candidates:[{content:{parts:[{text:JSON.stringify({variations:[v,v,v]})}]}}],usageMetadata:{totalTokenCount:75}})
 }
-Function('exports','require','fetch','process',js)(api,id=>id==='@supabase/supabase-js'?{createClient:fake}:require(id),ai,{env:{GEMINI_API_KEY:'fake'}})
+Function('exports','require','fetch','process',js)(api,id=>id==='@supabase/supabase-js'?{createClient:fake}:id==='../../../lib/owner'?{owner:()=>true}:require(id),ai,{env:{GEMINI_API_KEY:'fake'}})
 async function run(body={}){return api.POST({json:async()=>({productId:'p',...body})})}
 ;(async()=>{
 assert.equal((await (await run()).json()).campaigns.length,1)
