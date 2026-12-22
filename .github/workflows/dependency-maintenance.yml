@@ -1,0 +1,55 @@
+name: Safe dependency patching
+
+on:
+  push:
+    branches:
+      - nexora/completion-audit
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: nexora/completion-audit
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Apply semver-compatible security fixes
+        run: npm audit fix --package-lock-only
+      - name: Reinstall patched lockfile
+        run: npm ci
+      - name: Run regression tests
+        run: npm test
+      - name: Verify production build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+          GEMINI_API_KEY: ci-placeholder-gemini-key
+          NEXORA_SESSION_SECRET: ci-placeholder-session-secret
+          META_PAGE_ID: ci-placeholder-page
+          META_PAGE_ACCESS_TOKEN: ci-placeholder-meta-token
+          IG_USER_ID: ci-placeholder-instagram
+          NEXT_PUBLIC_SITE_URL: https://example.vercel.app
+        run: npm run build
+      - name: Commit verified lockfile security updates
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No semver-compatible lockfile security updates are available."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Apply verified semver-compatible dependency security fixes"
+          git push origin HEAD:nexora/completion-audit
