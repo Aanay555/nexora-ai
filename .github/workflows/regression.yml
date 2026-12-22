@@ -31,3 +31,15 @@ jobs:
         run: node tests/economy.cjs
       - name: MCP publishing validation tests
         run: node tests/mcp-validation.cjs
+      - name: Production build and TypeScript checks
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+          GEMINI_API_KEY: ci-placeholder-gemini-key
+          NEXORA_SESSION_SECRET: ci-placeholder-session-secret
+          META_PAGE_ID: ci-placeholder-page
+          META_PAGE_ACCESS_TOKEN: ci-placeholder-meta-token
+          IG_USER_ID: ci-placeholder-instagram
+          NEXT_PUBLIC_SITE_URL: https://example.vercel.app
+        run: npm run build
