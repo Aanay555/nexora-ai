@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useState, type FormEvent} from 'react'
-import ShopCampaign from './ShopCampaign'
+
 import MarketingCalendar from './MarketingCalendar'
 import SearchConsoleInsights from './SearchConsoleInsights'
 
@@ -148,9 +148,9 @@ export default function ClientDesk(){
  }
 
  return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.target===e.currentTarget&&e.currentTarget.open){load();loadLeads();loadProposals()}}}>
- <summary className="cursor-pointer text-amber-200 font-bold">AI FDE posts, enquiries &amp; proposals</summary>
+ <summary className="cursor-pointer text-amber-200 font-bold">Client enquiries, calendar &amp; proposals</summary>
  <div className="space-y-4 mt-4">
- <ShopCampaign base={link}/>
+
  <MarketingCalendar/>
  <SearchConsoleInsights/>
  <LinkedInPanel/>

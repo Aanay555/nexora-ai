@@ -15,13 +15,12 @@ const posts=[
  }
 ]
 
-function TimerCheck(){
+export function TimerCheck(){
  const [channels,setChannels]=useState('')
  const [message,setMessage]=useState('')
  const [seconds,setSeconds]=useState(0)
  const [busy,setBusy]=useState(false)
  const running=useRef(false)
- const button=useRef<HTMLButtonElement>(null)
  async function check(){
   if(running.current)return
   running.current=true
@@ -30,7 +29,6 @@ function TimerCheck(){
   const start=Date.now()
   const clock=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),1000)
   try{
-   try{sessionStorage.setItem('nexora.checked.v2','1')}catch{}
    await Promise.all([accounts(setChannels),probe(setMessage)])
   }finally{
    clearInterval(clock)
@@ -38,26 +36,80 @@ function TimerCheck(){
    setBusy(false)
   }
  }
- useEffect(()=>{
-  const target=button.current
-  if(!target||typeof IntersectionObserver==='undefined')return
-  const observer=new IntersectionObserver(entries=>{
-   if(!entries.some(entry=>entry.isIntersecting))return
-   observer.disconnect()
-   try{if(!sessionStorage.getItem('nexora.checked.v2'))void check()}catch{}
-  })
-  observer.observe(target)
-  return ()=>observer.disconnect()
- },[])
  return <div className="rounded-xl bg-black/20 p-3 space-y-2">
-  <p className="text-xs text-zinc-300">First visit in this tab checks account IDs and a 15-second cloud timer automatically. No posts are sent. Publishing permissions are separate.</p>
-  <button ref={button} type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-70">{busy?'Checking · '+seconds+'s / 60s':'Check accounts & timer without posting'}</button>
+  <p className="text-xs text-zinc-300">Check account IDs and a 15-second cloud timer. No posts are sent. Publishing permissions are separate.</p>
+  <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-70">{busy?'Checking · '+seconds+'s / 60s':'Check accounts & timer without posting'}</button>
   <p role="status" className="whitespace-pre-line">{channels}</p>
   <p role="status" className={message.startsWith('Cloud timer confirmed')?'text-emerald-300':'text-amber-100'}>{message}</p>
  </div>
 }
 
-export default function ShopCampaign({base}:{base:string}){
+type Post=typeof posts[number]
+type Job={runId:string;due:number;name:string;status:string}
+function captionFor(post:Post,channel:'facebook'|'instagram',drafts:Record<string,string>,base:string){
+ const key=channel+'-'+post.slug
+ const link=base+'?'+new URLSearchParams({utm_source:channel,utm_medium:'social',utm_campaign:post.slug})+'#enquiry'
+ return {link,key,value:drafts[key]??(post.title+'\n\n'+post[channel]+(channel==='facebook'?'\n\n'+link:''))}
+}
+
+function Review({post,facebook,instagram,onJob}:{post:Post;facebook:string;instagram:string;onJob:(job:Job)=>void}){
+ const [time,setTime]=useState('')
+ const [preview,setPreview]=useState('')
+ const [busy,setBusy]=useState(false)
+ const [message,setMessage]=useState('')
+ const guard=useRef(false)
+ const due=Date.parse(time)
+ const signature=JSON.stringify([facebook,instagram,time])
+ const ready=preview===signature
+ const valid=()=>Number.isFinite(due)&&due>=Date.now()+60000&&due<=Date.now()+30*86400000
+ function review(){
+  if(!facebook.trim()||!instagram.trim()||instagram.length>2200||facebook.length>63206){
+   setMessage('Enter both captions. Keep Instagram within 2,200 characters and Facebook within 63,206.')
+   return
+  }
+  if(!valid()){setMessage('Choose a time between one minute and 30 days from now.');return}
+  setMessage('')
+  setPreview(signature)
+ }
+ async function schedule(){
+  if(!ready||guard.current)return
+  if(!valid()){setPreview('');setMessage('Choose a later time and review again.');return}
+  guard.current=true
+  setBusy(true)
+  setMessage('Submitting schedule…')
+  try{
+   const data={mediaType:'IMAGE',fdeAsset:post.slug,adCopy:facebook.trim(),instagramCaption:instagram.trim(),ctaButton:''}
+   const response=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({due,data}),signal:AbortSignal.timeout(25000)})
+   const job=await response.json()
+   if(!response.ok||!job.runId)throw Error()
+   setTime('')
+   setMessage('Schedule submitted for '+new Date(due).toLocaleString()+'. Check status under Create & schedule.')
+   onJob({runId:job.runId,due,name:'AI FDE · '+post.slug.replace('ai-fde-',''),status:'Submitted'})
+  }catch{setMessage('Schedule unconfirmed. Check Vercel Workflows before retrying to avoid duplicates.')}
+  finally{guard.current=false;setBusy(false);setPreview('')}
+ }
+ return <section className="border-t border-white/10 mt-4 pt-4 space-y-3">
+  <div className="flex flex-wrap gap-3 items-end">
+   <label className="grid gap-1">Local time · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+    <input type="datetime-local" className="rounded-lg bg-zinc-800 p-3" value={time} disabled={busy} onChange={e=>{setTime(e.target.value);setPreview('');setMessage('')}}/>
+   </label>
+   <button type="button" disabled={busy} className="px-4 py-3 rounded-lg border border-amber-200/40 text-amber-100" onClick={review}>Review schedule</button>
+  </div>
+  {ready&&<div className="rounded-xl bg-[#12332d] p-4 space-y-4">
+   <h5 className="font-bold">Facebook &amp; Instagram · {new Date(due).toLocaleString()}</h5>
+   <div className="grid md:grid-cols-[120px_1fr_1fr] gap-4">
+    <img src={post.image} alt={post.alt} width={120} height={120} className="rounded-lg"/>
+    {[['Facebook',facebook],['Instagram',instagram]].map(([name,copy])=><div key={name} className="min-w-0"><strong>{name}</strong><p className="whitespace-pre-wrap break-words mt-1">{copy.trim()}</p></div>)}
+   </div>
+   <p>Confirming will schedule this image and both captions for public posting. Later edits will not change the scheduled copy.</p>
+   <button type="button" disabled={busy} onClick={schedule} className="bg-amber-200 text-black font-bold rounded-xl p-3">Confirm schedule on both channels</button>
+   <button type="button" disabled={busy} onClick={()=>setPreview('')} className="ml-4 underline">Back to editing</button>
+  </div>}
+  <p role="status" className="text-amber-100">{message}</p>
+ </section>
+}
+
+export default function ShopCampaign({base,onJob}:{base:string;onJob:(job:Job)=>void}){
  const [drafts,setDrafts]=useState<Record<string,string>>({})
  const [notice,setNotice]=useState('')
  const [saved,setSaved]=useState('')
@@ -80,16 +132,14 @@ export default function ShopCampaign({base}:{base:string}){
  }
  return <section className="rounded-xl border border-amber-300/30 p-4 space-y-3 text-sm">
   <h3 className="font-bold text-amber-100">AI FDE</h3>
-  <p>Two posts for Facebook and Instagram. Review each draft before sharing. Edits survive reloads in this tab until you close it. Nothing is scheduled.</p><p role="status">{saved}</p>
-  <TimerCheck/>
+  <p>Two posts for Facebook and Instagram. Review each draft before sharing. Edits survive reloads in this tab until you close it. Review both captions before confirming a schedule.</p><p role="status">{saved}</p>
+
   {posts.map(post=><article key={post.slug} className="rounded-xl bg-black/30 p-4">
    <h4 className="text-amber-200 text-lg font-semibold mb-3">{post.title}</h4>
    <div className="grid gap-4 xl:grid-cols-3">
    <div><img src={post.image} alt={post.alt} width={1254} height={1254} className="w-full max-w-sm rounded-xl"/>
    <a href={post.image} download className="inline-block mt-3 text-amber-200 underline">Download image</a></div>{(['facebook','instagram'] as const).map(channel=>{
-    const key=channel+'-'+post.slug
-    const link=base+'?'+new URLSearchParams({utm_source:channel,utm_medium:'social',utm_campaign:post.slug})+'#enquiry'
-    const value=drafts[key]??(post.title+'\n\n'+post[channel]+(channel==='facebook'?'\n\n'+link:''))
+    const {key,link,value}=captionFor(post,channel,drafts,base)
     async function copy(text:string,kind:string){
      try{await navigator.clipboard.writeText(text);setNotice(key+kind)}
      catch{setNotice(key+'failed')}
@@ -104,6 +154,7 @@ export default function ShopCampaign({base}:{base:string}){
      <p role="status">{notice===key+'failed'?'Select and copy manually.':notice===key+'caption'?'Caption copied.':notice===key+'link'?'Link copied.':''}</p>
     </div>
    })}</div>
+   <Review post={post} facebook={captionFor(post,'facebook',drafts,base).value} instagram={captionFor(post,'instagram',drafts,base).value} onJob={onJob}/>
   </article>)}
  </section>
 }
