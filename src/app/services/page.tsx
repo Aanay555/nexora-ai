@@ -1,13 +1,15 @@
 import Brief from './Brief'
 
 export const metadata = {
-  title: 'AI Automation Services, Chatbots & Social Media Workflows | Nexora AI',
+  title: 'AI Automation, Chatbots & Social Media Services',
   description: 'Explore custom AI agents, business workflow automation, chatbots, social media scheduling and web development. Request a scoped pilot from Nexora AI.',
   alternates: { canonical: '/services' },
   openGraph: {
     title: 'AI Automation Services | Nexora AI',
     description: 'Practical AI agents, workflow automation, chatbots and social media systems for growing businesses.',
     url: '/services',
+    siteName: 'Nexora AI',
+    images: [{url:'/opengraph-image', width:1200, height:630, alt:'Nexora AI for Facebook and Instagram'}],
     type: 'website',
   },
 }
