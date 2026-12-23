@@ -28,3 +28,21 @@ export async function schedules(){
   return m?[{runId:m[3],due:Number(m[1]),name:labels[m[2] as keyof typeof labels],status:'Submitted · refresh for current status'}]:[]
  })
 }
+export async function verifyStorage(){
+ const storage=await privateStore(true)
+ const id=crypto.randomUUID()
+ const key='checks/'+id+'.json'
+ const body=JSON.stringify({id})
+ const written=await storage.upload(key,body,{contentType:'application/json',upsert:false})
+ if(written.error)return 'Write failed. Check private storage access.'
+ let result='Read failed.'
+ try{
+  const read=await storage.download(key)
+  if(!read.error&&await read.data.text()===body){
+   const list=await storage.list('checks',{search:id})
+   result=list.data?.some(item=>item.name===id+'.json')?'Write, read and list verified.':'List unconfirmed.'
+  }
+ }catch{result='Read or list unavailable.'}
+ const deleted=await storage.remove([key])
+ return result+(deleted.error||!deleted.data?.length?' Test file cleanup unconfirmed.':' Test file removed.')
+}
