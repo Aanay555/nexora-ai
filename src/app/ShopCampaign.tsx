@@ -1,5 +1,6 @@
 'use client'
-import {useRef,useState} from 'react'
+import {accounts,probe} from './lib/cloud-check'
+import {useEffect,useRef,useState} from 'react'
 
 const posts=[
  {
@@ -16,78 +17,70 @@ const posts=[
 
 function TimerCheck(){
  const [channels,setChannels]=useState('')
- async function checkChannels(){
-  setChannels('Checking account access…')
-  try{
-   const response=await fetch('/api/meta/status',{method:'POST',signal:AbortSignal.timeout(12000)})
-   if(!response.ok)throw Error()
-   const {facebook,instagram}=await response.json()
-   setChannels('Facebook · '+facebook+'\nInstagram · '+instagram)
-  }catch{setChannels('Account check unavailable. Check owner sign-in and try again.')}
- }
  const [message,setMessage]=useState('')
+ const [seconds,setSeconds]=useState(0)
  const [busy,setBusy]=useState(false)
  const running=useRef(false)
+ const button=useRef<HTMLButtonElement>(null)
  async function check(){
   if(running.current)return
   running.current=true
   setBusy(true)
-  void checkChannels()
-  setMessage('Starting a 15-second timer…')
-  let phase='Start'
-  async function send(payload:object){
-   const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)})
-   if(res.status===401)throw Error('Owner session expired. Sign in again.')
-   if(res.status===403)throw Error('Site address rejected. Open the production dashboard.')
-   if(!res.ok)throw Error(phase+' request failed (HTTP '+res.status+').')
-   return res.json()
-  }
+  setSeconds(0)
+  const start=Date.now()
+  const clock=setInterval(()=>setSeconds(Math.floor((Date.now()-start)/1000)),1000)
   try{
-   const {runId}=await send({data:{probe:true}})
-   if(!runId)throw Error('No timer ID returned.')
-   phase='Status'
-   for(let i=0;i<18;i++){
-    await new Promise(resolve=>setTimeout(resolve,4000))
-    let reply
-    try{reply=await send({runId})}
-    catch(error){
-     if(i<17 && error instanceof Error && /HTTP 50|TimeoutError|Failed to fetch/.test(error.name+' '+error.message)){
-      setMessage('Retrying the status check…')
-      continue
-     }
-     throw error
-    }
-    const {status,result}=reply
-    if(status==='completed'&&result?.success===true&&result.receipt==='Server timer completed. No post sent.'){
-     setMessage('Cloud timer confirmed. No post sent.')
-     return
-    }
-    if(status==='completed')throw Error('Workflow finished without the expected test receipt.')
-    if(['failed','cancelled','canceled'].includes(status))throw Error('Workflow '+status+'. Check the run in Vercel.')
-    setMessage('Waiting for the cloud timer…')
-   }
-   throw Error('Timer started but completion is still pending.')
-  }catch(error){
-   const detail=error instanceof Error && /^(Owner session|Site address|Start request|Status request|No timer|Workflow |Timer started)/.test(error.message)
-    ?error.message:phase+' request timed out or returned an unreadable response.'
-   setMessage('Timer unconfirmed. '+detail)
+   try{sessionStorage.setItem('nexora.checked.v2','1')}catch{}
+   await Promise.all([accounts(setChannels),probe(setMessage)])
+  }finally{
+   clearInterval(clock)
+   running.current=false
+   setBusy(false)
   }
-  finally{running.current=false;setBusy(false)}
  }
- return <div className="space-y-2">
-  <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-50">Check accounts &amp; timer without posting</button>
-  <p className="text-xs text-zinc-400">Checks account IDs and a 15-second cloud timer. Nothing is posted. Publishing permissions are not tested.</p>
+ useEffect(()=>{
+  const target=button.current
+  if(!target||typeof IntersectionObserver==='undefined')return
+  const observer=new IntersectionObserver(entries=>{
+   if(!entries.some(entry=>entry.isIntersecting))return
+   observer.disconnect()
+   try{if(!sessionStorage.getItem('nexora.checked.v2'))void check()}catch{}
+  })
+  observer.observe(target)
+  return ()=>observer.disconnect()
+ },[])
+ return <div className="rounded-xl bg-black/20 p-3 space-y-2">
+  <p className="text-xs text-zinc-300">First visit in this tab checks account IDs and a 15-second cloud timer automatically. No posts are sent. Publishing permissions are separate.</p>
+  <button ref={button} type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-70">{busy?'Checking · '+seconds+'s / 60s':'Check accounts & timer without posting'}</button>
   <p role="status" className="whitespace-pre-line">{channels}</p>
-  <p role="status">{message}</p>
+  <p role="status" className={message.startsWith('Cloud timer confirmed')?'text-emerald-300':'text-amber-100'}>{message}</p>
  </div>
 }
 
 export default function ShopCampaign({base}:{base:string}){
  const [drafts,setDrafts]=useState<Record<string,string>>({})
  const [notice,setNotice]=useState('')
+ const [saved,setSaved]=useState('')
+ useEffect(()=>{
+  try{
+   const restored:Record<string,string>={}
+   for(const post of posts)for(const channel of ['facebook','instagram']){
+    const key=channel+'-'+post.slug
+    const value=sessionStorage.getItem('nexora.caption.'+key)
+    if(value!==null)restored[key]=value
+   }
+   if(Object.keys(restored).length){setDrafts(restored);setSaved('Drafts restored in this tab.')}
+  }catch{setSaved('Storage unavailable. Copy your edits before reloading.')}
+ },[])
+ function edit(key:string,value:string){
+  setDrafts(prev=>({...prev,[key]:value}))
+  setNotice('')
+  try{sessionStorage.setItem('nexora.caption.'+key,value);setSaved('Edits saved in this tab.')}
+  catch{setSaved('Could not save. Copy your edits before reloading.')}
+ }
  return <section className="rounded-xl border border-amber-300/30 p-4 space-y-3 text-sm">
   <h3 className="font-bold text-amber-100">AI FDE</h3>
-  <p>Two posts for Facebook and Instagram. Review each draft before sharing. Edits last until reload. Nothing is scheduled.</p>
+  <p>Two posts for Facebook and Instagram. Review each draft before sharing. Edits survive reloads in this tab until you close it. Nothing is scheduled.</p><p role="status">{saved}</p>
   <TimerCheck/>
   {posts.map(post=><article key={post.slug} className="rounded-xl bg-black/30 p-4">
    <h4 className="text-amber-200 text-lg font-semibold mb-3">{post.title}</h4>
@@ -103,7 +96,7 @@ export default function ShopCampaign({base}:{base:string}){
     }
     return <div key={key} className="space-y-2">
      <label className="block">{channel==='facebook'?'Facebook · Link included':'Instagram · Use the link in a story or profile'}
-      <textarea rows={9} value={value} onChange={e=>{const v=e.target.value;setDrafts(prev=>({...prev,[key]:v}));setNotice('')}} className="block mt-2 w-full rounded-lg bg-zinc-950 p-3"/>
+      <textarea rows={9} value={value} onChange={e=>edit(key,e.target.value)} className="block mt-2 w-full rounded-lg bg-zinc-950 p-3"/>
      </label>
      <input readOnly aria-label={channel+' campaign link'} value={link} onFocus={e=>e.target.select()} className="w-full rounded bg-black p-2 text-xs"/>
      <button type="button" disabled={!value.trim()} onClick={()=>copy(value,'caption')} className="text-amber-200 underline">Copy caption</button>
