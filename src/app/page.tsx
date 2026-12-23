@@ -2533,46 +2533,27 @@ ${pack.audience_targeting}`
         <main className="max-w-6xl mx-auto px-5">
           <section className="grid lg:grid-cols-[1.2fr_1fr] items-center gap-12 py-14 lg:py-24">
             <div>
-              <p className="text-xs uppercase tracking-[.2em] text-amber-200 mb-6">Social media for online shops</p>
-              <h1 className="text-5xl sm:text-7xl font-semibold tracking-[-.055em] leading-[1.05]">One product photo.<br/><span className="font-serif italic font-normal text-amber-100">A week of ideas.</span></h1>
-              <p className="mt-6 max-w-md text-lg leading-8 text-stone-300">Create captions and reels for Facebook and Instagram. Review each post, choose a time and let Nexora publish it while you’re away.</p>
+              <p className="text-xs uppercase tracking-[.2em] text-amber-200 mb-6">AI for business operations</p>
+              <h1 className="text-5xl sm:text-7xl font-semibold tracking-[-.055em] leading-[1.05]">AI FDE<br/><span className="font-serif italic font-normal text-amber-100">From idea to deployment.</span></h1>
+              <p className="mt-6 max-w-md text-lg leading-8 text-stone-300">I work alongside your team as an AI Forward Deployed Engineer. Together we connect your tools, automate repetitive tasks and test each workflow with real examples.</p>
               <div className="mt-8 flex gap-3 flex-wrap items-center">
-                <a href="/services" className="flex gap-3 items-center rounded-full bg-amber-200 text-zinc-950 font-semibold px-6 py-3 hover:bg-amber-100">Plan my campaign <ArrowRight size={17}/></a>
+                <a href="/services" className="flex gap-3 items-center rounded-full bg-amber-200 text-zinc-950 font-semibold px-6 py-3 hover:bg-amber-100">Discuss a project <ArrowRight size={17}/></a>
                 <button onClick={()=>startInteractiveDemo(demoLang)} className="flex gap-2 items-center px-4 py-3 rounded-full border border-white/20 cursor-pointer hover:bg-white/10"><Play size={16}/> Play voice tour</button>
                 <select aria-label="Voice tour language" className="bg-[#101919] rounded-xl p-2 text-sm" value={demoLang} onChange={e=>setDemoLang(e.target.value==='ur'?'ur':'en')}><option value="en">English</option><option value="ur">اردو</option></select>
               </div>
             </div>
             <figure className="w-full max-w-md mx-auto rounded-[2rem] border border-white/15 p-4 bg-[#142322] shadow-2xl">
               <figcaption className="flex justify-between items-center px-2 pb-4 pt-1 text-xs tracking-widest uppercase text-stone-300">Sample campaign <span className="text-emerald-200 flex gap-2 items-center"><Clock size={14}/> Mon · 9 am</span></figcaption>
-              <svg viewBox="0 0 400 276" className="w-full rounded-2xl" role="img" aria-label="Sample coffee advert with an illustrated espresso cup">
-                <defs>
-                  <linearGradient id="paper" x2="1" y2="1"><stop stopColor="#ffdfac"/><stop offset="1" stopColor="#cb733f"/></linearGradient>
-                  <radialGradient id="coffee"><stop stopColor="#33160f"/><stop offset=".83" stopColor="#6e3017"/><stop offset="1" stopColor="#d98f45"/></radialGradient>
-                </defs>
-                <rect width="400" height="276" fill="url(#paper)"/>
-                <g fill="#352415"><text x="24" y="36" fontSize="11" letterSpacing="3">MESA COFFEE</text>
-                <text x="22" y="106" fontFamily="Georgia,serif" fontSize="43">Slow</text><text x="22" y="149" fontFamily="Georgia,serif" fontStyle="italic" fontSize="41">mornings.</text>
-                <text x="24" y="246" fontSize="12" letterSpacing="2">HOUSE BLEND</text></g>
-                <g transform="translate(312 152) rotate(42)">
-                  <ellipse cx="16" cy="35" rx="113" ry="105" fill="#592816" opacity=".34"/>
-                  <circle r="110" fill="#18423e" stroke="#36605a" strokeWidth="5"/>
-                  <circle r="87" fill="#102d2b"/>
-                  <rect x="52" y="-12" width="50" height="24" rx="12" fill="#f8debb"/>
-                  <circle r="73" fill="url(#coffee)" stroke="#fff0d8" strokeWidth="9"/>
-                  <path d="M0 42 C-95 -22 -21 -54 0 -16 C22 -54 95 -22 0 42" fill="#ffdfae"/>
-                  <path d="M0 33 Q-60 -18 0 1 Q60 -18 0 33" fill="#b6703c"/>
-                  <path d="M0 26 Q-33 -5 0 9 Q33 -5 0 26" fill="#ffeac5"/>
-                </g>
-              </svg>
-              <p className="px-2 py-4 text-sm leading-6">Meet our house blend. Notes of cocoa and toasted almond, roasted fresh for your Monday ritual.</p>
+              <img src="/ai-fde-workflow.jpg" alt="AI FDE engineer reviewing a workflow" width={1254} height={1254} className="w-full rounded-2xl"/>
+              <p className="px-2 py-4 text-sm leading-6">From a customer message to a draft quote. AI collects the details, flags gaps and leaves the final decision to your team.</p>
               <div className="border-t border-white/10 px-2 pt-3 flex items-center gap-2 text-xs text-stone-300"><CheckCircle2 size={16} className="text-emerald-300"/> Facebook &amp; Instagram</div>
             </figure>
           </section>
           <section aria-label="How it works" className="grid sm:grid-cols-3 gap-7 border-y border-white/15 py-9">
             {[
-              ['Choose a product','Start with your own photo, video or service description.'],
-              ['Review your post','Edit the AI draft to match your voice and check the media.'],
-              ['Set a time','Choose your channels and publish now or schedule for later.']
+              ['Pick a workflow','Show me a task your team repeats and the tools you use.'],
+              ['Test a prototype','Try a working example and decide where human approval belongs.'],
+              ['Launch together','Roll out the workflow and review the results with your team.']
             ].map(([title,copy],i)=><div key={title}><h2 className="text-lg font-semibold"><span className="text-amber-200 text-xs mr-3">0{i+1}</span>{title}</h2><p className="text-stone-400 mt-2 text-sm leading-6">{copy}</p></div>)}
           </section>
         </main>
