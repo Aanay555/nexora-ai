@@ -1,5 +1,5 @@
 'use client'
-import {useState, type FormEvent} from 'react'
+import {useEffect,useState, type FormEvent} from 'react'
 import MarketingCalendar from './MarketingCalendar'
 import SearchConsoleInsights from './SearchConsoleInsights'
 
@@ -10,6 +10,21 @@ type ProposalRow={
  draft:{subject:string;summary:string;scope:string;deliverables:string[];assumptions:string[];questions:string[];timeline:string;pricing:string;next_step:string;email_body:string}
 }
 const link='https://nexora-ai-lemon-gamma.vercel.app/services'
+
+const reminderKey='nexora.followups.v1'
+type Reminders=Record<string,number>
+function reviewQueue(leads:LeadRow[], reminders:Reminders, now:number){
+ return leads.filter(lead=>{
+  if(lead.stage!=='qualified')return false
+  const due=reminders[lead.id]??(Date.parse(lead.created_at)+86400000)
+  return Number.isFinite(due)&&due>0&&due<=now
+ }).sort((a,b)=>(b.intent_score??-1)-(a.intent_score??-1))
+}
+function readReminders():Reminders{
+ const data=JSON.parse(localStorage.getItem(reminderKey)||'{}')
+ if(!data||typeof data!=='object'||Array.isArray(data)||Object.values(data).some(v=>typeof v!=='number'||!Number.isSafeInteger(v)||v<0||v>8640000000000000))throw Error()
+ return data
+}
 
 function summarizeOffers(leads:LeadRow[]){
  const groups=new Map<string,{label:string,total:number,qualified:number,won:number}>()
@@ -35,7 +50,32 @@ export default function ClientDesk(){
  const [visibleCount,setVisibleCount]=useState(12)
  const [drafts,setDrafts]=useState<Record<string,string>>({})
  const [copyStatus,setCopyStatus]=useState<{id:string;message:string}|null>(null)
- const filteredLeads=leads.filter(x=>leadFilter==='all'||(x.stage||'new')===leadFilter)
+ const [reminders,setReminders]=useState<Reminders>({})
+ const [clock,setClock]=useState(0)
+ const [notice,setNotice]=useState('')
+ useEffect(()=>{
+  function sync(){
+   setClock(Date.now())
+   try{setReminders(readReminders())}catch{setNotice('Could not read reminders on this browser.')}
+  }
+  sync()
+  const timer=window.setInterval(()=>setClock(Date.now()),60000)
+  window.addEventListener('storage',sync)
+  return ()=>{window.clearInterval(timer);window.removeEventListener('storage',sync)}
+ },[])
+ function updateReminder(id:string,value:number|null){
+  try{
+   const next=readReminders()
+   if(value===null)delete next[id]
+   else next[id]=value
+   localStorage.setItem(reminderKey,JSON.stringify(next))
+   setReminders(next)
+   setClock(Date.now())
+   setNotice('Updated on this browser. Use the Qualified filter to change reminders.')
+  }catch{setNotice('Could not save on this browser. No changes made.')}
+ }
+ const dueLeads=reviewQueue(leads,reminders,clock)
+ const filteredLeads=leadFilter==='review'?dueLeads:leads.filter(x=>leadFilter==='all'||(x.stage||'new')===leadFilter)
  async function copyFollowUp(id:string,body:string){
   try{
    await navigator.clipboard.writeText(body)
@@ -136,7 +176,9 @@ export default function ClientDesk(){
    </div>
    <div className="rounded-lg bg-zinc-900/70 p-3 space-y-2">
     <p className="text-sm font-semibold">Follow-up snapshot</p>
-    <p className="text-sm text-zinc-300">{leads.filter(x=>x.stage==='qualified').length} qualified lead(s) may need a personal follow-up.</p>
+    <button type="button" className="underline text-amber-200" onClick={()=>{setLeadFilter('review');setVisibleCount(12)}}>Review follow-ups ({dueLeads.length})</button>
+    <p className="text-xs text-zinc-400">Qualified leads enter review 24 hours after creation, highest intent first. Check contact history manually. Reminders stay in this browser and only apply to loaded leads.</p>
+    <p role="status" className="text-xs text-amber-100">{notice}</p>
     <p className="text-sm text-zinc-300">{proposals.length} proposal draft(s) saved for review.</p>
     <p className="text-xs text-zinc-500">No messages are sent automatically. Review each conversation before contacting a prospect.</p>
    </div>
@@ -156,7 +198,7 @@ export default function ClientDesk(){
   <div className="flex flex-wrap items-center justify-between gap-2">
    <h4 className="font-semibold text-sm">Recent sales conversations</h4>
    <select aria-label="Filter leads" value={leadFilter} onChange={e=>{setLeadFilter(e.target.value);setVisibleCount(12)}} className="rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm">
-    <option value="all">All stages</option><option value="new">New</option><option value="qualified">Qualified</option><option value="closed_won">Closed won</option><option value="escalated">Escalated</option>
+    <option value="all">All stages</option><option value="review">Follow-ups due</option><option value="new">New</option><option value="qualified">Qualified</option><option value="closed_won">Closed won</option><option value="escalated">Escalated</option>
    </select>
   </div>
   <div className="space-y-2">
@@ -165,6 +207,12 @@ export default function ClientDesk(){
     return <article key={lead.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 p-3">
     <div className="min-w-0"><p className="font-medium text-sm break-words">{lead.customer_name||'Inbound client'}</p><p className="text-xs text-zinc-500">{lead.products?.name||'Service enquiry'} · {lead.created_at?new Date(lead.created_at).toLocaleString():'Date unavailable'}</p></div>
     <div className="flex items-center gap-3 text-xs"><span className="text-zinc-400">Intent {Number.isFinite(lead.intent_score)?lead.intent_score+'/100':'—'}</span><span className="rounded-full bg-zinc-800 px-2 py-1 capitalize">{(lead.stage||'new').replace('_',' ')}</span></div>
+    {lead.stage==='qualified'&&<div className="w-full flex flex-wrap gap-3 text-xs">
+     <span>{reminders[lead.id]===0?'Reviewed':dueLeads.includes(lead)?'Due for review':reminders[lead.id]?'Next review '+new Date(reminders[lead.id]).toLocaleString():'Awaiting first review or creation date'}</span>
+     <button type="button" className="underline" onClick={()=>updateReminder(lead.id,Date.now()+86400000)}>Remind in 24h</button>
+     <button type="button" className="underline" onClick={()=>updateReminder(lead.id,0)}>Mark reviewed</button>
+     {reminders[lead.id]!==undefined&&<button type="button" className="underline" onClick={()=>updateReminder(lead.id,null)}>Reset reminder</button>}
+    </div>}
     {lead.stage==='qualified'&&<details className="w-full text-sm">
      <summary className="cursor-pointer text-amber-200">Draft follow-up</summary>
      <textarea aria-label="Follow-up draft" rows={4} className="mt-2 w-full rounded-lg bg-black p-3" value={body}
