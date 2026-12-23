@@ -1,6 +1,7 @@
 import {decide,policyTool} from '../../lib/policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { validateMcpSocialPublishInput } from '../../lib/mcp-validation';
 
 export const maxDuration = 60;
 
@@ -117,6 +118,9 @@ export async function GET() {
 // POST endpoint implementing MCP JSON-RPC 2.0
 export async function POST(req: NextRequest) {
   try {
+    if (!req.headers.get('content-type')?.toLowerCase().includes('application/json')) return NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Content-Type must be application/json.' } }, { status: 415 });
+    const contentLength = Number(req.headers.get('content-length') || 0);
+    if (contentLength > 16000) return NextResponse.json({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'MCP request is too large.' } }, { status: 413 });
     const requiredSecret = process.env.MCP_SECRET_KEY?.trim();
     const auth = req.headers.get('authorization');
     const owner = !!requiredSecret && auth === 'Bearer '+requiredSecret;
@@ -206,6 +210,18 @@ export async function POST(req: NextRequest) {
 
       if (toolName === 'nexora_book_client_slot') {
         const { product_id, client_name, client_contact, requested_discount_percent = 0 } = args;
+        if (
+          typeof product_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(product_id) ||
+          typeof client_name !== 'string' || !client_name.trim() || client_name.trim().length > 120 ||
+          typeof client_contact !== 'string' || !client_contact.trim() || client_contact.trim().length > 200 ||
+          typeof requested_discount_percent !== 'number' || !Number.isFinite(requested_discount_percent) ||
+          requested_discount_percent < 0 || requested_discount_percent > 100
+        ) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            error: { code: -32602, message: 'Invalid booking details. Provide a valid offer ID, client name/contact and a discount from 0 to 100.' },
+          });
+        }
 
         const { data: product, error: fetchErr } = await supabase
           .from('products')
@@ -263,15 +279,27 @@ export async function POST(req: NextRequest) {
         }
 
         const newStock = Math.max(0, Number(product.stock_count) - 1);
-        await supabase.from('products').update({ stock_count: newStock }).eq('id', product.id);
+        const { data: stockUpdate, error: stockError } = await supabase
+          .from('products')
+          .update({ stock_count: newStock })
+          .eq('id', product.id)
+          .eq('stock_count', product.stock_count)
+          .select('id')
+          .maybeSingle();
+        if (stockError || !stockUpdate) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            result: { isError: true, content: [{ type: 'text', text: 'Inventory changed during booking. Refresh available slots and try again; no booking was confirmed.' }] },
+          });
+        }
 
-        const finalPrice = (Number(product.price) * (1 - Number(requested_discount_percent) / 100)).toFixed(2);
+        const finalPrice = (Number(product.price) * (1 - requested_discount_percent / 100)).toFixed(2);
 
         await supabase.from('agent_logs').insert({
           agent_name: 'MCP_External_Agent',
           product_id: product.id,
           user_message: `[MCP] Reserve slot for ${client_name} (${client_contact})`,
-          ai_reasoning: `MCP client reserved 1 slot for ${client_name} | ${client_contact} at $${finalPrice} (${requested_discount_percent}% off). Remaining slots: ${newStock}.`,
+          ai_reasoning: `MCP client reserved 1 slot for ${client_name} | ${client_contact} at ${finalPrice} (${requested_discount_percent}% off; offer currency not specified). Remaining slots: ${newStock}.`,
           tool_called: 'nexora_book_client_slot',
           guardrail_triggered: false,
           tokens_used: 0,
@@ -285,7 +313,7 @@ export async function POST(req: NextRequest) {
             content: [
               {
                 type: 'text',
-                text: `CONFIRMED: Reserved 1 slot of "${product.name}" for ${client_name} (${client_contact}) at $${finalPrice}. Remaining slots: ${newStock}.`,
+                text: `CONFIRMED: Reserved 1 slot of "${product.name}" for ${client_name} (${client_contact}) at ${finalPrice} (currency not specified). Remaining slots: ${newStock}.`,
               },
             ],
           },
@@ -293,8 +321,16 @@ export async function POST(req: NextRequest) {
       }
 
       if (toolName === 'nexora_publish_social_post') {
-        const { message = '', offer_id, platforms = ['facebook', 'instagram'] } = args;
-        let { image_url = '', video_url = '' } = args;
+        const input = validateMcpSocialPublishInput(args);
+        if (!input) {
+          return NextResponse.json({
+            jsonrpc: '2.0', id,
+            error: { code: -32602, message: 'Invalid social post. Check caption length, platform selection, offer ID and public HTTPS media URL. Instagram requires an image or video.' },
+          });
+        }
+        const { message, offer_id, platforms } = input;
+        let image_url = input.image_url || '';
+        let video_url = input.video_url || '';
 
         if (offer_id && !image_url && !video_url) {
           const { data: offer } = await supabase
@@ -387,12 +423,15 @@ export async function POST(req: NextRequest) {
           }
         }
 
+        const facebookFailed = platforms.includes('facebook') && !(results.facebook as { id?: string; post_id?: string })?.id && !(results.facebook as { post_id?: string })?.post_id;
+        const instagramFailed = platforms.includes('instagram') && !(results.instagram as { id?: string })?.id;
+        const publishFailed = facebookFailed || instagramFailed;
         await supabase.from('agent_logs').insert({
           agent_name: 'MCP_External_Agent',
           user_message: `[MCP] Publish social post to ${platforms.join(' & ')}`,
-          ai_reasoning: `Published ad via MCP to ${platforms.join(' & ')}.`,
+          ai_reasoning: publishFailed ? `Social publishing was incomplete or rejected by a platform: ${JSON.stringify(results).slice(0, 1200)}` : `Social post accepted by ${platforms.join(' & ')}.`,
           tool_called: 'nexora_publish_social_post',
-          guardrail_triggered: false,
+          guardrail_triggered: publishFailed,
           tokens_used: 0,
           latency_ms: Date.now() - startTime,
         });
@@ -401,6 +440,7 @@ export async function POST(req: NextRequest) {
           jsonrpc: '2.0',
           id,
           result: {
+            isError: publishFailed,
             content: [
               {
                 type: 'text',

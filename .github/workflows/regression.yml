@@ -1,0 +1,63 @@
+name: Nexora regression tests
+
+on:
+  push:
+    branches:
+      - main
+      - nexora/completion-audit
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Policy and Meta regression tests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node tests/verify.cjs > /tmp/nexora-test.log 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            detail=$(head -n 3 /tmp/nexora-test.log | tr '\n' ' ' | cut -c1-130)
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=failure -f context='Nexora regression diagnostic' -f description="$detail" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            cat /tmp/nexora-test.log
+            exit "$result"
+          fi
+          cat /tmp/nexora-test.log
+      - name: Marketing economy regression tests
+        run: node tests/economy.cjs
+      - name: MCP publishing validation tests
+        run: node tests/mcp-validation.cjs
+      - name: Production build and TypeScript checks
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+          GEMINI_API_KEY: ci-placeholder-gemini-key
+          NEXORA_SESSION_SECRET: ci-placeholder-session-secret
+          META_PAGE_ID: ci-placeholder-page
+          META_PAGE_ACCESS_TOKEN: ci-placeholder-meta-token
+          IG_USER_ID: ci-placeholder-instagram
+          NEXT_PUBLIC_SITE_URL: https://example.vercel.app
+        run: npm run build
+      - name: Report dependency vulnerabilities
+        if: always()
+        run: |
+          npm audit --json > /tmp/nexora-audit.json || true
+          node -e "const a=require('/tmp/nexora-audit.json'); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable}))},null,2))"

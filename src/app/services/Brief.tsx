@@ -7,7 +7,13 @@ export default function Brief(){
   const form=e.currentTarget
   set('Sending…')
   try{
-   const res=await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+   const query=new URLSearchParams(window.location.search)
+   const fields=new FormData(form)
+   for(const key of ['utm_source','utm_medium','utm_campaign']){
+    const value=query.get(key)?.trim()
+    if(value&&/^[a-z][a-z0-9_-]{0,63}$/i.test(value))fields.set(key,value)
+   }
+   const res=await fetch('/api/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(fields))})
    if(res.status===429)return set('Please wait a minute before sending another request.')
    if(!res.ok||!(await res.json()).ok)throw Error()
    form.reset()
@@ -15,6 +21,7 @@ export default function Brief(){
   }catch{set('Delivery unconfirmed. Keep your brief and check back later.')}
  }}>
  <label className="block">Your email<input className="mt-2 block w-full rounded-lg border border-zinc-600 p-3" name="email" type="email" maxLength={200} required /></label>
+ <p className="text-xs text-zinc-400">If you followed a campaign link, its source, medium and campaign name are included with your enquiry.</p>
  <input hidden name="companyUrl" autoComplete="off"/>
  <label className="block">What would you like to automate?<textarea className="mt-2 block w-full rounded-lg border border-zinc-600 p-3" rows={5} placeholder="I run a clothing shop and want to schedule three Instagram reels each week." name="brief" minLength={10} maxLength={800} required/></label>
  <p className="text-sm text-zinc-400">Your email and brief are saved for the project owner to review and reply. Leave out passwords and account credentials.</p>

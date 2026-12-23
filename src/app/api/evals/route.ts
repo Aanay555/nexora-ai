@@ -1,6 +1,10 @@
 import {supabaseAdmin} from '@/app/lib/supabase'
 import {evaluate} from '@/app/lib/sales-policy'
-export async function POST(req:Request){
+import {owner} from '@/app/lib/owner'
+import {NextRequest} from 'next/server'
+export async function POST(req:NextRequest){
+ if(!owner(req))return Response.json({error:'Owner sign-in required.'},{status:401})
+ if(req.headers.get('origin')!==req.nextUrl.origin)return Response.json({error:'Invalid request origin.'},{status:403})
  try{
  const {productId}=await req.json()
  if(!productId)return Response.json({error:'Select an offer.'},{status:400})
