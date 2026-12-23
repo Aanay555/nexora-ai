@@ -3,7 +3,7 @@ import {useEffect,useState, type FormEvent} from 'react'
 import MarketingCalendar from './MarketingCalendar'
 import SearchConsoleInsights from './SearchConsoleInsights'
 
-type Row={id:string;email:string;date:string;brief:string}
+type Row={id:string;email:string;date:string;brief:string;utm_source?:string;utm_medium?:string;utm_campaign?:string}
 type LeadRow={id:string;customer_name:string;intent_score:number|null;stage:string;created_at:string;product_id?:string;products?:{name:string}|null}
 type ProposalRow={
  id:string;email:string;service:string;createdAt:string;tokensUsed:number;
@@ -96,7 +96,7 @@ export default function ClientDesk(){
    const items=await r.json()
    save(items)
    set(items.length?'Latest enquiries (up to 30)':'No enquiries yet.')
-  }catch{set('Inbox unavailable. Check your login and private storage.')}
+  }catch{save([]);set('Inbox unavailable. Check your login and private storage.')}
  }
  async function loadLeads(){
   setLeadMessage('Loading recent lead activity…')
@@ -229,7 +229,9 @@ export default function ClientDesk(){
    {!filteredLeads.length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
   </div>
  </section>
+ <CampaignReport rows={rows}/>
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
+ <p className="text-xs text-amber-200">{[r.utm_source,r.utm_medium,r.utm_campaign].filter(Boolean).join(' / ')||'No campaign tags'}</p>
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
  <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
  <button className="ml-4 underline text-amber-200" onClick={()=>{setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Enquiry copied into the proposal form. Choose the correct service and review before generating.')}}>Use for AI proposal</button>
@@ -332,5 +334,48 @@ function LinkedInPanel(){
    <p>{text.length}/3000 · Edits stay on this page until reload.</p>
    <button type="button" disabled={busy||!text.trim()} onClick={()=>request('publish')} className="rounded-lg bg-amber-300 text-black font-bold px-4 py-2 disabled:opacity-50">Review and publish publicly</button>
   </>}
+ </section>
+}
+
+function campaignSummary(rows:Row[]){
+ const totals=new Map<string,number>()
+ for(const row of rows){
+  const key=[row.utm_source||'Unknown source',row.utm_medium||'Unknown medium',row.utm_campaign||'Untagged'].join(' / ')
+  totals.set(key,(totals.get(key)||0)+1)
+ }
+ return Array.from(totals).sort((a,b)=>b[1]-a[1])
+}
+function campaignUrl(source:string,medium:string,campaign:string){
+ const tag=campaign.trim().toLowerCase().replace(/\s+/g,'-')
+ if(!/^[a-z][a-z0-9_-]{0,63}$/.test(tag))return ''
+ const params=new URLSearchParams({utm_source:source,utm_medium:medium,utm_campaign:tag})
+ return link+'?'+params+'#enquiry'
+}
+
+function CampaignReport({rows}:{rows:Row[]}){
+ const [source,setSource]=useState('facebook')
+ const [medium,setMedium]=useState('social')
+ const [campaign,setCampaign]=useState('services-pilot')
+ const [status,setStatus]=useState('')
+ const url=campaignUrl(source,medium,campaign)
+ return <section className="space-y-3 rounded-xl bg-black/30 border border-amber-300/20 p-4 text-sm">
+  <h3 className="font-bold text-amber-100">Website enquiries by campaign</h3>
+  <p className="text-zinc-400">Based on link tags in the latest {rows.length} loaded enquiries (up to 30). Tags are visitor-supplied. Counts reflect submissions only.</p>
+  {campaignSummary(rows).map(([label,count])=><div key={label} className="flex gap-3 justify-between border-b border-zinc-800 py-1"><span className="break-all">{label}</span><strong>{count}</strong></div>)}
+  <h4 className="font-semibold">Create a services link</h4>
+  <div className="grid gap-3 sm:grid-cols-3" onChange={()=>setStatus('')}>
+   <label>Source<select className="block bg-black w-full p-2" value={source} onChange={e=>setSource(e.target.value)}>
+    {['facebook','instagram','whatsapp','google','newsletter','youtube','tiktok'].map(x=><option key={x}>{x}</option>)}
+   </select></label>
+   <label>Medium<select className="block bg-black w-full p-2" value={medium} onChange={e=>setMedium(e.target.value)}>
+    {['social','paid_social','email','cpc','referral'].map(x=><option key={x}>{x}</option>)}
+   </select></label>
+   <label>Campaign name<input maxLength={64} className="block bg-black w-full p-2" value={campaign} onChange={e=>setCampaign(e.target.value)}/></label>
+  </div>
+  <p className="text-xs text-zinc-400">Use a public campaign name. Leave out personal information.</p>
+  {url?<><input readOnly aria-label="Campaign link" onFocus={e=>e.target.select()} className="bg-black rounded-lg p-2 w-full" value={url}/>
+   <button type="button" className="underline text-amber-200" onClick={async()=>{
+    try{await navigator.clipboard.writeText(url);setStatus('Copied')}catch{setStatus('Select the link and copy manually.')}
+   }}>Copy campaign link</button> <span role="status">{status}</span></>:<p>Start with a letter and use English letters, digits, spaces, underscores or hyphens.</p>}
  </section>
 }
