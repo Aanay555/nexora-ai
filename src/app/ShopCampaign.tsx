@@ -14,10 +14,6 @@ const posts=[
  }
 ]
 
-function timerRequest(now:number){
- return {data:{probe:true},due:now+15000}
-}
-
 function TimerCheck(){
  const [channels,setChannels]=useState('')
  async function checkChannels(){
@@ -38,26 +34,44 @@ function TimerCheck(){
   setBusy(true)
   void checkChannels()
   setMessage('Starting a 15-second timer…')
+  let phase='Start'
   async function send(payload:object){
    const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)})
-   if(!res.ok)throw Error()
+   if(res.status===401)throw Error('Owner session expired. Sign in again.')
+   if(res.status===403)throw Error('Site address rejected. Open the production dashboard.')
+   if(!res.ok)throw Error(phase+' request failed (HTTP '+res.status+').')
    return res.json()
   }
   try{
-   const {runId}=await send(timerRequest(Date.now()))
-   if(!runId)throw Error()
-   for(let i=0;i<10;i++){
+   const {runId}=await send({data:{probe:true}})
+   if(!runId)throw Error('No timer ID returned.')
+   phase='Status'
+   for(let i=0;i<18;i++){
     await new Promise(resolve=>setTimeout(resolve,4000))
-    const {status,result}=await send({runId})
+    let reply
+    try{reply=await send({runId})}
+    catch(error){
+     if(i<17 && error instanceof Error && /HTTP 50|TimeoutError|Failed to fetch/.test(error.name+' '+error.message)){
+      setMessage('Retrying the status check…')
+      continue
+     }
+     throw error
+    }
+    const {status,result}=reply
     if(status==='completed'&&result?.success===true&&result.receipt==='Server timer completed. No post sent.'){
      setMessage('Cloud timer confirmed. No post sent.')
      return
     }
-    if(['completed','failed','cancelled','canceled'].includes(status))break
+    if(status==='completed')throw Error('Workflow finished without the expected test receipt.')
+    if(['failed','cancelled','canceled'].includes(status))throw Error('Workflow '+status+'. Check the run in Vercel.')
     setMessage('Waiting for the cloud timer…')
    }
-   throw Error()
-  }catch{setMessage('Timer unconfirmed. Check owner login and Vercel Workflows.')}
+   throw Error('Timer started but completion is still pending.')
+  }catch(error){
+   const detail=error instanceof Error && /^(Owner session|Site address|Start request|Status request|No timer|Workflow |Timer started)/.test(error.message)
+    ?error.message:phase+' request timed out or returned an unreadable response.'
+   setMessage('Timer unconfirmed. '+detail)
+  }
   finally{running.current=false;setBusy(false)}
  }
  return <div className="space-y-2">

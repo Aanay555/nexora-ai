@@ -7,7 +7,8 @@ export async function POST(req:NextRequest){
  if(req.headers.get('origin')!==req.nextUrl.origin)return new Response(null,{status:403})
  if(req.headers.get('content-type')?.split(';')[0].trim()!=='application/json')return new Response(null,{status:415})
  try{
- const {runId,cancel,due,data}=await req.json()
+ const {runId,cancel,due:requestedDue,data}=await req.json()
+ const due=data?.probe===true?Date.now()+15000:requestedDue
  if(runId){
  const run=getRun(runId)
  if(cancel)await run.cancel()
