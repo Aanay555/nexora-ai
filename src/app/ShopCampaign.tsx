@@ -1,4 +1,5 @@
 'use client'
+import BrandKit from './BrandKit'
 import {accounts,probe} from './lib/cloud-check'
 import {useEffect,useRef,useState} from 'react'
 
@@ -146,7 +147,7 @@ export default function ShopCampaign({base,onJob}:{base:string;onJob:(job:Job)=>
   catch{setSaved('Could not save. Copy your edits before reloading.')}
  }
  return <section className="rounded-xl border border-amber-300/30 p-4 space-y-3 text-sm">
-  <h3 className="font-bold text-amber-100">AI FDE</h3>
+  <h3 className="font-bold text-amber-100">AI FDE</h3><BrandKit/>
   <p>Two posts for Facebook and Instagram. Review each draft before sharing. Edits survive reloads in this tab until you close it. Review both captions before confirming a schedule.</p><p role="status">{saved}</p>
 
   {posts.map(post=><article key={post.slug} className="rounded-xl bg-black/30 p-4">
