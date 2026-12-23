@@ -5,6 +5,11 @@ import {createHmac} from 'node:crypto'
 
 const name='nexora-private-enquiries'
 const fail=(status=503)=>Response.json({ok:false},{status})
+function campaignTag(value:unknown){
+ if(typeof value!=='string')return undefined
+ const tag=value.trim().toLowerCase()
+ return /^[a-z][a-z0-9_-]{0,63}$/.test(tag)?tag:undefined
+}
 async function inbox(){
  if(!process.env.SUPABASE_SERVICE_ROLE_KEY)throw Error()
  const storage=supabaseAdmin.storage
@@ -19,12 +24,12 @@ async function inbox(){
 export async function POST(req:NextRequest){
  if(req.headers.get('origin')!==req.nextUrl.origin||!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length'))>5000)return fail(400)
  try{
-  const {email,brief,companyUrl}=await req.json()
+  const {email,brief,companyUrl,utm_source,utm_campaign,utm_medium}=await req.json()
   if(companyUrl||typeof email!=='string'||email.length>200||!/^\S+@[^@\s]+\.[^@\s]+$/.test(email)||typeof brief!=='string'||brief.trim().length<10||brief.length>800)return fail(400)
   const box=await inbox()
   const source=req.headers.get('x-vercel-forwarded-for')||req.headers.get('x-forwarded-for')||email
   const id=createHmac('sha256',process.env.SUPABASE_SERVICE_ROLE_KEY!).update('lead:'+source+':'+Math.floor(Date.now()/60000)).digest('hex')
-  const {error}=await box.upload(id+'.json',Buffer.from(JSON.stringify({email,brief,date:new Date().toISOString()})),{contentType:'application/json',upsert:false})
+  const {error}=await box.upload(id+'.json',Buffer.from(JSON.stringify({email,brief,date:new Date().toISOString(),utm_source:campaignTag(utm_source),utm_campaign:campaignTag(utm_campaign),utm_medium:campaignTag(utm_medium)})),{contentType:'application/json',upsert:false})
   if(error)return fail(error.message.includes('exists')?429:503)
   return Response.json({ok:true})
  }catch{return fail()}
