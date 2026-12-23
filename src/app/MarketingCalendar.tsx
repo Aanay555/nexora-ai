@@ -131,11 +131,50 @@ export default function MarketingCalendar() {
           <p className="text-sky-200">{day.hashtags.join(' ')}</p>
           <p className="text-zinc-400"><strong>Creative:</strong> {day.creativeBrief}</p>
           <p className="text-zinc-300"><strong>CTA:</strong> {day.cta}</p>
-          <button onClick={() => void navigator.clipboard.writeText([day.hook,day.caption,day.cta,day.hashtags.join(' ')].join('\n')).then(()=>setMessage('Post copied.')).catch(()=>setMessage('Clipboard unavailable.'))} className="text-amber-200 underline">Copy this post</button>
+          {['Facebook','Instagram','Facebook & Instagram'].includes(calendar.platform)&&
+            <div className="grid gap-3 lg:grid-cols-2">
+              {(['facebook','instagram'] as const).filter(channel=>calendar.platform.toLowerCase().includes(channel)).map(channel=>
+                <MetaDraft key={channel} day={day} channel={channel}/>
+              )}
+            </div>}
+          <button onClick={() => void navigator.clipboard.writeText([day.hook,day.caption,day.cta,day.hashtags.join(' ')].join('\n')).then(()=>setMessage('Post copied.')).catch(()=>setMessage('Clipboard unavailable.'))} className="text-amber-200 underline">Copy original post</button>
         </div>
       </details>)}
       <p className="text-xs text-zinc-500">Draft only. AI calendar generation does not publish, schedule, or message anyone.</p>
     </article>)}
     {!calendars.length && <p className="text-sm text-zinc-500">No saved calendars yet.</p>}
   </section>;
+}
+
+function metaDraft(day:CalendarDay,channel:'facebook'|'instagram'){
+  const tags=day.hashtags.slice(0,channel==='facebook'?3:5).join(' ');
+  return [day.hook,day.caption,day.cta,tags].map(x=>x.trim()).filter(Boolean).join(channel==='facebook'?'\n':'\n\n');
+}
+function serviceLink(day:CalendarDay,channel:'facebook'|'instagram'){
+  const params=new URLSearchParams({utm_source:channel,utm_medium:'social',utm_campaign:'services-'+day.date});
+  return 'https://nexora-ai-lemon-gamma.vercel.app/services?'+params+'#enquiry';
+}
+
+function MetaDraft({day,channel}:{day:CalendarDay;channel:'facebook'|'instagram'}){
+  const [body,setBody]=useState(()=>metaDraft(day,channel));
+  const [status,setStatus]=useState('');
+  const link=serviceLink(day,channel);
+  async function copy(value:string,label:string){
+    try{await navigator.clipboard.writeText(value);setStatus(label+' copied.')}
+    catch{setStatus('Select the text and copy manually.')}
+  }
+  return <section className="space-y-2 rounded-xl border border-zinc-700 bg-black/30 p-3">
+    <label className="block font-semibold">{channel==='facebook'?'Facebook':'Instagram'} caption
+      <textarea rows={7} value={body} onChange={e=>{setBody(e.target.value);setStatus('')}} className="mt-2 w-full rounded-lg bg-zinc-950 p-3 font-normal"/>
+    </label>
+    <p className="text-xs text-zinc-400">{Array.from(body).length} characters · Edits last until reload.</p>
+    <button type="button" disabled={!body.trim()} onClick={()=>copy(body,'Caption')} className="text-amber-200 underline">Copy edited caption</button>
+    <details>
+      <summary className="cursor-pointer text-xs text-amber-200">Optional Nexora services link</summary>
+      <p className="my-2 text-xs">Only for your own services. {channel==='instagram'?'Use this link in your profile or story.':'Paste this link into your post.'}</p>
+      <input readOnly aria-label={channel+' services link'} value={link} onFocus={e=>e.target.select()} className="w-full bg-black p-2 text-xs"/>
+      <button type="button" className="text-amber-200 underline" onClick={()=>copy(link,'Link')}>Copy link</button>
+    </details>
+    <p role="status" className="text-xs">{status}</p>
+  </section>
 }
