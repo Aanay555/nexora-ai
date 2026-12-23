@@ -11,6 +11,20 @@ type ProposalRow={
 }
 const link='https://nexora-ai-lemon-gamma.vercel.app/services'
 
+function summarizeOffers(leads:LeadRow[]){
+ const groups=new Map<string,{label:string,total:number,qualified:number,won:number}>()
+ for(const lead of leads){
+  const label=lead.products?.name?.trim()||'Unassigned'
+  const key=lead.product_id||label
+  const row=groups.get(key)||{label,total:0,qualified:0,won:0}
+  row.total++
+  if(lead.stage==='qualified')row.qualified++
+  if(lead.stage==='closed_won')row.won++
+  groups.set(key,row)
+ }
+ return Array.from(groups.values()).sort((a,b)=>b.total-a.total).map(row=>({...row,share:(100*row.won/row.total).toFixed(1)+'%'}))
+}
+
 export default function ClientDesk(){
  const [rows,save]=useState<Row[]>([])
  const [message,set]=useState('')
@@ -92,7 +106,7 @@ export default function ClientDesk(){
   }catch{setProposalMessage('Could not delete this draft.')}
  }
 
- return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.currentTarget.open){load();loadLeads();loadProposals()}}}>
+ return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.target===e.currentTarget&&e.currentTarget.open){load();loadLeads();loadProposals()}}}>
  <summary className="cursor-pointer text-amber-200 font-bold">Client enquiries, AI proposals &amp; weekly promotion</summary>
  <div className="space-y-4 mt-4">
  <MarketingCalendar/>
@@ -127,6 +141,18 @@ export default function ClientDesk(){
     <p className="text-xs text-zinc-500">No messages are sent automatically. Review each conversation before contacting a prospect.</p>
    </div>
   </div>
+  {leads.length>0&&<details className="rounded-lg bg-black/30 p-3 text-sm">
+   <summary className="cursor-pointer text-amber-200">Sales by offer · {leads.length} conversations</summary>
+   <p className="my-2 text-xs text-zinc-400">Across all loaded stages. Won share is the percentage of conversations currently marked closed won for each offer.</p>
+   <div className="overflow-x-auto">
+    <table className="w-full min-w-[460px] text-right tabular-nums">
+     <thead><tr><th className="text-left">Offer</th><th>Total</th><th>Qualified</th><th>Won</th><th>Won share</th></tr></thead>
+     <tbody>{summarizeOffers(leads).map((row,i)=><tr key={i} className="border-t border-zinc-800">
+      <th scope="row" className="text-left py-2">{row.label}</th><td>{row.total}</td><td>{row.qualified}</td><td>{row.won}</td><td>{row.share}</td>
+     </tr>)}</tbody>
+    </table>
+   </div>
+  </details>}
   <div className="flex flex-wrap items-center justify-between gap-2">
    <h4 className="font-semibold text-sm">Recent sales conversations</h4>
    <select aria-label="Filter leads" value={leadFilter} onChange={e=>{setLeadFilter(e.target.value);setVisibleCount(12)}} className="rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm">
