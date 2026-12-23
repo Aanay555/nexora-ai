@@ -1,4 +1,5 @@
 'use client';
+import {readPosts,canCancel,receipt,type ScheduledPost} from './lib/scheduled-posts'
 import ShopCampaign,{TimerCheck} from './ShopCampaign'
 import ClientDesk from './ClientDesk'
 import SeoDraftStudio from './SeoDraftStudio'
@@ -1784,16 +1785,61 @@ export default function NexoraCommandCenter() {
   const [cooldown,setCooldown]=useState(false);
   const [textPoster,useTypePoster]=useState(false);
   const [scheduledFor,setScheduledFor]=useState('');
-  const [jobs,saveJobs]=useState<{runId:string;due:number;name:string;status:string}[]>([])
-  useEffect(()=>{if(authorized)saveJobs(JSON.parse(localStorage.getItem('nexora.jobs')||'[]'))},[authorized])
-  function remember(next:typeof jobs){saveJobs(next);localStorage.setItem('nexora.jobs',JSON.stringify(next))}
-  async function inspectJob(runId:string,cancel=false){
+  const [jobs,saveJobs]=useState<ScheduledPost[]>([])
+  const historyRef=useRef<ScheduledPost[]>([])
+  const [historyWarning,setHistoryWarning]=useState('')
+  const [jobBusy,setJobBusy]=useState('')
+  const [jobNotice,setJobNotice]=useState('')
+  useEffect(()=>{
+    if(!authorized)return
+    function loadHistory(){
+      try{
+        historyRef.current=readPosts(localStorage.getItem('nexora.jobs'))
+        saveJobs(historyRef.current)
+      }catch{setHistoryWarning('Cannot read schedule history in this browser.')}
+    }
+    loadHistory()
+    function sync(e:StorageEvent){if(e.key==='nexora.jobs')loadHistory()}
+    window.addEventListener('storage',sync)
+    return ()=>window.removeEventListener('storage',sync)
+  },[authorized])
+  function remember(job:ScheduledPost){
+    const next=[job,...historyRef.current.filter(row=>row.runId!==job.runId)].slice(0,100)
+    historyRef.current=next
+    saveJobs(next)
+    try{localStorage.setItem('nexora.jobs',JSON.stringify(next));setHistoryWarning('')}
+    catch{setHistoryWarning('History is only available until reload. Keep this tracking ID: '+job.runId)}
+  }
+  async function inspectJob(job:ScheduledPost,cancel=false){
+    if(jobBusy)return
+    if(cancel&&(!canCancel(job,Date.now())||!window.confirm('Cancel the scheduled post for '+job.name+' on '+new Date(job.due).toLocaleString()+'? This cannot undo a post already sent.')))return
+    if(cancel&&!canCancel(job,Date.now())){setJobNotice('Scheduled time reached. Refresh status.');return}
+    setJobBusy(job.runId)
+    setJobNotice('')
     try{
-      const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId,cancel})})
-      const j=await res.json()
+      const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({runId:job.runId,cancel}),signal:AbortSignal.timeout(15000)})
       if(!res.ok)throw Error()
-      remember(jobs.map(job=>job.runId===runId?{...job,status:[j.status,j.result?.fbStatus,j.result?.igStatus,j.result?.error].filter(Boolean).join(' · ')}:job))
-    }catch{showAuto('Unable to confirm status. Check Vercel before retrying.')}
+      const status=receipt(await res.json())
+      remember({...job,status,checked:Date.now()})
+      if(cancel&&status!=='Cancelled')setJobNotice('Cancellation unconfirmed. Refresh status before trying again.')
+    }catch{setJobNotice((cancel?'Cancellation':'Status')+' unconfirmed. Last saved result shown. Check before retrying.')}
+    finally{setJobBusy('')}
+  }
+  function scheduleList(){
+    if(!authorized||isDemoPlaying||isClientMode)return null
+    return <section className="mb-5 space-y-3 rounded-2xl border border-white/10 bg-[#101c1b] p-4">
+      <h3 className="font-semibold text-amber-100">Scheduled posts · {jobs.length}</h3>
+      <p className="text-xs text-zinc-300">Last 100 schedules saved in this browser. Times are local. Refresh a post for its latest result.</p>
+      {!jobs.length&&<p className="text-sm">No schedules saved here yet.</p>}
+      <p role="status" className="text-amber-200 break-words">{historyWarning} {jobNotice}</p>
+      <div className="max-h-80 space-y-2 overflow-y-auto">{jobs.map(job=><article key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
+        <strong>{job.name}</strong> · {new Date(job.due).toLocaleString()}
+        <p className="my-1 text-emerald-100">{job.status}</p>
+        {job.checked&&<p className="text-xs text-zinc-400">Checked {new Date(job.checked).toLocaleString()}</p>}
+        <button type="button" disabled={!!jobBusy} className="py-2 underline mr-5" onClick={()=>inspectJob(job)}>{jobBusy===job.runId?'Checking…':'Refresh status'}</button>
+        {canCancel(job,Date.now())&&<button type="button" disabled={!!jobBusy} className="text-rose-200 underline" onClick={()=>inspectJob(job,true)}>Cancel scheduled post</button>}
+      </article>)}</div>
+    </section>
   }
   const [autoMode,setAutoMode]=useState<'IMAGE'|'REEL'>('IMAGE');
   const [autoArmed,arm]=useState(false);
@@ -2163,7 +2209,7 @@ export default function NexoraCommandCenter() {
       if(due){
         const job=await res.json()
         if(!res.ok||!job.runId)return job.error||'Schedule unconfirmed. Check before retrying.'
-        remember([{runId:job.runId,due,name:offerName,status:'Submitted'},...jobs].slice(0,100))
+        remember({runId:job.runId,due,name:offerName,status:'Submitted'})
         return 'Cloud schedule saved for '+new Date(due).toLocaleString()+'. You can close this tab.'
       }
       const pubRaw = await res.text();
@@ -3000,11 +3046,7 @@ ${pack.audience_targeting}`
         )}
 
 
-{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto"><ShopCampaign base="https://nexora-ai-lemon-gamma.vercel.app/services" onJob={job=>{
- const next=[job,...jobs].slice(0,100)
- saveJobs(next)
- try{localStorage.setItem('nexora.jobs',JSON.stringify(next))}catch{window.alert('Schedule submitted but this browser could not save the tracking ID: '+job.runId)}
-}}/><ClientDesk/></div>}
+{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto">{scheduleList()}<ShopCampaign base="https://nexora-ai-lemon-gamma.vercel.app/services" onJob={remember}/><ClientDesk/></div>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
@@ -3195,11 +3237,7 @@ ${pack.audience_targeting}`
                 {autoMode==='IMAGE' && <label className="block text-sm text-amber-100"><input type="checkbox" checked={textPoster} disabled={generating} onChange={e=>useTypePoster(e.target.checked)}/> Text poster only · no photo or AI image request</label>}
                 <label className="block text-sm">Schedule for later (local time, optional) <input aria-label="Local start time" type="datetime-local" value={scheduledFor} disabled={generating} className="p-2 rounded-xl bg-zinc-800" onChange={e=>setScheduledFor(e.target.value)}/></label>
                 <p className="text-xs text-zinc-400">Cloud schedule · Up to 30 days. Keep this tab open until the schedule is saved. A matching draft may be reused. Your browser time zone is used.</p>
-                {jobs.map(job=><div key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
-                  <p>{job.name} · {new Date(job.due).toLocaleString()}</p><p>{job.status}</p>
-                  <button className="underline mr-5" onClick={()=>inspectJob(job.runId)}>Refresh status</button>
-                  {job.due>Date.now()&&!job.status.startsWith('cancel')&&<button className="underline" onClick={()=>inspectJob(job.runId,true)}>Cancel scheduled post</button>}
-                </div>)}
+                {scheduleList()}
                 <p className="text-sm text-zinc-300">Generate once and send the first draft to both profiles. {autoMode==='IMAGE'&&textPoster?'Use a text poster.':autoMode==='IMAGE'?'Use the offer photo or a generated poster that may use stock imagery.':'Use the saved video or render a reel that may include stock imagery.'} Wait for confirmation. No paid ad is launched.</p>
                 <label className="flex gap-2 items-start text-sm text-zinc-200"><input className="mt-1 accent-amber-400" type="checkbox" checked={autoArmed} disabled={isDemoPlaying||generating||!!publishingState||!selectedProduct} onChange={e=>arm(e.target.checked)}/>I approve one live post for {selectedProduct?.name||'the selected offer'} without preview.</label>
                 <button className="bg-amber-400 text-black font-bold rounded-xl px-5 py-3 text-sm disabled:opacity-40" disabled={cooldown||!autoArmed||generating||!!publishingState||isDemoPlaying||!selectedProduct} onClick={startAuto}>{scheduledFor?"Schedule":"Generate & Publish"} {autoMode==='IMAGE'?'Image':'Video'}</button>

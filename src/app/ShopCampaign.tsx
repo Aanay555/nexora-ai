@@ -83,7 +83,7 @@ function Review({post,facebook,instagram,onJob}:{post:Post;facebook:string;insta
    const job=await response.json()
    if(!response.ok||!job.runId)throw Error()
    setTime('')
-   setMessage('Schedule submitted for '+new Date(due).toLocaleString()+'. Check status under Create & schedule.')
+   setMessage('Schedule submitted for '+new Date(due).toLocaleString()+'. See Scheduled posts above to check status.')
    onJob({runId:job.runId,due,name:'AI FDE · '+post.slug.replace('ai-fde-',''),status:'Submitted'})
   }catch{setMessage('Schedule unconfirmed. Check Vercel Workflows before retrying to avoid duplicates.')}
   finally{guard.current=false;setBusy(false);setPreview('')}
