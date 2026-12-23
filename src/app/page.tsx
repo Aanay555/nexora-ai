@@ -1,4 +1,5 @@
 'use client';
+import ShopCampaign,{TimerCheck} from './ShopCampaign'
 import ClientDesk from './ClientDesk'
 import SeoDraftStudio from './SeoDraftStudio'
 
@@ -2799,7 +2800,7 @@ ${pack.audience_targeting}`
         {authorized&&!isDemoPlaying&&!isClientMode&&<section className="max-w-6xl mx-auto mb-7 rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-wrap gap-4 justify-between items-center bg-gradient-to-r from-[#183832] to-[#101617]">
           <div><p className="text-xs uppercase tracking-[.2em] text-emerald-200 mb-2">Private workspace</p>
           <p className="font-semibold text-xl">{activeTab==='products'?'Start with your product or service':activeTab==='marketing'?'Create, review and schedule':activeTab==='clients'?'Clients & campaigns':activeTab==='sales'?'Sales conversations':activeTab==='blog'?'Blog studio':'Activity & checks'}</p>
-          <p className="text-sm text-zinc-300 mt-1">{activeTab==='products'?'Add an offer below, then select Create & schedule.':selectedProduct?.name||'Choose an offer from Products & services.'}</p></div>
+          <p className="text-sm text-zinc-300 mt-1">{activeTab==='products'?'Add an offer below, then select Create & schedule.':activeTab==='clients'?'AI FDE · Facebook & Instagram':selectedProduct?.name||'Choose an offer from Products & services.'}</p></div>
           <div className="flex flex-wrap gap-3 items-center">
           {activeTab!=='marketing'&&<button className="rounded-xl px-4 py-3 font-semibold text-sm bg-amber-200 text-zinc-950 cursor-pointer hover:bg-amber-100" onClick={()=>setActiveTab('marketing')}>Create &amp; schedule →</button>}
                   {authorized&&!isDemoPlaying&&<div className="flex justify-end "><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
@@ -2999,7 +3000,11 @@ ${pack.audience_targeting}`
         )}
 
 
-{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto"><ClientDesk/></div>}
+{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto"><ShopCampaign base="https://nexora-ai-lemon-gamma.vercel.app/services" onJob={job=>{
+ const next=[job,...jobs].slice(0,100)
+ saveJobs(next)
+ try{localStorage.setItem('nexora.jobs',JSON.stringify(next))}catch{window.alert('Schedule submitted but this browser could not save the tracking ID: '+job.runId)}
+}}/><ClientDesk/></div>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
@@ -3787,6 +3792,7 @@ ${pack.audience_targeting}`
           </div>
         )}
 
+        {authorized&&!isDemoPlaying&&!isClientMode&&<section hidden={activeTab!=='evals'} className="mb-5 p-4 rounded-xl border border-amber-300/25"><h2 className="font-bold text-amber-100">Accounts &amp; scheduling</h2><TimerCheck/></section>}
         {!isClientMode && activeTab==='evals' && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" aria-label="Recent activity">
           {[
             ['Recent records',loaded.logs?logs.length:'—'],['Guardrail flags',logs.length?logs.filter(l=>l.guardrail_triggered).length:'—'],

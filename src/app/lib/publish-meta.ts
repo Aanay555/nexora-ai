@@ -165,7 +165,11 @@ export async function publishMeta(req: NextRequest) {
         )}&cta=${encodeURIComponent(ctaButton)}&scene=${encodeURIComponent(sceneSnippet)}&variant=${variant}${typeStyle || customImgParam}`
       : '';
 
-    const finalImageUrl = autoPosterUrl.trim();
+    const fde=body.fdeAsset==='ai-fde-workflow'||body.fdeAsset==='ai-fde-integration'
+    if(body.fdeAsset!==undefined&&(!fde||typeof body.instagramCaption!=='string'||!body.instagramCaption.trim()||body.instagramCaption.length>2200||typeof adCopy!=='string'||!adCopy.trim())){
+      return NextResponse.json({error:'Invalid AI FDE image or captions.'},{status:400})
+    }
+    const finalImageUrl = fde ? 'https://nexora-ai-lemon-gamma.vercel.app/'+body.fdeAsset+'.jpg' : autoPosterUrl.trim();
     const isPublicHttpsImage =
       finalImageUrl.startsWith('https://') &&
       !finalImageUrl.includes('localhost') &&
@@ -231,7 +235,7 @@ export async function publishMeta(req: NextRequest) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           image_url: finalImageUrl,
-          caption,
+          caption: fde ? body.instagramCaption.trim() : caption,
           access_token: accessToken,
         }),
       });
