@@ -32,6 +32,10 @@ export default function SearchConsoleInsights() {
   const totalClicks = rows.reduce((sum, row) => sum + row.clicks, 0);
   const totalImpressions = rows.reduce((sum, row) => sum + row.impressions, 0);
 
+  const opportunities = rows.filter(r=>r.impressions>=100 && r.position>0 && (
+    (r.position<=10 && r.ctr<0.02) || (r.position>10 && r.position<=20)
+  )).sort((a,b)=>b.impressions-a.impressions).slice(0,3);
+
   return (
     <section className="rounded-xl border border-amber-300/25 bg-black/30 p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -57,6 +61,14 @@ export default function SearchConsoleInsights() {
           <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Queries returned</p><p className="text-xl font-bold">{rows.length}</p></div>
           <div className="rounded-lg bg-zinc-900 p-3"><p className="text-xs text-zinc-400">Average CTR</p><p className="text-xl font-bold">{totalImpressions ? (totalClicks / totalImpressions * 100).toFixed(2) + '%' : '—'}</p></div>
         </div>
+        <div className="rounded-lg bg-zinc-900 p-3 text-sm space-y-2">
+          <h4 className="font-bold text-amber-200">SEO suggestions</h4>
+          {opportunities.map(r=><p key={r.query}><strong>{r.query}</strong> · {r.impressions} impressions · {r.position<=10
+            ? 'CTR below 2% in the top 10. Check whether the page title and description answer this query.'
+            : 'Average position between 10 and 20. Expand the relevant section and link to it from related pages.'}</p>)}
+          {!opportunities.length&&<p>No matches among these queries with at least 100 impressions.</p>}
+          <p className="text-xs text-zinc-400">These rules flag pages to review. Check the matching page in Search Console before editing.</p>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead className="text-xs text-zinc-400"><tr><th className="p-2">Search query</th><th className="p-2 text-right">Clicks</th><th className="p-2 text-right">Impressions</th><th className="p-2 text-right">CTR</th><th className="p-2 text-right">Avg. position</th></tr></thead>
@@ -69,7 +81,7 @@ export default function SearchConsoleInsights() {
             </tr>)}</tbody>
           </table>
         </div>
-        <p className="text-xs text-zinc-500">This report shows the top 10 queries only; totals are not the full property totals. Search Console data can be delayed.</p>
+        <p className="text-xs text-zinc-500">This report shows the top 10 queries only. Totals cover those queries. Search Console data can be delayed.</p>
       </div>}
     </section>
   );
