@@ -17,6 +17,18 @@ export default function ClientDesk(){
  const [leads,setLeads]=useState<LeadRow[]>([])
  const [leadMessage,setLeadMessage]=useState('')
  const [leadFilter,setLeadFilter]=useState('all')
+ const [visibleCount,setVisibleCount]=useState(12)
+ const [drafts,setDrafts]=useState<Record<string,string>>({})
+ const [copyStatus,setCopyStatus]=useState<{id:string;message:string}|null>(null)
+ const filteredLeads=leads.filter(x=>leadFilter==='all'||(x.stage||'new')===leadFilter)
+ async function copyFollowUp(id:string,body:string){
+  try{
+   await navigator.clipboard.writeText(body)
+   setCopyStatus({id,message:'Copied'})
+  }catch{
+   setCopyStatus({id,message:'Select the draft and copy manually.'})
+  }
+ }
  const [proposalMessage,setProposalMessage]=useState('')
  const [generating,setGenerating]=useState(false)
  const [form,setForm]=useState({email:'',service:'AI workflow automation',brief:'',budget:'',timeline:''})
@@ -40,6 +52,8 @@ export default function ClientDesk(){
    setLeads(Array.isArray(data.leads)?data.leads:[])
    setLeadMessage('Showing the latest '+(Array.isArray(data.leads)?data.leads.length:0)+' sales conversations.')
   }catch{
+   setLeads([])
+   setDrafts({})
    setLeadMessage('Lead analytics unavailable. Check the Supabase leads table and owner login.')
   }
  }
@@ -112,16 +126,30 @@ export default function ClientDesk(){
   </div>
   <div className="flex flex-wrap items-center justify-between gap-2">
    <h4 className="font-semibold text-sm">Recent sales conversations</h4>
-   <select aria-label="Filter leads" value={leadFilter} onChange={e=>setLeadFilter(e.target.value)} className="rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm">
+   <select aria-label="Filter leads" value={leadFilter} onChange={e=>{setLeadFilter(e.target.value);setVisibleCount(12)}} className="rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm">
     <option value="all">All stages</option><option value="new">New</option><option value="qualified">Qualified</option><option value="closed_won">Closed won</option><option value="escalated">Escalated</option>
    </select>
   </div>
   <div className="space-y-2">
-   {leads.filter(x=>leadFilter==='all'||x.stage===leadFilter).slice(0,12).map(lead=><article key={lead.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 p-3">
+   {filteredLeads.slice(0,visibleCount).map(lead=>{
+    const body=drafts[lead.id]??`Hi ${lead.customer_name?.trim()||'there'}, thanks for your interest in ${lead.products?.name?.trim()||'our services'}. Are you still exploring options? I’d be happy to answer any questions or walk you through the next steps.`
+    return <article key={lead.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-800 p-3">
     <div className="min-w-0"><p className="font-medium text-sm break-words">{lead.customer_name||'Inbound client'}</p><p className="text-xs text-zinc-500">{lead.products?.name||'Service enquiry'} · {lead.created_at?new Date(lead.created_at).toLocaleString():'Date unavailable'}</p></div>
     <div className="flex items-center gap-3 text-xs"><span className="text-zinc-400">Intent {Number.isFinite(lead.intent_score)?lead.intent_score+'/100':'—'}</span><span className="rounded-full bg-zinc-800 px-2 py-1 capitalize">{(lead.stage||'new').replace('_',' ')}</span></div>
-   </article>)}
-   {!leads.filter(x=>leadFilter==='all'||x.stage===leadFilter).length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
+    {lead.stage==='qualified'&&<details className="w-full text-sm">
+     <summary className="cursor-pointer text-amber-200">Draft follow-up</summary>
+     <textarea aria-label="Follow-up draft" rows={4} className="mt-2 w-full rounded-lg bg-black p-3" value={body}
+      onChange={e=>{const value=e.target.value;setDrafts(prev=>({...prev,[lead.id]:value}));setCopyStatus(null)}}/>
+     <p className="text-xs text-zinc-400">Review before sharing. Edits last until you reload this page.</p>
+     <button type="button" disabled={!body.trim()} className="mt-2 mr-3 text-amber-200 underline disabled:opacity-50" onClick={()=>copyFollowUp(lead.id,body)}>Copy draft</button>
+     <span role="status">{copyStatus?.id===lead.id?copyStatus.message:''}</span>
+    </details>}
+   </article>})}
+   {filteredLeads.length>0&&<div className="flex items-center justify-between text-xs text-zinc-400">
+    <span>Showing {Math.min(visibleCount,filteredLeads.length)} of {filteredLeads.length}</span>
+    {visibleCount<filteredLeads.length&&<button type="button" className="text-amber-200 underline" onClick={()=>setVisibleCount(n=>n+12)}>Show more leads</button>}
+   </div>}
+   {!filteredLeads.length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
   </div>
  </section>
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
