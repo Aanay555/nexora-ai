@@ -97,6 +97,7 @@ export default function ClientDesk(){
  <div className="space-y-4 mt-4">
  <MarketingCalendar/>
  <SearchConsoleInsights/>
+ <LinkedInPanel/>
  <button className="underline" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
  <p role="status">{message}</p>
  <section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
@@ -217,4 +218,45 @@ export default function ClientDesk(){
  <p className="text-sm text-zinc-400">Copy a draft for your professional profile. Replies go to this inbox only when visitors use the form. Your email becomes visible if you send a reply.</p>
  {['Monday · Still posting the same product twice? I build workflows that schedule a product photo and caption for both Facebook and Instagram. Tell me about your shop.', 'Wednesday · I scheduled a 10-second product reel in Nexora using a cloud timer. Instagram confirmed publishing and Facebook accepted the upload. Explore my workflow.', 'Friday · What takes longer in your store, writing captions or remembering to post? Send me your routine and we can plan a one-product pilot.'].map(t=><div key={t}><strong>{t.split(' · ')[0]}</strong><textarea readOnly className="block w-full p-3 bg-black/30 mt-2" rows={4} onFocus={e=>e.target.select()} value={t.split(' · ')[1]+'\n'+link}/></div>)}
  </div></details>
+}
+
+function LinkedInPanel(){
+ const [name,setName]=useState<string|null>()
+ const [text,setText]=useState('')
+ const [busy,setBusy]=useState(false)
+ const [message,setMessage]=useState('')
+ async function request(action:string){
+  if(action==='publish'&&!window.confirm('Publish this public LinkedIn post as '+name+'?\n\n'+text.trim()))return
+  setBusy(true)
+  setMessage('')
+  try{
+   const response=await fetch('/api/integrations/linkedin',action==='status'?{cache:'no-store'}:{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(action==='publish'?{action,name,text,confirmed:true}:{action})
+   })
+   const data=await response.json()
+   if(!response.ok){setMessage(data.error||'Connection failed.');return}
+   if(data.url){window.location.assign(data.url);return}
+   if(data.published){setText('');setMessage('Published on LinkedIn.');return}
+   setName(data.name)
+   setMessage(data.name?'Connected as '+data.name:'No profile connected in this session.')
+  }catch{setMessage('Request failed. Check LinkedIn before retrying.')}
+  finally{setBusy(false)}
+ }
+ return <section className="rounded-xl border border-amber-300/25 bg-black/30 p-4 space-y-3 text-sm">
+  <h3 className="font-bold text-amber-100">LinkedIn · Personal profile</h3>
+  <p>After connecting, reopen this panel and check your profile. Save any unsaved work before leaving the dashboard.</p>
+  <div className="flex flex-wrap gap-4 text-amber-200">
+   <button type="button" disabled={busy} onClick={()=>request('status')}>Check profile</button>
+   <button type="button" disabled={busy} onClick={()=>request(name?'disconnect':'connect')}>{name?'Disconnect this session':'Connect LinkedIn'}</button>
+  </div>
+  <p role="status" className="break-words">{busy?'Please wait…':message}</p>
+  {name&&<>
+   <label>Public text post as {name}
+    <textarea rows={6} maxLength={3000} disabled={busy} value={text} onChange={e=>{setText(e.target.value);setMessage('')}} placeholder="Paste a calendar draft or write a new post" className="mt-2 w-full rounded-lg bg-black p-3"/>
+   </label>
+   <p>{text.length}/3000 · Edits stay on this page until reload.</p>
+   <button type="button" disabled={busy||!text.trim()} onClick={()=>request('publish')} className="rounded-lg bg-amber-300 text-black font-bold px-4 py-2 disabled:opacity-50">Review and publish publicly</button>
+  </>}
+ </section>
 }
