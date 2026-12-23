@@ -19,6 +19,16 @@ function timerRequest(now:number){
 }
 
 function TimerCheck(){
+ const [channels,setChannels]=useState('')
+ async function checkChannels(){
+  setChannels('Checking account access…')
+  try{
+   const response=await fetch('/api/meta/status',{method:'POST',signal:AbortSignal.timeout(12000)})
+   if(!response.ok)throw Error()
+   const {facebook,instagram}=await response.json()
+   setChannels('Facebook · '+facebook+'\nInstagram · '+instagram)
+  }catch{setChannels('Account check unavailable. Check owner sign-in and try again.')}
+ }
  const [message,setMessage]=useState('')
  const [busy,setBusy]=useState(false)
  const running=useRef(false)
@@ -26,6 +36,7 @@ function TimerCheck(){
   if(running.current)return
   running.current=true
   setBusy(true)
+  void checkChannels()
   setMessage('Starting a 15-second timer…')
   async function send(payload:object){
    const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(12000)})
@@ -50,8 +61,9 @@ function TimerCheck(){
   finally{running.current=false;setBusy(false)}
  }
  return <div className="space-y-2">
-  <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-50">Test cloud timer without posting</button>
-  <p className="text-xs text-zinc-400">Runs a workflow without media. Meta account permissions are tested separately.</p>
+  <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-50">Check accounts &amp; timer without posting</button>
+  <p className="text-xs text-zinc-400">Checks account IDs and a 15-second cloud timer. Nothing is posted. Publishing permissions are not tested.</p>
+  <p role="status" className="whitespace-pre-line">{channels}</p>
   <p role="status">{message}</p>
  </div>
 }
