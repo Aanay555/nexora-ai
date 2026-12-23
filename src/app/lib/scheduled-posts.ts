@@ -19,3 +19,8 @@ export function receipt(job:{status:string;result?:{success?:boolean;fbStatus?:s
  if(job.status==='failed')return 'Failed · Check both profiles before retrying'
  return job.status
 }
+
+export function mergeSchedules(local:ScheduledPost[],remote:ScheduledPost[]){
+ const ids=new Set(local.map(row=>row.runId))
+ return [...local,...remote.filter(row=>!ids.has(row.runId))].sort((a,b)=>b.due-a.due)
+}

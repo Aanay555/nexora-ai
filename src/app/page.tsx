@@ -1,5 +1,5 @@
 'use client';
-import {readPosts,canCancel,receipt,type ScheduledPost} from './lib/scheduled-posts'
+import {mergeSchedules,readPosts,canCancel,receipt,type ScheduledPost} from './lib/scheduled-posts'
 import ShopCampaign,{TimerCheck} from './ShopCampaign'
 import ClientDesk from './ClientDesk'
 import SeoDraftStudio from './SeoDraftStudio'
@@ -1787,6 +1787,23 @@ export default function NexoraCommandCenter() {
   const [scheduledFor,setScheduledFor]=useState('');
   const [jobs,saveJobs]=useState<ScheduledPost[]>([])
   const historyRef=useRef<ScheduledPost[]>([])
+  const [remotePosts,setRemotePosts]=useState<ScheduledPost[]>([])
+  const [syncStatus,setSyncStatus]=useState('')
+  const [syncing,setSyncing]=useState(false)
+  const loadSchedules=React.useCallback(async()=>{
+    setSyncing(true)
+    try{
+      const res=await fetch('/api/schedule',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+      if(!res.ok)throw Error()
+      const rows=readPosts(await res.text())
+      setRemotePosts(rows)
+      setSyncStatus('History synced at '+new Date().toLocaleTimeString())
+    }catch{setSyncStatus('Cloud history unavailable. Showing saved or previously loaded entries.')}
+    finally{setSyncing(false)}
+  },[])
+  useEffect(()=>{
+    if(authorized&&!isDemoPlaying&&!isClientMode&&(activeTab==='clients'||activeTab==='marketing'))void loadSchedules()
+  },[authorized,isDemoPlaying,isClientMode,activeTab,loadSchedules])
   const [historyWarning,setHistoryWarning]=useState('')
   const [jobBusy,setJobBusy]=useState('')
   const [jobNotice,setJobNotice]=useState('')
@@ -1827,13 +1844,17 @@ export default function NexoraCommandCenter() {
   }
   function scheduleList(){
     if(!authorized||isDemoPlaying||isClientMode)return null
+    const remoteIds=new Set(remotePosts.map(row=>row.runId))
+    const items=mergeSchedules(jobs,remotePosts)
     return <section className="mb-5 space-y-3 rounded-2xl border border-white/10 bg-[#101c1b] p-4">
-      <h3 className="font-semibold text-amber-100">Scheduled posts · {jobs.length}</h3>
-      <p className="text-xs text-zinc-300">Last 100 schedules saved in this browser. Times are local. Refresh a post for its latest result.</p>
-      {!jobs.length&&<p className="text-sm">No schedules saved here yet.</p>}
+      <h3 className="font-semibold text-amber-100">Scheduled posts · {items.length}</h3>
+      <p className="text-xs text-zinc-300">Recent cloud and browser schedules in local time. Refresh each post for the latest delivery result.</p>
+      <button type="button" className="text-sm text-amber-200 underline" disabled={syncing} onClick={()=>void loadSchedules()}>{syncing?'Syncing…':'Sync history'}</button>
+      <span role="status" className="ml-3 text-xs text-zinc-300">{syncStatus}</span>
+      {!items.length&&!syncing&&<p className="text-sm">No schedules saved here yet.</p>}
       <p role="status" className="text-amber-200 break-words">{historyWarning} {jobNotice}</p>
-      <div className="max-h-80 space-y-2 overflow-y-auto">{jobs.map(job=><article key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
-        <strong>{job.name}</strong> · {new Date(job.due).toLocaleString()}
+      <div className="max-h-80 space-y-2 overflow-y-auto">{items.map(job=><article key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
+        <strong>{job.name}</strong> <span className="text-xs text-amber-200">{remoteIds.has(job.runId)?'Cloud history':'Browser history'}</span> · {new Date(job.due).toLocaleString()}
         <p className="my-1 text-emerald-100">{job.status}</p>
         {job.checked&&<p className="text-xs text-zinc-400">Checked {new Date(job.checked).toLocaleString()}</p>}
         <button type="button" disabled={!!jobBusy} className="py-2 underline mr-5" onClick={()=>inspectJob(job)}>{jobBusy===job.runId?'Checking…':'Refresh status'}</button>
