@@ -16,6 +16,19 @@ const posts=[
 ]
 
 export function TimerCheck(){
+ const [storage,setStorage]=useState('')
+ const [testing,setTesting]=useState(false)
+ async function testStorage(){
+  setTesting(true)
+  setStorage('Checking private storage…')
+  try{
+   const res=await fetch('/api/schedule/check',{method:'POST',signal:AbortSignal.timeout(25000)})
+   if(res.status===401){setStorage('Please sign in again.');return}
+   if(!res.ok)throw Error()
+   setStorage((await res.json()).message)
+  }catch{setStorage('Storage unconfirmed. Check private bucket access and the server connection.')}
+  finally{setTesting(false)}
+ }
  const [channels,setChannels]=useState('')
  const [message,setMessage]=useState('')
  const [seconds,setSeconds]=useState(0)
@@ -37,6 +50,8 @@ export function TimerCheck(){
   }
  }
  return <div className="rounded-xl bg-black/20 p-3 space-y-2">
+  <button type="button" className="underline text-amber-200" disabled={testing} onClick={testStorage}>Verify private cloud storage</button>
+  <p role="status">{storage}</p>
   <p className="text-xs text-zinc-300">Check account IDs and a 15-second cloud timer. No posts are sent. Publishing permissions are separate.</p>
   <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-70">{busy?'Checking · '+seconds+'s / 60s':'Check accounts & timer without posting'}</button>
   <p role="status" className="whitespace-pre-line">{channels}</p>
