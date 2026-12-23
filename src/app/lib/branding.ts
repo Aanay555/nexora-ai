@@ -1,0 +1,1 @@
+export const bio='I build AI agents and automations for small teams. DM me one task you repeat every day.'
