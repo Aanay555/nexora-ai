@@ -3,10 +3,10 @@ import { owner } from '../../../lib/owner';
 
 export const dynamic = 'force-dynamic';
 
-function isoDate(daysAgo: number) {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() - daysAgo);
-  return date.toISOString().slice(0, 10);
+function reportPeriod() {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Los_Angeles' }).format(new Date());
+  const day = (offset: number) => new Date(Date.parse(today) - offset * 86400000).toISOString().slice(0,10);
+  return { startDate: day(29), endDate: day(2) };
 }
 
 async function getGoogleAccessToken() {
@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ configured: false, error: 'Set GOOGLE_SEARCH_CONSOLE_SITE_URL and Google OAuth credentials.' }, { status: 200, headers: { 'Cache-Control': 'private, no-store' } });
   }
   try {
+    const period = reportPeriod();
     const accessToken = await getGoogleAccessToken();
     const response = await fetch(
       'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(siteUrl) + '/searchAnalytics/query',
@@ -47,8 +48,7 @@ export async function GET(req: NextRequest) {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          startDate: isoDate(28),
-          endDate: isoDate(2),
+          ...period,
           dimensions: ['query'],
           rowLimit: 10,
           dataState: 'final',
@@ -69,8 +69,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       configured: true,
       siteUrl,
-      period: { startDate: isoDate(28), endDate: isoDate(2) },
-      rows: rows.map((row: any) => ({
+      period,
+      rows: rows.map((row: {keys?:string[], clicks:number, impressions:number, ctr:number, position:number}) => ({
         query: Array.isArray(row.keys) ? String(row.keys[0] || '') : '',
         clicks: Number(row.clicks || 0),
         impressions: Number(row.impressions || 0),
