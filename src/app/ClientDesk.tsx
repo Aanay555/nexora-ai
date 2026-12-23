@@ -1,6 +1,7 @@
 'use client'
 import {useState, type FormEvent} from 'react'
 import MarketingCalendar from './MarketingCalendar'
+import SearchConsoleInsights from './SearchConsoleInsights'
 
 type Row={id:string;email:string;date:string;brief:string}
 type LeadRow={id:string;customer_name:string;intent_score:number|null;stage:string;created_at:string;product_id?:string;products?:{name:string}|null}
@@ -95,6 +96,7 @@ export default function ClientDesk(){
  <summary className="cursor-pointer text-amber-200 font-bold">Client enquiries, AI proposals &amp; weekly promotion</summary>
  <div className="space-y-4 mt-4">
  <MarketingCalendar/>
+ <SearchConsoleInsights/>
  <button className="underline" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
  <p role="status">{message}</p>
  <section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
