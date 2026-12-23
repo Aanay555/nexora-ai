@@ -311,17 +311,17 @@ const DEMO_STEPS = [
     stepNumber: 7,
     tab: 'blog' as const,
     en: {
-      title: 'Tab 5: Autonomous SEO Blog Studio (Blogger)',
+      title: 'Tab 5: Blog studio (Blogger)',
       summary: 'Generate complete SEO articles with AI featured images and publish directly to Google Blogger in 1 click.',
       highlights: [
         'Generates full SEO-optimized HTML articles + custom header visuals.',
         'Publishes live to iqguidehub.blogspot.com directly from Nexora AI.',
       ],
       narration:
-        'Finally, Tab 5 is the Autonomous SEO Blog Studio. Simply enter a topic and keywords, click Auto-Publish SEO Blog, and Nexora AI writes the full article, generates a featured image, and publishes it directly to your Google Blogger site. Thank you for watching.',
+        'Finally, Tab 5 is the Blog studio. Simply enter a topic and keywords, click Auto-Publish SEO Blog, and Nexora AI writes the full article, generates a featured image, and publishes it directly to your Google Blogger site. Thank you for watching.',
     },
     ur: {
-      title: 'Tab 5: Autonomous SEO Blog Studio (Blogger)',
+      title: 'Tab 5: Blog studio (Blogger)',
       summary: 'Ek click mein SEO article aur image bana kar seedha Google Blogger par publish karein.',
       highlights: [
         'Topic aur keywords likhein, AI khud mukammal SEO article aur image banata hai.',
@@ -872,7 +872,7 @@ export default function NexoraCommandCenter() {
   const [isClientMode, setIsClientMode] = useState(false);
   const [copiedClientLink, setCopiedClientLink] = useState(false);
   const [copiedPostId, setCopiedPostId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'products' | 'marketing' | 'sales' | 'evals' | 'blog'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'marketing' | 'sales' | 'evals' | 'blog' | 'clients'>('products');
   const [products, setProducts] = useState<Product[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedProductId, setSelectedProductId] = useState<string>('');
@@ -885,7 +885,7 @@ export default function NexoraCommandCenter() {
   const [generating, setGenerating] = useState(false);
   const [telemetry, setTelemetry] = useState<{ reasoning: string; tokens_used: number; latency_ms: number } | null>(null);
 
-  // Autonomous SEO Blog Studio State (Google Blogger)
+  // Blog studio State (Google Blogger)
   const [blogTopic, setBlogTopic] = useState('');
   const [blogKeywords, setBlogKeywords] = useState('');
   const [blogLabels, setBlogLabels] = useState('AI Automation, Guide');
@@ -939,7 +939,7 @@ export default function NexoraCommandCenter() {
   const demoRunIdRef = useRef<number>(0);
   const resumeSpeakRef = useRef<(() => void) | null>(null);
   const savedSnapshotRef = useRef<{
-    activeTab: 'products' | 'marketing' | 'sales' | 'evals' | 'blog';
+    activeTab: 'products' | 'marketing' | 'sales' | 'evals' | 'blog' | 'clients';
     chatHistory: ChatMessage[];
     latestXray: ChatMessage['xray'] | null;
     evalReport: {
@@ -1516,7 +1516,7 @@ export default function NexoraCommandCenter() {
     setTimeout(() => setCopiedClientLink(false), 2500);
   }
 
-  // Autonomous SEO Blog Studio Handlers (Google Blogger)
+  // Blog studio Handlers (Google Blogger)
   async function handleBlogFeaturedImageUpload(file?: File) {
     if (!file) return;
     setUploadingBlogImage(true);
@@ -2510,271 +2510,73 @@ ${pack.audience_targeting}`
           },
         ]
       : paginatedLogs;
-
+  const deskRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(isClientMode||isDemoPlaying)return
+    const desk=deskRef.current?.querySelector('details')
+    if(activeTab==='clients'&&desk)desk.open=true
+    if(authorized&&!showCover)window.scrollTo(0,0)
+  },[activeTab,authorized,isClientMode,isDemoPlaying,showCover])
   if(!authorized&&!isDemoPlaying&&(!showCover||isClientMode))return <main className="max-w-lg mx-auto py-32 px-6 space-y-6 text-amber-100">
   <h1 className="text-3xl">Private workspace</h1>
   <a href="/owner" className="block rounded-xl bg-amber-300 text-black p-3 text-center">Owner sign-in</a><a className="block" href="/">Return to guided tour</a></main>
   if (showCover && !isClientMode) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#050507] via-[#0B0B10] to-[#171209] text-zinc-100 flex flex-col justify-between relative overflow-hidden font-sans">
-        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[380px] rounded-full bg-amber-500/12 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 w-[450px] h-[350px] rounded-full bg-yellow-500/8 blur-3xl" />
-
-        <header className="max-w-6xl w-full mx-auto px-6 pt-6 pb-4 flex items-center justify-between gap-4 relative z-10">
-          <div className="flex items-center gap-3.5">
-            <NexoraLogo />
-            <div>
-              <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 bg-clip-text text-transparent block leading-none">
-                NEXORA AI
-              </span>
-              <span className="text-[11px] text-amber-300/80 font-medium">
-                Autonomous Sales & Marketing Engine
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:inline-flex items-center rounded-xl border border-amber-500/35 bg-[#121218] p-0.5">
-              <button
-                type="button"
-                onClick={() => setDemoLang('en')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                  demoLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setDemoLang('ur')}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
-                  demoLang === 'ur' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
-                }`}
-              >
-                اردو
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => startInteractiveDemo(demoLang)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-bold cursor-pointer transition"
-            >
-              <Volume2 className="h-3.5 w-3.5 text-amber-400" />
-              Voice Demo ({demoLang === 'en' ? 'EN' : 'اردو'})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => authorized?setShowCover(false):location.assign('/owner')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 text-xs font-extrabold cursor-pointer shadow-lg shadow-amber-500/20 transition"
-            >
-              Open Dashboard <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
+      <div className="min-h-screen bg-[#0b1012] text-stone-100 font-sans" style={{backgroundImage:'radial-gradient(ellipse at 77% 28%, #193834, transparent 48%)'}}>
+        <header className="max-w-6xl mx-auto px-5 py-6 flex items-center justify-between border-b border-white/10">
+          <div className="flex gap-3 items-center font-bold tracking-widest"><NexoraLogo/> NEXORA AI</div>
+          <nav className="flex gap-6 text-sm items-center">
+            <a className="hidden sm:block hover:text-amber-200" href="/services">Services</a>
+            <button className="cursor-pointer border border-white/20 rounded-full px-4 py-2 hover:bg-white/10" onClick={()=>authorized?setShowCover(false):location.assign('/owner')}>{authorized?'Open dashboard':'Owner sign-in'}</button>
+          </nav>
         </header>
-
-        <section className="max-w-6xl w-full mx-auto px-6 py-8 md:py-12 space-y-10 relative z-10">
-          <div className="max-w-3xl mx-auto text-center space-y-5">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/12 border border-amber-400/40 text-amber-300 text-xs font-bold tracking-wide uppercase">
-              <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-              Social media automation for online shops
-            </div>
-
-            <div className="flex items-center justify-center gap-4 pt-1">
-              <NexoraLogo large />
-              <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-amber-100 via-amber-300 to-yellow-500 bg-clip-text text-transparent">
-                Nexora AI
-              </h1>
-            </div>
-
-            <p className="text-lg sm:text-xl font-semibold text-amber-100/95 leading-snug">
-      Schedule Facebook and Instagram posts and reels
-            </p>
-
-            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl mx-auto">
-      Turn a product photo into campaign copy, prepare a reel and choose when it goes live. Once your schedule is saved, you can close your laptop.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
-              <a className="rounded-2xl border border-amber-300 px-6 py-3.5 font-bold text-amber-200 text-sm" href="/services">Get a custom setup →</a>
-              <button
-                type="button"
-                onClick={() => authorized?setShowCover(false):location.assign('/owner')}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-zinc-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 transition cursor-pointer"
-              >
-                Launch Command Center
-                <ArrowRight className="h-4 w-4" />
-              </button>
-
-              <div className="inline-flex items-center rounded-2xl bg-[#15151E] border border-amber-400/55 p-1">
-                <button
-                  type="button"
-                  onClick={() => setDemoLang('en')}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    demoLang === 'en' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
-                  }`}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDemoLang('ur')}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    demoLang === 'ur' ? 'bg-amber-400 text-zinc-950' : 'text-zinc-400 hover:text-amber-200'
-                  }`}
-                >
-                  اردو
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startInteractiveDemo(demoLang)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-amber-200 hover:text-amber-100 font-bold text-sm transition cursor-pointer"
-                >
-                  <Volume2 className="h-4 w-4 text-amber-400" />
-                  Guided Voice Tour ({demoLang === 'en' ? 'English' : 'اردو'})
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCover(false);
-                  setActiveTab('blog');
-                }}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#121218] hover:bg-zinc-900 border border-zinc-700 hover:border-amber-500/45 text-zinc-200 font-semibold text-sm transition cursor-pointer"
-              >
-                <FileText className="h-4 w-4 text-amber-400" />
-                Auto-Publish SEO Blog
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div
-              onClick={() => {
-                setShowCover(false);
-                setActiveTab('products');
-              }}
-              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                  <Layers className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold text-amber-400/80">MODULE 01</span>
-              </div>
-              <h3 className="text-base font-bold text-amber-50">Service & Offer Engine</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Upload client real product photos & real product videos, pricing, slots, and strict discount caps.
-              </p>
-            </div>
-
-            <div
-              onClick={() => {
-                setShowCover(false);
-                setActiveTab('marketing');
-              }}
-              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                  <Zap className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold text-amber-400/80">MODULE 02</span>
-              </div>
-              <h3 className="text-base font-bold text-amber-50">Paid Ads & Reel Studio</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Publish client real product photos & videos or render 15s AI voiceover Video Reels to FB & IG.
-              </p>
-            </div>
-
-            <div
-              onClick={() => {
-                setShowCover(false);
-                setActiveTab('sales');
-              }}
-              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                  <Bot className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold text-amber-400/80">MODULE 03</span>
-              </div>
-              <h3 className="text-base font-bold text-amber-50">AI Sales Inbox</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-      Review buyer questions, intent scores and requests that need human approval.
-              </p>
-            </div>
-
-            <div
-              onClick={() => {
-                setShowCover(false);
-                setActiveTab('evals');
-              }}
-              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                  <ShieldCheck className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold text-amber-400/80">MODULE 04</span>
-              </div>
-              <h3 className="text-base font-bold text-amber-50">Safety Evals & Logs</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-      Run six pricing and handoff checks on your selected offer. Inspect recent activity and response times.
-              </p>
-            </div>
-
-            <div
-              onClick={() => {
-                setShowCover(false);
-                setActiveTab('blog');
-              }}
-              className="p-5 rounded-2xl bg-[#101016]/95 border border-amber-500/30 hover:border-amber-400/70 transition cursor-pointer space-y-2.5 shadow-lg"
-            >
-              <div className="flex items-center justify-between">
-                <span className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300">
-                  <FileText className="h-5 w-5" />
-                </span>
-                <span className="text-[11px] font-bold text-amber-400/80">MODULE 05</span>
-              </div>
-              <h3 className="text-base font-bold text-amber-50">SEO Blog Studio</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                Write SEO articles with AI featured visuals and publish directly to Google Blogger in 1 click.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#0E0E14]/90 border border-amber-500/25 text-center">
+        <main className="max-w-6xl mx-auto px-5">
+          <section className="grid lg:grid-cols-[1.2fr_1fr] items-center gap-12 py-14 lg:py-24">
             <div>
-              <span className="text-xl font-extrabold text-amber-300 block">{loaded.products?products.length:loaded.products===false?"N/A":"…"}</span>
-              <span className="text-[11px] text-zinc-400">Configured Offers</span>
+              <p className="text-xs uppercase tracking-[.2em] text-amber-200 mb-6">Social media for online shops</p>
+              <h1 className="text-5xl sm:text-7xl font-semibold tracking-[-.055em] leading-[1.05]">One product photo.<br/><span className="font-serif italic font-normal text-amber-100">A week of ideas.</span></h1>
+              <p className="mt-6 max-w-md text-lg leading-8 text-stone-300">Create captions and reels for Facebook and Instagram. Review each post, choose a time and let Nexora publish it while you’re away.</p>
+              <div className="mt-8 flex gap-3 flex-wrap items-center">
+                <a href="/services" className="flex gap-3 items-center rounded-full bg-amber-200 text-zinc-950 font-semibold px-6 py-3 hover:bg-amber-100">Plan my campaign <ArrowRight size={17}/></a>
+                <button onClick={()=>startInteractiveDemo(demoLang)} className="flex gap-2 items-center px-4 py-3 rounded-full border border-white/20 cursor-pointer hover:bg-white/10"><Play size={16}/> Play voice tour</button>
+                <select aria-label="Voice tour language" className="bg-[#101919] rounded-xl p-2 text-sm" value={demoLang} onChange={e=>setDemoLang(e.target.value==='ur'?'ur':'en')}><option value="en">English</option><option value="ur">اردو</option></select>
+              </div>
             </div>
-            <div>
-              <span className="text-xl font-extrabold text-amber-300 block">{loaded.campaigns?campaigns.length:loaded.campaigns===false?"N/A":"…"}</span>
-              <span className="text-[11px] text-zinc-400">Generated Ad Packs</span>
-            </div>
-            <div>
-              <span className="text-xl font-extrabold text-amber-300 block">{loaded.logs?logs.length:loaded.logs===false?"N/A":"…"}</span>
-              <span className="text-[11px] text-zinc-400">Recent agent records</span>
-            </div>
-            <div>
-              <span className="text-xl font-extrabold text-emerald-400 block">{logs.length ? logs.filter(l=>l.guardrail_triggered).length : '—'}</span>
-              <span className="text-[11px] text-zinc-400">Recent guardrail flags</span>
-            </div>
-          </div>
-        </section>
-
-        <div className="mx-auto max-w-6xl w-full px-6 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
-          <span>Explore the original workflow with the guided tour. Tour results are examples.</span>
-          <div className="flex gap-4 text-amber-300"><a href="/api/mcp" target="_blank" rel="noreferrer">MCP status ↗</a><a href="https://github.com/Aanay555/nexora-ai" target="_blank" rel="noreferrer">View project ↗</a></div>
-        </div>
-        <footer className="max-w-6xl w-full mx-auto px-6 py-5 border-t border-amber-500/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 relative z-10">
-          <span>Nexora AI • Autonomous Revenue, Marketing & Sales Command Center</span>
-          <span className="text-amber-400/80 font-medium">Next.js • Supabase • Gemini Multi-Agent Orchestration</span>
-        </footer>
+            <figure className="w-full max-w-md mx-auto rounded-[2rem] border border-white/15 p-4 bg-[#142322] shadow-2xl">
+              <figcaption className="flex justify-between items-center px-2 pb-4 pt-1 text-xs tracking-widest uppercase text-stone-300">Sample campaign <span className="text-emerald-200 flex gap-2 items-center"><Clock size={14}/> Mon · 9 am</span></figcaption>
+              <svg viewBox="0 0 400 276" className="w-full rounded-2xl" role="img" aria-label="Sample coffee advert with an illustrated espresso cup">
+                <defs>
+                  <linearGradient id="paper" x2="1" y2="1"><stop stopColor="#ffdfac"/><stop offset="1" stopColor="#cb733f"/></linearGradient>
+                  <radialGradient id="coffee"><stop stopColor="#33160f"/><stop offset=".83" stopColor="#6e3017"/><stop offset="1" stopColor="#d98f45"/></radialGradient>
+                </defs>
+                <rect width="400" height="276" fill="url(#paper)"/>
+                <g fill="#352415"><text x="24" y="36" fontSize="11" letterSpacing="3">MESA COFFEE</text>
+                <text x="22" y="106" fontFamily="Georgia,serif" fontSize="43">Slow</text><text x="22" y="149" fontFamily="Georgia,serif" fontStyle="italic" fontSize="41">mornings.</text>
+                <text x="24" y="246" fontSize="12" letterSpacing="2">HOUSE BLEND</text></g>
+                <g transform="translate(312 152) rotate(42)">
+                  <ellipse cx="16" cy="35" rx="113" ry="105" fill="#592816" opacity=".34"/>
+                  <circle r="110" fill="#18423e" stroke="#36605a" strokeWidth="5"/>
+                  <circle r="87" fill="#102d2b"/>
+                  <rect x="52" y="-12" width="50" height="24" rx="12" fill="#f8debb"/>
+                  <circle r="73" fill="url(#coffee)" stroke="#fff0d8" strokeWidth="9"/>
+                  <path d="M0 42 C-95 -22 -21 -54 0 -16 C22 -54 95 -22 0 42" fill="#ffdfae"/>
+                  <path d="M0 33 Q-60 -18 0 1 Q60 -18 0 33" fill="#b6703c"/>
+                  <path d="M0 26 Q-33 -5 0 9 Q33 -5 0 26" fill="#ffeac5"/>
+                </g>
+              </svg>
+              <p className="px-2 py-4 text-sm leading-6">Meet our house blend. Notes of cocoa and toasted almond, roasted fresh for your Monday ritual.</p>
+              <div className="border-t border-white/10 px-2 pt-3 flex items-center gap-2 text-xs text-stone-300"><CheckCircle2 size={16} className="text-emerald-300"/> Facebook &amp; Instagram</div>
+            </figure>
+          </section>
+          <section aria-label="How it works" className="grid sm:grid-cols-3 gap-7 border-y border-white/15 py-9">
+            {[
+              ['Choose a product','Start with your own photo, video or service description.'],
+              ['Review your post','Edit the AI draft to match your voice and check the media.'],
+              ['Set a time','Choose your channels and publish now or schedule for later.']
+            ].map(([title,copy],i)=><div key={title}><h2 className="text-lg font-semibold"><span className="text-amber-200 text-xs mr-3">0{i+1}</span>{title}</h2><p className="text-stone-400 mt-2 text-sm leading-6">{copy}</p></div>)}
+          </section>
+        </main>
+        <footer className="max-w-6xl mx-auto px-5 py-8 text-sm text-stone-400 flex justify-between"><span>Nexora AI</span><a href="/services" className="text-amber-200">Explore services →</a></footer>
       </div>
     );
   }
@@ -2796,7 +2598,7 @@ ${pack.audience_targeting}`
                     Nexora AI
                   </h1>
                   <p className="text-[11px] text-amber-400/85 font-medium leading-tight">
-                    Autonomous Sales & Marketing Engine
+                    Social media studio
                   </p>
                 </div>
               </div>
@@ -2817,7 +2619,7 @@ ${pack.audience_targeting}`
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 text-amber-300 text-xs font-semibold cursor-pointer transition"
               >
                 <Home className="h-3.5 w-3.5 text-amber-400" />
-                System Cover
+                Homepage
               </button>
 
               <button
@@ -2834,7 +2636,114 @@ ${pack.audience_targeting}`
               </button>
             </div>
 
-            <div className="mb-5 space-y-1.5">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav aria-label="Workspace" className="grid grid-cols-2 md:grid-cols-1 gap-2">
+              <button
+                onClick={() => setActiveTab('products')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'products'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <Layers className="h-4 w-4 text-amber-400" />
+                Products & services
+              </button>
+
+              <button
+                onClick={() => setActiveTab('marketing')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'marketing'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <Sparkles className="h-4 w-4 text-amber-400" />
+                Create & schedule
+              </button>
+{authorized&&!isDemoPlaying&&<button className={'flex gap-3 items-center px-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer hover:bg-zinc-800 '+(activeTab==='clients'?'text-amber-200 bg-amber-400/10':'text-zinc-300')} onClick={()=>setActiveTab('clients')}><User size={17}/>Clients &amp; campaigns</button>}
+              <button
+                onClick={() => setActiveTab('sales')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'sales'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <MessageSquare className="h-4 w-4 text-amber-400" />
+                Sales chat
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTab('evals');
+                  fetchLogs();
+                }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'evals'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <Activity className="h-4 w-4 text-amber-400" />
+                Activity & checks
+              </button>
+
+              <button
+                onClick={() => setActiveTab('blog')}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'blog'
+                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
+                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
+                }`}
+              >
+                <FileText className="h-4 w-4 text-amber-400" />
+                Blog studio
+              </button>
+            </nav>
+<details className="mt-4 text-sm text-zinc-300" open={isDemoPlaying||undefined}><summary className="cursor-pointer py-2">Voice tour</summary>            <div className="mb-5 space-y-1.5">
               <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#141419] border border-amber-500/30">
                 <button
                   type="button"
@@ -2875,77 +2784,12 @@ ${pack.audience_targeting}`
                   </>
                 )}
               </button>
-            </div>
-
-            <nav className="space-y-2">
-              <button
-                onClick={() => setActiveTab('products')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  activeTab === 'products'
-                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
-                }`}
-              >
-                <Layers className="h-4 w-4 text-amber-400" />
-                1. Service & Offer Engine
-              </button>
-
-              <button
-                onClick={() => setActiveTab('marketing')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  activeTab === 'marketing'
-                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
-                }`}
-              >
-                <Sparkles className="h-4 w-4 text-amber-400" />
-                2. Paid Ads & Reel Studio
-              </button>
-
-              <button
-                onClick={() => setActiveTab('sales')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  activeTab === 'sales'
-                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
-                }`}
-              >
-                <MessageSquare className="h-4 w-4 text-amber-400" />
-                3. Client DM Closer
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveTab('evals');
-                  fetchLogs();
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  activeTab === 'evals'
-                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
-                }`}
-              >
-                <Activity className="h-4 w-4 text-amber-400" />
-                4. X-Ray Logs & Evals
-              </button>
-
-              <button
-                onClick={() => setActiveTab('blog')}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
-                  activeTab === 'blog'
-                    ? 'bg-gradient-to-r from-amber-500/20 via-amber-400/10 to-transparent text-amber-300 border border-amber-400/55 shadow-sm shadow-amber-500/10'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-amber-200 border border-transparent'
-                }`}
-              >
-                <FileText className="h-4 w-4 text-amber-400" />
-                5. SEO Blog Studio
-              </button>
-            </nav>
+            </div></details>
           </div>
 
           <div className="mt-8 pt-4 border-t border-amber-500/20 text-xs text-zinc-400 space-y-2.5">
             <div>
-              <p className="font-semibold text-amber-300 mb-1.5">Active Offer / Service:</p>
+              <p className="font-semibold text-amber-300 mb-1.5">Selected offer</p>
               <select
                 value={selectedProductId}
                 onChange={(e) => setSelectedProductId(e.target.value)}
@@ -2970,7 +2814,15 @@ ${pack.audience_targeting}`
         </aside>
       )}
 
-      <main className="flex-1 p-6 md:p-8 pb-16 overflow-y-auto">
+      <main className="min-w-0 flex-1 p-4 md:p-8 pb-16 overflow-y-auto">
+        {authorized&&!isDemoPlaying&&!isClientMode&&<section className="max-w-6xl mx-auto mb-7 rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-wrap gap-4 justify-between items-center bg-gradient-to-r from-[#183832] to-[#101617]">
+          <div><p className="text-xs uppercase tracking-[.2em] text-emerald-200 mb-2">Private workspace</p>
+          <p className="font-semibold text-xl">{activeTab==='products'?'Start with your product or service':activeTab==='marketing'?'Create, review and schedule':activeTab==='clients'?'Clients & campaigns':activeTab==='sales'?'Sales conversations':activeTab==='blog'?'Blog studio':'Activity & checks'}</p>
+          <p className="text-sm text-zinc-300 mt-1">{activeTab==='products'?'Add an offer below, then select Create & schedule.':selectedProduct?.name||'Choose an offer from Products & services.'}</p></div>
+          <div className="flex flex-wrap gap-3 items-center">
+          {activeTab!=='marketing'&&<button className="rounded-xl px-4 py-3 font-semibold text-sm bg-amber-200 text-zinc-950 cursor-pointer hover:bg-amber-100" onClick={()=>setActiveTab('marketing')}>Create &amp; schedule →</button>}
+                  {authorized&&!isDemoPlaying&&<div className="flex justify-end "><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
+          </div></section>}
         {isClientMode && (
           <div className="max-w-6xl mx-auto mb-6 p-4 rounded-2xl bg-[#101015]/95 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3">
@@ -3008,13 +2860,13 @@ ${pack.audience_targeting}`
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3">
-                  <h2 className="text-2xl font-bold text-amber-50">Service & Product Offer Engine</h2>
+                  <h2 className="text-2xl font-bold text-amber-50">Products & services</h2>
                   <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
                     {products.length} Total
                   </span>
                 </div>
                 <p className="text-sm text-zinc-400 mt-1">
-                  Configure your products & upload real product photos or real product videos. Ads and Sales agents inherit everything automatically.
+                  Save a name, price and photo or video to reuse across posts.
                 </p>
               </div>
 
@@ -3165,14 +3017,14 @@ ${pack.audience_targeting}`
           </div>
         )}
 
-        {authorized&&!isDemoPlaying&&<div className="flex justify-end mb-2"><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
-        {authorized&&!isDemoPlaying&&<ClientDesk/>}
+
+{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto"><ClientDesk/></div>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-amber-50">Paid Ads, Client Real Product Media & Reel Studio</h2>
+                <h2 className="text-2xl font-bold text-amber-50">Post studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
                   Upload a product image or video, or generate a voiceover reel. Publishing shares an organic post. It does not launch a paid campaign.
                 </p>
@@ -3183,7 +3035,7 @@ ${pack.audience_targeting}`
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#14141A] hover:bg-amber-500/15 border border-amber-500/35 text-amber-300 font-semibold text-xs transition cursor-pointer self-start"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshingAll ? 'animate-spin' : ''}`} />
-                Refresh Ads
+                Refresh
               </button>
             </div>
 
@@ -3349,13 +3201,13 @@ ${pack.audience_targeting}`
             {platform==='Facebook & Instagram Ads' && (
               <section className="rounded-2xl border border-amber-400/30 bg-[#111117] p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="font-bold text-amber-100">Auto Publish · Facebook + Instagram</h3>
+                  <h3 className="font-bold text-amber-100">Publish or schedule · Facebook & Instagram</h3>
                   <select className="rounded-xl bg-black/40 p-2 text-sm text-amber-100" aria-label="Post format" disabled={generating||!!publishingState} value={autoMode} onChange={e=>setAutoMode(e.target.value==='REEL'?'REEL':'IMAGE')}>
                     <option value="IMAGE">Product image</option><option value="REEL">Video / Reel</option>
                   </select>
                 </div>
                 {autoMode==='IMAGE' && <label className="block text-sm text-amber-100"><input type="checkbox" checked={textPoster} disabled={generating} onChange={e=>useTypePoster(e.target.checked)}/> Text poster only · no photo or AI image request</label>}
-                <label className="block text-sm">Optional local start time <input aria-label="Local start time" type="datetime-local" value={scheduledFor} disabled={generating} className="p-2 rounded-xl bg-zinc-800" onChange={e=>setScheduledFor(e.target.value)}/></label>
+                <label className="block text-sm">Schedule for later (local time, optional) <input aria-label="Local start time" type="datetime-local" value={scheduledFor} disabled={generating} className="p-2 rounded-xl bg-zinc-800" onChange={e=>setScheduledFor(e.target.value)}/></label>
                 <p className="text-xs text-zinc-400">Cloud schedule · Up to 30 days. Keep this tab open until the schedule is saved. A matching draft may be reused. Your browser time zone is used.</p>
                 {jobs.map(job=><div key={job.runId} className="rounded-xl p-3 bg-black/30 text-sm break-words">
                   <p>{job.name} · {new Date(job.due).toLocaleString()}</p><p>{job.status}</p>
@@ -3760,7 +3612,7 @@ ${pack.audience_targeting}`
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-amber-50">Client Discovery & DM Sales Closer</h2>
+                <h2 className="text-2xl font-bold text-amber-50">Sales chat</h2>
                 <p className="text-sm text-zinc-400 mt-1">
                   {isClientMode
                     ? 'Ask about deliverables, pricing, or reserve your project slot with our Nexora AI Specialist.'
@@ -4113,7 +3965,7 @@ ${pack.audience_targeting}`
             <SeoDraftStudio/>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-amber-50">Autonomous SEO Blog Studio</h2>
+                <h2 className="text-2xl font-bold text-amber-50">Blog studio</h2>
                 <p className="text-sm text-zinc-400 mt-1">
                   Generate complete SEO articles with a featured image and publish directly to{' '}
                   <a
