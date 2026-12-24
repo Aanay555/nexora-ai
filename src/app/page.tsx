@@ -3882,7 +3882,7 @@ ${pack.audience_targeting}`
           </div>
         )}
 
-        {authorized&&!isDemoPlaying&&!isClientMode&&<section hidden={activeTab!=='evals'} className="mb-5 p-4 rounded-xl border border-amber-300/25"><h2 className="font-bold text-amber-100">Accounts &amp; scheduling</h2><TimerCheck/></section>}
+        {authorized&&!isDemoPlaying&&!isClientMode&&<section hidden={activeTab!=='evals'} className="mb-5 p-4 rounded-xl border border-amber-300/25"><h2 className="font-bold text-amber-100">Accounts &amp; scheduling</h2><TimerCheck/>{activeTab==='evals'&&<ScreenCheck/>}</section>}
         {!isClientMode && activeTab==='evals' && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" aria-label="Recent activity">
           {[
             ['Recent records',loaded.logs?logs.length:'—'],['Guardrail flags',logs.length?logs.filter(l=>l.guardrail_triggered).length:'—'],
@@ -4802,4 +4802,17 @@ ${pack.audience_targeting}`
       )}
     </div>
   );
+}
+
+function ScreenCheck(){
+ const [width,setWidth]=useState(0)
+ const [topLevel,setTopLevel]=useState(false)
+ useEffect(()=>{setTopLevel(window.self===window.top)},[])
+ if(!topLevel)return null
+ return <details className="mt-5 border-t border-white/10 pt-4" onToggle={e=>{if(!e.currentTarget.open)setWidth(0)}}>
+ <summary className="cursor-pointer font-semibold">Mobile layout preview</summary>
+ <p className="my-3 text-sm">View the live workspace at a phone width. Changes inside the preview are real. Switching widths clears unsaved preview edits.</p>
+ <div className="flex flex-wrap gap-2">{[320,360,390].map(w=><button key={w} type="button" aria-pressed={width===w} onClick={()=>setWidth(w)} className="min-h-11 rounded-lg border border-amber-200/40 px-3 aria-pressed:bg-amber-200 aria-pressed:text-black">{w} px</button>)}</div>
+ {width>0&&<div className="mt-4 max-w-full overflow-x-auto"><iframe title="Mobile workspace" style={{width,minWidth:width,height:760,border:0}} src="/?dashboard=1"/></div>}
+ </details>
 }
