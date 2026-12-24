@@ -87,7 +87,7 @@ Return JSON fields: subject, summary, scope, deliverables, assumptions, question
 The email body must be ready for the owner to review and manually send. Do not send it.`;
 
     const response = await ai.models.generateContent({
-      model: process.env.NEXORA_PROPOSAL_MODEL?.trim() || 'gemini-2.5-flash',
+      model: process.env.NEXORA_PROPOSAL_MODEL?.trim() || process.env.NEXORA_MARKETING_MODEL?.trim() || 'gemini-3.5-flash-lite',
       contents: prompt,
       config: {
         responseMimeType: 'application/json',
@@ -118,7 +118,7 @@ The email body must be ready for the owner to review and manually send. Do not s
     if(verify){
       const key='health-'+randomUUID()+'.json'
       const bytes=Buffer.from(JSON.stringify({internalCheck:true,draft}))
-      const model=process.env.NEXORA_PROPOSAL_MODEL?.trim() || 'gemini-2.5-flash'
+      const model=process.env.NEXORA_PROPOSAL_MODEL?.trim() || process.env.NEXORA_MARKETING_MODEL?.trim() || 'gemini-3.5-flash-lite'
       const result=(message:string)=>NextResponse.json({message:model+' · Gemini draft validated. '+message},{headers:{'Cache-Control':'no-store'}})
       try{
         const storage=await getPrivateBucket()
