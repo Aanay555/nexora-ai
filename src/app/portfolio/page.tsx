@@ -1,6 +1,6 @@
 import Lettings from './Lettings'
 import Support from './Support'
-export const metadata={title:'Uzma | AI automation portfolio',description:'Try a customer support demo and explore how Uzma built Nexora for Facebook and Instagram publishing.',alternates:{canonical:'/portfolio'}}
+export const metadata={title:'Uzma | AI automation portfolio',description:'Try Uzma’s customer support and UK property demos and see her social publishing workflow.',alternates:{canonical:'/portfolio'},openGraph:{url:'/portfolio',title:'Uzma | AI automation portfolio',description:'Try interactive shop and property demos.',images:['/opengraph-image']}}
 export default function Portfolio(){
  return <main className="min-h-screen bg-[#071917] text-[#f8f5eb]">
  <div className="mx-auto max-w-5xl px-5 pb-20 sm:px-10">
@@ -9,7 +9,7 @@ export default function Portfolio(){
  <p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-200">Uzma · AI Forward Deployed Engineer</p>
  <h1 className="my-6 max-w-3xl text-5xl font-semibold leading-[1.06] tracking-tight sm:text-7xl">What can your team <span className="font-serif font-normal italic text-amber-200">stop doing by hand?</span></h1>
  <p className="max-w-xl text-lg leading-relaxed text-stone-300">I build tools for small teams that answer routine questions, flag exceptions and publish approved content. Try the shop assistant below or explore my publishing workflow.</p>
- <div className="mt-7 flex flex-wrap items-center gap-6"><a className="rounded-full bg-amber-200 px-5 py-3 font-semibold text-black" href="#demo">Shop assistant ↓</a><a href="#property" className="underline underline-offset-4">Real estate demo ↓</a><a href="#nexora" className="underline underline-offset-4">See Nexora in action</a></div>
+ <div className="mt-7 flex flex-wrap items-center gap-6"><a className="rounded-full bg-amber-200 px-5 py-3 font-semibold text-black" href="#demo">Shop assistant ↓</a><a href="#property" className="underline underline-offset-4">Real estate demo ↓</a><a href="/case-studies" className="text-amber-200 underline">Read case studies →</a><a href="#nexora" className="underline underline-offset-4">See Nexora in action</a></div>
  </header>
  <Support/>
  <Lettings/>
