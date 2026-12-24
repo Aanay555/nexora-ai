@@ -868,6 +868,34 @@ function NexoraLogo({ large = false }: { large?: boolean }) {
   );
 }
 
+function DirectReel({remember}:{remember:(job:ScheduledPost)=>void}){
+ const [file,setFile]=useState<File>()
+ const [caption,setCaption]=useState('')
+ const [locked,lock]=useState(false)
+ const [notice,note]=useState('')
+ async function send(){
+  if(locked||!file||!caption.trim()||file.type!=='video/mp4'||!window.confirm('Publish '+file.name+' publicly on Facebook and Instagram with this caption?\n\n'+caption.trim()))return
+  lock(true);note('Uploading MP4…')
+  let submitted=false
+  try{
+   const videoUrl=await uploadMediaFileToStorage(file)
+   const due=Date.now()+15000
+   submitted=true
+   const res=await fetch('/api/schedule',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({due,data:{mediaType:'REEL',offerName:'Direct Reel',videoUrl,adCopy:caption.trim(),ctaButton:'',hookAngle:''}})})
+   const job=await res.json()
+   if(!res.ok||!job.runId)throw Error()
+   remember({runId:job.runId,due,name:'Direct Reel',status:'Submitted'})
+   note('Submitted. Check cloud history for both Meta receipts.')
+  }catch{note(submitted?'Submission unconfirmed. Check cloud history before retrying.':'Upload failed. No request sent to Meta.');lock(submitted)}
+ }
+ return <details className="my-4 rounded-xl border border-amber-300/30 p-4">
+ <summary className="cursor-pointer text-amber-200">Direct Reel · Facebook & Instagram</summary>
+ <input className="my-4 block" type="file" aria-label="Direct Reel MP4" disabled={locked} accept="video/mp4" onChange={e=>setFile(e.target.files?.[0])}/>
+ <textarea className="block w-full bg-black p-3 text-white" rows={6} maxLength={2200} aria-label="Direct Reel caption" disabled={locked} value={caption} onChange={e=>setCaption(e.target.value)}/>
+ <button className="mt-3 bg-amber-200 text-black p-3 rounded-lg disabled:opacity-40" type="button" disabled={locked||!caption.trim()||file?.type!=='video/mp4'} onClick={send}>Publish video to Facebook & Instagram</button>
+ <p role="status">{notice}</p></details>
+}
+
 export default function NexoraCommandCenter() {
   const [authorized,setAuthorized]=useState(false)
   const [showCover, setShowCover] = useState(true);
@@ -3067,7 +3095,7 @@ ${pack.audience_targeting}`
         )}
 
 
-{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto">{scheduleList()}<ShopCampaign base="https://nexora-ai-lemon-gamma.vercel.app/services" onJob={remember}/><ClientDesk/></div>}
+{authorized&&!isDemoPlaying&&<div hidden={activeTab!=='clients'||isClientMode} ref={deskRef} className="max-w-6xl mx-auto">{scheduleList()}<DirectReel remember={remember}/><ShopCampaign base="https://nexora-ai-lemon-gamma.vercel.app/services" onJob={remember}/><ClientDesk/></div>}
         {/* TAB 2: PAID ADS & REEL STUDIO */}
         {!isClientMode && activeTab === 'marketing' && (
           <div className="max-w-6xl mx-auto space-y-6">
