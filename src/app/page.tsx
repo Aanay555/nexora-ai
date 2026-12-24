@@ -890,7 +890,7 @@ function DirectReel({remember}:{remember:(job:ScheduledPost)=>void}){
  }
  return <details className="my-4 rounded-xl border border-amber-300/30 p-4">
  <summary className="cursor-pointer text-amber-200">Direct Reel · Facebook & Instagram</summary>
- <input className="my-4 block" type="file" aria-label="Direct Reel MP4" disabled={locked} accept="video/mp4" onChange={e=>setFile(e.target.files?.[0])}/>
+ <input className="my-4 block w-full min-w-0 max-w-full text-sm" type="file" aria-label="Direct Reel MP4" disabled={locked} accept="video/mp4" onChange={e=>setFile(e.target.files?.[0])}/>
  <textarea className="block w-full bg-black p-3 text-white" rows={6} maxLength={2200} aria-label="Direct Reel caption" disabled={locked} value={caption} onChange={e=>setCaption(e.target.value)}/>
  <button className="mt-3 bg-amber-200 text-black p-3 rounded-lg disabled:opacity-40" type="button" disabled={locked||!caption.trim()||file?.type!=='video/mp4'} onClick={send}>Publish video to Facebook & Instagram</button>
  <p role="status">{notice}</p></details>
