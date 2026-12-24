@@ -97,6 +97,7 @@ export default function ClientDesk(){
    const r=await fetch('/api/enquiries',{cache:'no-store'})
    if(!r.ok)throw Error()
    const items=await r.json()
+   if(!Array.isArray(items))throw Error()
    save(items)
    set(items.length?'Latest enquiries (up to 30)':'No enquiries yet.')
   }catch{save([]);set('Inbox unavailable. Check your login and private storage.')}
@@ -156,8 +157,11 @@ export default function ClientDesk(){
  <div className="space-y-4 mt-4">
 
 
- <button className="underline" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
- <p role="status">{message}</p>
+ <nav aria-label="Project steps" className="grid grid-cols-3 gap-1 py-2">
+ {['Inbox','Proposal','Delivery'].map((label,i)=><button type="button" key={label} className="min-h-12 min-w-0 rounded-lg border border-amber-200/30 bg-black/30 px-1 text-xs font-semibold text-amber-100 sm:text-sm" onClick={()=>document.getElementById(['desk-inbox','nexora-proposal-form','desk-delivery'][i])?.scrollIntoView({block:'start'})}>{label}</button>)}
+ </nav>
+ <button className="underline min-h-11" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
+
  <details><summary className="cursor-pointer text-stone-300">Sales conversations &amp; reports</summary><section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
   <div className="flex flex-wrap items-start justify-between gap-2">
    <div><h3 className="font-bold text-amber-100">Lead acquisition dashboard</h3><p className="text-xs text-zinc-500 mt-1">Sales conversations from the latest 100 records, plus website enquiries and proposal drafts.</p></div>
@@ -233,18 +237,20 @@ export default function ClientDesk(){
    {!filteredLeads.length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
   </div>
  </section>
- <CampaignReport rows={rows}/></details><h3 className="text-xl font-semibold">1. Review enquiries</h3>
+ <CampaignReport rows={rows}/></details><h3 id="desk-inbox" className="scroll-mt-24 text-xl font-semibold">1. Review enquiries</h3>
+ <p role="status">{message}</p>
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
  <p className="text-xs text-amber-200">{[r.utm_source,r.utm_medium,r.utm_campaign].filter(Boolean).join(' / ')||'No campaign tags'}</p>
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
- <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
- <button className="ml-4 underline text-amber-200" disabled={generating} onClick={()=>{
+ <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+ <a className="inline-flex min-h-11 items-center underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thank you for your enquiry. Could you share how you handle this task today, which tools you use and what outcome you would like? Please leave out passwords and private customer data.')}>Draft email reply</a>
+ <button className="min-h-11 text-left underline text-amber-200" disabled={generating} onClick={()=>{
  if((form.email||form.brief||form.budget||form.timeline||form.service!=='AI workflow automation')&&!window.confirm('Replace the current proposal form with this enquiry? Unsaved edits will be lost. Saved drafts will stay private.'))return
  setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Check the service and add enough detail (at least 20 characters). Remove private details from the brief before generating.')}}>Use for AI proposal</button>
- <button className="ml-4 underline" onClick={async()=>{if(confirm('Permanently delete this enquiry?')){const res=await fetch('/api/enquiries?id='+r.id,{method:'DELETE'});if(res.ok)load();else set('Deletion failed.')}}}>Delete</button>
+ <button className="min-h-11 text-left underline text-red-300" onClick={async()=>{if(confirm('Permanently delete this enquiry?')){const res=await fetch('/api/enquiries?id='+r.id,{method:'DELETE'});if(res.ok)load();else set('Deletion failed.')}}}>Delete enquiry</button></div>
  </article>)}
 
- <section id="nexora-proposal-form" className="rounded-xl border border-amber-300/20 bg-black/25 p-4 space-y-3">
+ <section id="nexora-proposal-form" className="scroll-mt-24 rounded-xl border border-amber-300/20 bg-black/25 p-4 space-y-3">
   <div>
    <h3 className="font-bold text-amber-100">2. Prepare a private proposal</h3>
    <p className="text-sm text-zinc-400 mt-1">Create a tailored first-draft proposal from a real enquiry. Review all scope, price and timeline details before sending.</p>
@@ -275,7 +281,7 @@ export default function ClientDesk(){
   </form>
  </section>
 
- <section className="space-y-3">
+ <section id="desk-delivery" className="scroll-mt-24 space-y-3">
   <h3 className="font-bold">3. Review drafts &amp; track delivery</h3>
   {storageNote&&<p role="status" className="text-sm text-amber-200">{storageNote}</p>}
   {proposals.map(p=><article key={p.id} className="rounded-lg border border-zinc-800 bg-black/30 p-4 space-y-2 min-w-0 [overflow-wrap:anywhere]">
@@ -297,9 +303,10 @@ export default function ClientDesk(){
   </article>)}
  </section>
 
- <h3 className="font-bold">This week’s posts for shop owners</h3>
+ <details><summary className="cursor-pointer py-3 text-stone-300">Optional post drafts for shop owners</summary>
  <p className="text-sm text-zinc-400">Copy a draft for your professional profile. Replies go to this inbox only when visitors use the form. Your email becomes visible if you send a reply.</p>
  {['Monday · Still posting the same product twice? I build workflows that schedule a product photo and caption for both Facebook and Instagram. Tell me about your shop.', 'Wednesday · I scheduled a 10-second product reel in Nexora using a cloud timer. Instagram confirmed publishing and Facebook accepted the upload. Explore my workflow.', 'Friday · What takes longer in your store, writing captions or remembering to post? Send me your routine and we can plan a one-product pilot.'].map(t=><div key={t}><strong>{t.split(' · ')[0]}</strong><textarea readOnly className="block w-full p-3 bg-black/30 mt-2" rows={4} onFocus={e=>e.target.select()} value={t.split(' · ')[1]+'\n'+link}/></div>)}
+ </details>
  <details><summary className="cursor-pointer text-stone-300">Marketing calendar, search &amp; LinkedIn</summary><MarketingCalendar/><SearchConsoleInsights/><LinkedInPanel/></details></div></details>
 }
 
