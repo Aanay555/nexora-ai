@@ -1,3 +1,4 @@
+import Lettings from './Lettings'
 import Support from './Support'
 export const metadata={title:'Uzma | AI automation portfolio',description:'Try a customer support demo and explore how Uzma built Nexora for Facebook and Instagram publishing.',alternates:{canonical:'/portfolio'}}
 export default function Portfolio(){
@@ -8,9 +9,10 @@ export default function Portfolio(){
  <p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-200">Uzma · AI Forward Deployed Engineer</p>
  <h1 className="my-6 max-w-3xl text-5xl font-semibold leading-[1.06] tracking-tight sm:text-7xl">What can your team <span className="font-serif font-normal italic text-amber-200">stop doing by hand?</span></h1>
  <p className="max-w-xl text-lg leading-relaxed text-stone-300">I build tools for small teams that answer routine questions, flag exceptions and publish approved content. Try the shop assistant below or explore my publishing workflow.</p>
- <div className="mt-7 flex flex-wrap items-center gap-6"><a className="rounded-full bg-amber-200 px-5 py-3 font-semibold text-black" href="#demo">Try the assistant ↓</a><a href="#nexora" className="underline underline-offset-4">See Nexora in action</a></div>
+ <div className="mt-7 flex flex-wrap items-center gap-6"><a className="rounded-full bg-amber-200 px-5 py-3 font-semibold text-black" href="#demo">Shop assistant ↓</a><a href="#property" className="underline underline-offset-4">Real estate demo ↓</a><a href="#nexora" className="underline underline-offset-4">See Nexora in action</a></div>
  </header>
  <Support/>
+ <Lettings/>
  <section id="nexora" className="my-14 grid gap-7 border-y border-white/15 py-12 sm:grid-cols-2">
  <div><p className="text-sm text-emerald-200">Own product · Live workflow</p><h2 className="mt-3 text-3xl font-semibold">Nexora AI</h2><p className="mt-4 leading-relaxed text-stone-300">Publishing the same video twice means repeating the upload and caption checks. I built a single workspace to review the media and caption, schedule delivery and check each platform’s response.</p></div>
  <div className="space-y-4">{['Review one MP4 and caption','Queue delivery in the cloud','Check Facebook and Instagram separately'].map((s,i)=><div className="flex gap-4" key={s}><span className="font-mono text-amber-200">0{i+1}</span>{s}</div>)}<p className="text-sm leading-relaxed text-stone-300">In my 20-second enquiry demo, Instagram confirmed Reel publication. Facebook accepted the video for processing.</p><a className="inline-block text-amber-200 underline" href="https://www.instagram.com/uzmarahd/">Visit my Instagram ↗</a></div>
