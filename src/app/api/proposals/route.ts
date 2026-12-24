@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
     const bucket = await getPrivateBucket();
     const { data, error } = await bucket.list('', { limit: 25, sortBy: { column: 'created_at', order: 'desc' } });
     if (error) throw error;
-    const drafts = await Promise.all((data || []).map(async (file) => {
+    const drafts = await Promise.all((data || []).filter(file=>!file.name.startsWith('health-')).map(async (file) => {
       const { data: blob, error: downloadError } = await bucket.download(file.name);
       if (downloadError || !blob) return null;
       try { return JSON.parse(await blob.text()); } catch { return null; }
@@ -64,7 +64,9 @@ export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get('content-length') || 0);
   if (contentLength > 12000) return NextResponse.json({ error: 'Proposal request is too large.' }, { status: 413 });
   try {
-    const input = validateInput(await req.json());
+    const body=await req.json()
+    const verify=body?.action==='verify-services'
+    const input = verify ? {email:'',service:'Internal Nexora AI quality review',brief:'Plan a quality check for the Nexora AI enquiry form and private proposal workflow. This is an internal technical exercise. No customer, pricing, dates or sales claims. Address the Nexora owner.',budget:'',timeline:''} : validateInput(body);
     if (!input) return NextResponse.json({ error: 'Enter a valid client email, service and project brief (20–3,000 characters).' }, { status: 400 });
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) return NextResponse.json({ error: 'Gemini is not configured. Add GEMINI_API_KEY in the deployment environment.' }, { status: 503 });
@@ -113,6 +115,28 @@ The email body must be ready for the owner to review and manually send. Do not s
     if (!['deliverables','assumptions','questions'].every(k=>Array.isArray(draft[k])&&draft[k].every((v:unknown)=>typeof v==='string')) || !['subject','summary','scope','timeline','pricing','next_step','email_body'].every(k=>typeof draft[k]==='string'&&draft[k].trim()) || typeof draft.email_body !== 'string' || !draft.email_body.trim() || typeof draft.subject !== 'string') {
       throw new Error('The proposal response was incomplete.');
     }
+    if(verify){
+      const key='health-'+randomUUID()+'.json'
+      const bytes=Buffer.from(JSON.stringify({internalCheck:true,draft}))
+      const model=process.env.NEXORA_PROPOSAL_MODEL?.trim() || 'gemini-2.5-flash'
+      const result=(message:string)=>NextResponse.json({message:model+' · Gemini draft validated. '+message},{headers:{'Cache-Control':'no-store'}})
+      try{
+        const storage=await getPrivateBucket()
+        const write=await storage.upload(key,bytes,{contentType:'application/json',upsert:false})
+        if(write.error)return result('Private write unconfirmed.')
+        let matched=false
+        try{
+          const read=await storage.download(key)
+          matched=!!read.data&&!read.error&&bytes.equals(Buffer.from(await read.data.arrayBuffer()))
+        }finally{
+          const removal=await storage.remove([key])
+          if(removal.error)throw Error()
+        }
+        const listed=await storage.list('',{search:key})
+        if(listed.error||!listed.data||listed.data.some(file=>file.name===key))return result('Cleanup unconfirmed.')
+        return result(matched?'Private storage verified: write, exact readback and cleanup passed.':'Readback failed. Temporary file removed.')
+      }catch{return result('Private storage or cleanup unconfirmed.')}
+    }
     const record = {
       id: randomUUID(),
       createdAt: new Date().toISOString(),
@@ -135,6 +159,7 @@ The email body must be ready for the owner to review and manually send. Do not s
     return NextResponse.json({ success: true, proposal: record }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
+    if (/404|NOT_FOUND|no longer available/i.test(message))return NextResponse.json({error:'Proposal model unavailable.'},{status:503})
     if (message.includes('429')) return NextResponse.json({ error: 'Gemini quota reached. No proposal was saved; try later.' }, { status: 429 });
     return NextResponse.json({ error: 'Could not generate or securely save the proposal. Check Gemini and private Supabase storage settings.' }, { status: 503 });
   }
