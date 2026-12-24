@@ -1,0 +1,38 @@
+'use client'
+import {useState} from 'react'
+
+const lessons=[
+ {title:'Client ko kya dikhana hai?',path:'Homepage → Portfolio & support demo',body:'Client ko public portfolio dikhayein. Owner dashboard mein private enquiries aur publishing controls hain. Screen share karte waqt sirf portfolio ka tab dikhayein.',example:'I’m Uzma. I build tools that help small teams handle repetitive tasks. Let me show you one example.',q:'Client ko kaunsa link dena hai?',choices:['Owner sign-in','Public portfolio'],right:1,why:'Portfolio mein examples hain. Owner login sirf aap ke liye hai.'},
+ {title:'Shop assistant ka jawab',path:'Portfolio → Shop assistant',body:'Customer ka sawal sample shop guide se match hota hai. Gemini optional hai. On karne par sawal Google ko jata hai. Demo mein personal details na likhein.',example:'“I was charged twice.” → Human review. A review note appears. Nothing is sent.',q:'Kya refund ho gaya?',choices:['Nahi, sirf review note bana','Haan, payment wapas ho gayi'],right:0,why:'Is demo ko bank ya kisi asli order ka access nahi hai.'},
+ {title:'Ghar ki shortlist',path:'Portfolio → Real estate demo',body:'Budget aur bedrooms se list chhoti hoti hai. Match with AI zaroorat ko feature mein badalta hai. Ghar aur waqt chun kar Preview viewing request se summary dekhein.',example:'“I need a garden” → Outdoor space. £1,500 / 2 beds → Willow Court. The agent still needs to check the garden.',q:'Preview se waqt book ho gaya?',choices:['Haan','Nahi, agent ki tasdeeq baqi hai'],right:1,why:'Is demo ke ghar aur time slots misaal hain. Koi booking nahi hoti.'},
+ {title:'Apni service ka record',path:'Products & services → Add Service / Offer',body:'Apni service ka naam, scope aur approved price check karein. Save Offer se dashboard mein record banta hai. Agar pehle se hai to usi ko select karein.',example:'Example offer · FAQ assistant for a print shop. Answers come from the shop’s approved policy.',q:'Save Offer se kya hota hai?',choices:['Offer ka record save hota hai','Facebook par post hoti hai'],right:0,why:'Offer aage draft banane ke kaam aata hai. Yeh social post nahi hai.'},
+ {title:'Post ka draft',path:'Create & schedule → Generate Complete Ad Pack',body:'Selected offer ka naam pehle parhein. Sirf draft ka option rakhein. Caption, tasveer, price aur link check karein. Live AI generation quota use kar sakti hai.',example:'Your service is AI support, but the selected offer says shampoo. Stop and select the correct service.',q:'Ghalat product nazar aaye to?',choices:['Publish kar dein','Pehle sahi offer chunein'],right:1,why:'Selected offer se draft ka context aata hai. Har claim verify karein.'},
+ {title:'Reel aur scheduled post',path:'Clients & campaigns → Direct Reel / AI FDE',body:'Direct Reel mein MP4 aur caption dalte hain. Publish video aur uski confirmation se dono accounts par video ja sakti hai. AI FDE mein Review schedule preview hai. Confirm schedule on both channels se live job banti hai.',example:'Practice only · Caption: How a shop handles repeat questions. Channels: Facebook and Instagram. No file uploaded.',q:'Sirf dekhna hai. Kahan rukna hai?',choices:['Review schedule par','Confirm schedule ke baad'],right:0,why:'Confirm karne ke baad laptop band ho tab bhi cloud job chal sakti hai.'},
+ {title:'Post ka result',path:'Clients & campaigns → Sync history → Refresh status',body:'Submitted ka matlab request queue mein hai. Running mein kaam chal raha hai. Dono platforms ka result alag parhein. Activity & checks ka timer test post nahi bhejta.',example:'Instagram Reel Published · Facebook video accepted. Check Facebook visibility separately.',q:'Facebook par sirf accepted likha hai. Ab?',choices:['Dono par dobara publish','Pehle Facebook aur history check'],right:1,why:'Accepted se public visibility confirm nahi hoti. Dobara publish karne se duplicate ban sakta hai.'},
+ {title:'Enquiry se proposal',path:'Clients & campaigns → Client enquiries, calendar & proposals',body:'Website par visitor Services ka enquiry form submit karta hai. Refresh private workspace se requests dekhein. Zaroorat, timeline aur budget samajh kar private proposal draft banayein. Sales chat ki conversations bhi alag review karein.',example:'A shop wants replies to ten FAQs. Ask for approved answers, clarify exceptions and agree on a test before quoting.',q:'Draft tayyar hai. Agla kaam?',choices:['Scope, price aur delivery date check','Samjhein client ko mil gaya'],right:0,why:'Private proposal sirf draft hai. Client ko bhejna alag faisla hai.'},
+ {title:'Presentation ki rehearsal',path:'Portfolio → Shop assistant → Discuss a project',body:'Pehle client ka masla samjhein. Sirf us se milta hua demo dikhayein. Sample data aur limitations batayein. Blog studio optional hai. Publish se live article ja sakta hai.',example:'This is a sample shop. Routine questions use an approved guide. A payment issue goes to a review preview. What question does your team answer most often?',q:'Kya demo ko paid client ka result keh sakte hain?',choices:['Haan','Nahi, demo ko demo hi batana hai'],right:1,why:'Asli project ka result tabhi batayein jab uska saboot aur share karne ki ijazat ho.'}
+]
+export default function Learn({exit}:{exit:()=>void}){
+ const [step,setStep]=useState(0)
+ const [choice,choose]=useState(-1)
+ const [done,finish]=useState(false)
+ const lesson=lessons[step]
+ const correct=choice===lesson.right
+ function go(i:number){setStep(i);choose(-1);finish(false)}
+ const primary='rounded-full bg-amber-200 px-5 py-3 font-semibold text-zinc-950 disabled:opacity-40'
+ return <main className="min-h-screen bg-[#071917] text-stone-100 px-4 py-8">
+ <div className="mx-auto max-w-3xl space-y-6">
+ <div className="flex flex-wrap items-center justify-between gap-3"><b className="text-amber-200">NEXORA AI</b><button onClick={exit} className="rounded-full border border-white/30 px-4 py-2">Live dashboard kholein →</button></div>
+ <p className="rounded-xl bg-emerald-950 p-4 text-emerald-100">Practice · Roman Urdu — Yahan se koi post, booking ya message nahi jayega. Refresh se practice dobara shuru hogi.</p>
+ {done?<section className="space-y-5"><h1 className="text-3xl font-bold">Rehearsal complete</h1><p>Ab apne alfaaz mein teen baatein bol kar dekhein. Masla kya tha? System ne kya kiya? Insaan ne kya check kiya?</p><button className={primary} onClick={()=>go(0)}>Dobara practice</button></section>:<>
+ <p className="text-sm text-amber-200">Step {step+1} / {lessons.length}</p>
+ <progress aria-label="Practice progress" className="w-full accent-amber-200" max={lessons.length} value={step+(correct?1:0)}/>
+ <h1 className="text-3xl font-bold">{lesson.title}</h1>
+ <p className="text-emerald-200">{lesson.path}</p><p className="leading-7">{lesson.body}</p>
+ <blockquote className="rounded-2xl bg-[#fcf4dd] p-5 text-[#143e36]"><strong className="block mb-2 text-xs uppercase tracking-wider">English example</strong>{lesson.example}</blockquote>
+ <fieldset><legend className="mb-3 font-semibold">{lesson.q}</legend>{lesson.choices.map((c,i)=><button key={c} aria-pressed={choice===i} onClick={()=>choose(i)} className="mb-2 block w-full rounded-xl border border-white/25 p-4 text-left aria-pressed:border-amber-200 aria-pressed:bg-white/10">{c}</button>)}</fieldset>
+ <div aria-live="polite">{choice!==-1&&<p>{correct?'Bilkul sahi. ':'Dobara koshish karein. '}{lesson.why}</p>}</div>
+ <div className="flex justify-between"><button disabled={!step} className="disabled:opacity-30" onClick={()=>go(step-1)}>← Pichla step</button><button disabled={!correct} className={primary} onClick={()=>step===lessons.length-1?finish(true):go(step+1)}>{step===lessons.length-1?'Finish':'Agla step →'}</button></div>
+ </>}
+ </div></main>
+}
