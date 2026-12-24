@@ -29,8 +29,13 @@ async function checkSchedule(){
   }}
  })
  let result, jobs=0
+ const {answer}=compile('src/app/portfolio/guide.ts')
+ for(const [q,topic] of [['How long does shipping take?','Dispatch'],['Can I return an unused item?','Returns'],['I was charged twice','Human review'],['Track my order','Human review'],['bulk quote','Bulk orders'],['opening hours','Opening hours'],['shipping and returns','Human review'],['What colours are there?','Human review']])assert.equal(answer(q).name,topic)
+ const indexed=[]
  const {POST}=compile('src/app/api/schedule/route.ts',undefined,{
   '../../lib/owner':{owner:req=>req.authorized},
+  'next/server':{after:cb=>cb()},
+  '../../lib/schedule-index':{indexSchedule:async(id,due,data)=>indexed.push({id,data})},
   '../../../workflows/publish':{dispatch},
   'workflow/api':{start:async(fn,args)=>{
     jobs++
@@ -54,6 +59,7 @@ async function checkSchedule(){
  assert.equal(deliveries.length,0)
  assert.equal((await send(post)).status,200)
  assert.deepEqual(deliveries,[post])
+ assert.deepEqual(indexed,[{id:"test",data:post}])
 }
 ;(async()=>{await checkSchedule();for(const kind of ['IMAGE','REEL']){
 await run(kind,{id:'abc'},{id:'xyz'},true)
