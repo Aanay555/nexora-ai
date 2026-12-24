@@ -7,6 +7,7 @@ import SearchConsoleInsights from './SearchConsoleInsights'
 type Row={id:string;email:string;date:string;brief:string;utm_source?:string;utm_medium?:string;utm_campaign?:string}
 type LeadRow={id:string;customer_name:string;intent_score:number|null;stage:string;created_at:string;product_id?:string;products?:{name:string}|null}
 type ProposalRow={
+ deliveryStep?:number;
  id:string;email:string;service:string;createdAt:string;tokensUsed:number;
  draft:{subject:string;summary:string;scope:string;deliverables:string[];assumptions:string[];questions:string[];timeline:string;pricing:string;next_step:string;email_body:string}
 }
@@ -148,15 +149,13 @@ export default function ClientDesk(){
  }
 
  return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.target===e.currentTarget&&e.currentTarget.open){load();loadLeads();loadProposals()}}}>
- <summary className="cursor-pointer text-amber-200 font-bold">Client enquiries, calendar &amp; proposals</summary>
+ <summary className="cursor-pointer text-amber-200 font-bold">Enquiries &amp; project delivery</summary>
  <div className="space-y-4 mt-4">
 
- <MarketingCalendar/>
- <SearchConsoleInsights/>
- <LinkedInPanel/>
+
  <button className="underline" onClick={()=>{load();loadLeads();loadProposals()}}>Refresh private workspace</button>
  <p role="status">{message}</p>
- <section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
+ <details><summary className="cursor-pointer text-stone-300">Sales conversations &amp; reports</summary><section className="rounded-xl border border-amber-300/20 bg-black/30 p-4 space-y-4">
   <div className="flex flex-wrap items-start justify-between gap-2">
    <div><h3 className="font-bold text-amber-100">Lead acquisition dashboard</h3><p className="text-xs text-zinc-500 mt-1">Sales conversations from the latest 100 records, plus website enquiries and proposal drafts.</p></div>
    <span className="text-xs text-zinc-400">{leadMessage}</span>
@@ -231,18 +230,18 @@ export default function ClientDesk(){
    {!filteredLeads.length&&<p className="text-sm text-zinc-500 py-2">No leads in this stage yet.</p>}
   </div>
  </section>
- <CampaignReport rows={rows}/>
+ <CampaignReport rows={rows}/></details><h3 className="text-xl font-semibold">1. Review enquiries</h3>
  {rows.map(r=><article key={r.id} className="rounded-lg bg-black/40 p-4 space-y-2">
  <p className="text-xs text-amber-200">{[r.utm_source,r.utm_medium,r.utm_campaign].filter(Boolean).join(' / ')||'No campaign tags'}</p>
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
  <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
- <button className="ml-4 underline text-amber-200" onClick={()=>{setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Enquiry copied into the proposal form. Choose the correct service and review before generating.')}}>Use for AI proposal</button>
+ <button className="ml-4 underline text-amber-200" onClick={()=>{setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Check the service and add enough detail (at least 20 characters). Remove private details from the brief before generating.')}}>Use for AI proposal</button>
  <button className="ml-4 underline" onClick={async()=>{if(confirm('Permanently delete this enquiry?')){const res=await fetch('/api/enquiries?id='+r.id,{method:'DELETE'});if(res.ok)load();else set('Deletion failed.')}}}>Delete</button>
  </article>)}
 
  <section id="nexora-proposal-form" className="rounded-xl border border-amber-300/20 bg-black/25 p-4 space-y-3">
   <div>
-   <h3 className="font-bold text-amber-100">AI Client Proposal Generator</h3>
+   <h3 className="font-bold text-amber-100">2. Prepare a private proposal</h3>
    <p className="text-sm text-zinc-400 mt-1">Create a tailored first-draft proposal from a real enquiry. Review all scope, price and timeline details before sending.</p>
   </div>
   <form className="grid gap-3 sm:grid-cols-2" onSubmit={generateProposal}>
@@ -271,11 +270,11 @@ export default function ClientDesk(){
  </section>
 
  <section className="space-y-3">
-  <h3 className="font-bold">Saved proposal drafts</h3>
+  <h3 className="font-bold">3. Review drafts &amp; track delivery</h3>
   {proposals.map(p=><article key={p.id} className="rounded-lg border border-zinc-800 bg-black/30 p-4 space-y-2">
    <div className="flex flex-wrap justify-between gap-2"><strong>{p.draft.subject}</strong><span className="text-xs text-zinc-500">{new Date(p.createdAt).toLocaleString()}</span></div>
    <p className="text-sm text-zinc-400">{p.service} · {p.email}</p>
-   <p className="text-sm">{p.draft.summary}</p>
+   <p className="text-sm">{p.draft.summary}</p><Delivery proposal={p} update={step=>setProposals(list=>list.map(row=>row.id===p.id?{...row,deliveryStep:step}:row))}/>
    <details><summary className="cursor-pointer text-amber-200 text-sm">Review full proposal</summary>
     <div className="mt-3 space-y-3 text-sm">
      <p><strong>Scope:</strong> {p.draft.scope}</p>
@@ -295,7 +294,7 @@ export default function ClientDesk(){
  <h3 className="font-bold">This week’s posts for shop owners</h3>
  <p className="text-sm text-zinc-400">Copy a draft for your professional profile. Replies go to this inbox only when visitors use the form. Your email becomes visible if you send a reply.</p>
  {['Monday · Still posting the same product twice? I build workflows that schedule a product photo and caption for both Facebook and Instagram. Tell me about your shop.', 'Wednesday · I scheduled a 10-second product reel in Nexora using a cloud timer. Instagram confirmed publishing and Facebook accepted the upload. Explore my workflow.', 'Friday · What takes longer in your store, writing captions or remembering to post? Send me your routine and we can plan a one-product pilot.'].map(t=><div key={t}><strong>{t.split(' · ')[0]}</strong><textarea readOnly className="block w-full p-3 bg-black/30 mt-2" rows={4} onFocus={e=>e.target.select()} value={t.split(' · ')[1]+'\n'+link}/></div>)}
- </div></details>
+ <details><summary className="cursor-pointer text-stone-300">Marketing calendar, search &amp; LinkedIn</summary><MarketingCalendar/><SearchConsoleInsights/><LinkedInPanel/></details></div></details>
 }
 
 function LinkedInPanel(){
@@ -380,4 +379,28 @@ function CampaignReport({rows}:{rows:Row[]}){
     try{await navigator.clipboard.writeText(url);setStatus('Copied')}catch{setStatus('Select the link and copy manually.')}
    }}>Copy campaign link</button> <span role="status">{status}</span></>:<p>Start with a letter and use English letters, digits, spaces, underscores or hyphens.</p>}
  </section>
+}
+
+const milestones=['Proposal drafted','Scope and price agreed','Build completed','Tests passed','Client accepted','Files handed over']
+function Delivery({proposal,update}:{proposal:ProposalRow;update:(step:number)=>void}){
+ const step=proposal.deliveryStep??0
+ const [busy,setBusy]=useState(false)
+ const [message,setMessage]=useState('')
+ async function record(next:number){
+  if(busy||!confirm('Record "'+milestones[next]+'" in your private tracker? Only confirm if this happened. No message or file will be sent.'))return
+  setBusy(true)
+  try{
+   const r=await fetch('/api/proposals',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:proposal.id,step:next,previous:step})})
+   if(!r.ok||(await r.json()).step!==next)throw Error()
+   update(next);setMessage('Status saved privately.')
+  }catch{setMessage('Change unconfirmed. Refresh the workspace before retrying.')}
+  finally{setBusy(false)}
+ }
+ return <section className="rounded-xl bg-emerald-950/60 p-4 text-sm space-y-3">
+ <strong>{step+1} / 6 · {milestones[step]}</strong>
+ <p className="text-emerald-100">Manual record only. No emails or files are sent.</p>
+ <div className="flex flex-wrap gap-3">
+ {step<5&&<button className="rounded-lg bg-amber-200 p-3 text-black" disabled={busy} onClick={()=>record(step+1)}>Record next step · {milestones[step+1]}</button>}
+ {step>0&&<button disabled={busy} onClick={()=>record(step-1)}>Move back</button>}</div>
+ <p role="status">{message}</p></section>
 }
