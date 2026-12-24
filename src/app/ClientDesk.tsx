@@ -235,7 +235,9 @@ export default function ClientDesk(){
  <p className="text-xs text-amber-200">{[r.utm_source,r.utm_medium,r.utm_campaign].filter(Boolean).join(' / ')||'No campaign tags'}</p>
  <p>{new Date(r.date).toLocaleString()} · {r.email}</p><p className="whitespace-pre-wrap">{r.brief}</p>
  <a className="underline text-amber-200" href={'mailto:'+encodeURIComponent(r.email)+'?subject=Nexora%20setup&body='+encodeURIComponent('Thanks for reaching out. Which channels do you use and how often do you post? We can start with one approved product post and agree on the scope and price before setup.')}>Draft email reply</a>
- <button className="ml-4 underline text-amber-200" onClick={()=>{setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Check the service and add enough detail (at least 20 characters). Remove private details from the brief before generating.')}}>Use for AI proposal</button>
+ <button className="ml-4 underline text-amber-200" disabled={generating} onClick={()=>{
+ if((form.email||form.brief||form.budget||form.timeline||form.service!=='AI workflow automation')&&!window.confirm('Replace the current proposal form with this enquiry? Unsaved edits will be lost. Saved drafts will stay private.'))return
+ setForm({email:r.email,service:'AI workflow automation',brief:r.brief,budget:'',timeline:''});document.getElementById('nexora-proposal-form')?.scrollIntoView({behavior:'smooth',block:'center'});setProposalMessage('Check the service and add enough detail (at least 20 characters). Remove private details from the brief before generating.')}}>Use for AI proposal</button>
  <button className="ml-4 underline" onClick={async()=>{if(confirm('Permanently delete this enquiry?')){const res=await fetch('/api/enquiries?id='+r.id,{method:'DELETE'});if(res.ok)load();else set('Deletion failed.')}}}>Delete</button>
  </article>)}
 
@@ -260,10 +262,11 @@ export default function ClientDesk(){
     <input maxLength={120} placeholder="Not discussed yet" value={form.timeline} onChange={e=>setForm({...form,timeline:e.target.value})} className="mt-1 block w-full rounded-lg border border-zinc-700 bg-black p-2.5"/>
    </label>
    <label className="text-sm sm:col-span-2">Client requirements / project brief
-    <textarea required minLength={20} maxLength={3000} rows={4} value={form.brief} onChange={e=>setForm({...form,brief:e.target.value})} placeholder="Paste the client's requirements. Do not include passwords, API keys or account credentials." className="mt-1 block w-full rounded-lg border border-zinc-700 bg-black p-3"/>
+    <textarea required minLength={20} maxLength={3000} rows={4} aria-describedby="brief-help" value={form.brief} onChange={e=>setForm({...form,brief:e.target.value})} placeholder="Paste the client's requirements. Do not include passwords, API keys or account credentials." className="mt-1 block w-full rounded-lg border border-zinc-700 bg-black p-3"/>
+    <span id="brief-help" className="block mt-1 text-xs text-amber-200">{form.brief.trim().length<20 ? 'At least 20 characters required. Add only confirmed details about the task and expected result. Ask the client if anything is unclear.' : 'Review the requirements before generating. Leave unknown budget and timeline fields empty.'}</span>
    </label>
    <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-    <button disabled={generating} className="rounded-lg bg-amber-300 px-4 py-2.5 font-bold text-black disabled:opacity-50">{generating?'Generating…':'Generate private proposal draft'}</button>
+    <button disabled={generating||form.brief.trim().length<20} className="rounded-lg bg-amber-300 px-4 py-2.5 font-bold text-black disabled:opacity-50">{generating?'Generating…':'Generate private proposal draft'}</button>
     <p role="status" className="text-sm text-amber-200">{proposalMessage}</p>
    </div>
   </form>
