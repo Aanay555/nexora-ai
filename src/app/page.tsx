@@ -2634,6 +2634,7 @@ ${pack.audience_targeting}`
               <p className="mt-6 max-w-md text-lg leading-8 text-stone-300">I work alongside your team as an AI Forward Deployed Engineer. Together we connect your tools, automate repetitive tasks and test each workflow with real examples.</p>
               <div className="mt-8 flex gap-3 flex-wrap items-center">
                 <a href="/services" className="flex gap-3 items-center rounded-full bg-amber-200 text-zinc-950 font-semibold px-6 py-3 hover:bg-amber-100">Discuss a project <ArrowRight size={17}/></a>
+                <a href="/portfolio" className="rounded-full border border-emerald-200/40 px-5 py-3 text-emerald-100">Portfolio & support demo →</a>
                 <button onClick={()=>startInteractiveDemo(demoLang)} className="flex gap-2 items-center px-4 py-3 rounded-full border border-white/20 cursor-pointer hover:bg-white/10"><Play size={16}/> Play voice tour</button>
                 <select aria-label="Voice tour language" className="bg-[#101919] rounded-xl p-2 text-sm" value={demoLang} onChange={e=>setDemoLang(e.target.value==='ur'?'ur':'en')}><option value="en">English</option><option value="ur">اردو</option></select>
               </div>
