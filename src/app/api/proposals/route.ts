@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
       if (downloadError || !blob) return null;
       try { return JSON.parse(await blob.text()); } catch { return null; }
     }));
-    return NextResponse.json({ drafts: drafts.filter(Boolean) }, { headers: { 'Cache-Control': 'private,no-store' } });
+    return NextResponse.json({ drafts: drafts.filter(Boolean), unreadable: drafts.filter(item=>!item).length, limited: data?.length===25 }, { headers: { 'Cache-Control': 'private,no-store' } });
   } catch {
     return NextResponse.json({ error: 'Private proposal drafts are unavailable. Check Supabase storage configuration.' }, { status: 503 });
   }
