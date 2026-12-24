@@ -148,7 +148,7 @@ export default function ClientDesk(){
   }catch{setProposalMessage('Could not delete this draft.')}
  }
 
- return <details className="mb-5 p-5 rounded-xl bg-zinc-900 border border-amber-300/30 break-words" onToggle={e=>{if(e.target===e.currentTarget&&e.currentTarget.open){load();loadLeads();loadProposals()}}}>
+ return <details className="mb-5 p-3 sm:p-5 rounded-xl bg-zinc-900 border border-amber-300/30 [overflow-wrap:anywhere]" onToggle={e=>{if(e.target===e.currentTarget&&e.currentTarget.open){load();loadLeads();loadProposals()}}}>
  <summary className="cursor-pointer text-amber-200 font-bold">Enquiries &amp; project delivery</summary>
  <div className="space-y-4 mt-4">
 
@@ -244,7 +244,7 @@ export default function ClientDesk(){
    <h3 className="font-bold text-amber-100">2. Prepare a private proposal</h3>
    <p className="text-sm text-zinc-400 mt-1">Create a tailored first-draft proposal from a real enquiry. Review all scope, price and timeline details before sending.</p>
   </div>
-  <form className="grid gap-3 sm:grid-cols-2" onSubmit={generateProposal}>
+  <form className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&_label]:min-w-0 [&_input]:text-base [&_textarea]:text-base [&_select]:text-base" onSubmit={generateProposal}>
    <label className="text-sm">Client email
     <input required type="email" maxLength={200} value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="mt-1 block w-full rounded-lg border border-zinc-700 bg-black p-2.5"/>
    </label>
