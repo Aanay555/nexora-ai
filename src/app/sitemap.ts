@@ -1,0 +1,1 @@
+export default function sitemap(){return ['/','/services','/portfolio','/case-studies'].map(path=>({url:'https://nexora-ai-lemon-gamma.vercel.app'+path}))}

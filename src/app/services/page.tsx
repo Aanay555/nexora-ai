@@ -104,7 +104,7 @@ export default function Services() {
         </p>
         <a href="#enquiry" className="inline-flex rounded-xl bg-amber-300 px-6 py-3 font-bold text-black">
           Discuss your project →
-        </a> <a href="/portfolio" className="inline-block px-3 py-3 text-amber-200 underline">Try Uzma’s support demo →</a>
+        </a> <a href="/portfolio" className="inline-block px-3 py-3 text-amber-200 underline">Try Uzma’s demos →</a> <a className="inline-block p-3 text-amber-200 underline" href="/case-studies">Case studies →</a>
       </section>
 
       <section className="mt-16 grid gap-5 sm:grid-cols-2" aria-label="Nexora services">
