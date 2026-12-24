@@ -45,6 +45,7 @@ function summarizeOffers(leads:LeadRow[]){
 export default function ClientDesk(){
  const [rows,save]=useState<Row[]>([])
  const [message,set]=useState('')
+ const [storageNote,setStorageNote]=useState('Refresh the workspace to check saved projects.')
  const [proposals,setProposals]=useState<ProposalRow[]>([])
  const [leads,setLeads]=useState<LeadRow[]>([])
  const [leadMessage,setLeadMessage]=useState('')
@@ -120,9 +121,11 @@ export default function ClientDesk(){
    const r=await fetch('/api/proposals',{cache:'no-store'})
    if(!r.ok)throw Error()
    const data=await r.json()
-   setProposals(Array.isArray(data.drafts)?data.drafts:[])
-   setProposalMessage(data.drafts?.length?'Saved drafts are private and have not been sent.':'No proposal drafts saved yet.')
-  }catch{setProposalMessage('Proposal storage unavailable. Check owner login and Supabase configuration.')}
+   if(!Array.isArray(data.drafts))throw Error()
+   setStorageNote([data.unreadable?'Some files could not be read. Refresh before making changes.':'',data.limited?'Only the latest 25 files were checked. Older projects may be outside this list.':''].filter(Boolean).join(' '))
+   setProposals(data.drafts)
+   setProposalMessage(data.drafts?.length?'Saved drafts are private and have not been sent.':data.unreadable||data.limited?'No readable proposals in this batch.':'No proposal drafts saved yet.')
+  }catch{setStorageNote('Refresh failed. Any projects shown may be out of date.');setProposalMessage('Proposal storage unavailable. Check owner login and Supabase configuration.')}
  }
  async function generateProposal(e:FormEvent<HTMLFormElement>){
   e.preventDefault()
@@ -139,7 +142,7 @@ export default function ClientDesk(){
   }finally{setGenerating(false)}
  }
  async function deleteProposal(id:string){
-  if(!confirm('Permanently delete this proposal draft?'))return
+  if(!confirm('Permanently delete this proposal and its delivery progress? This cannot be undone.'))return
   try{
    const r=await fetch('/api/proposals?id='+encodeURIComponent(id),{method:'DELETE'})
    if(!r.ok)throw Error()
@@ -274,7 +277,8 @@ export default function ClientDesk(){
 
  <section className="space-y-3">
   <h3 className="font-bold">3. Review drafts &amp; track delivery</h3>
-  {proposals.map(p=><article key={p.id} className="rounded-lg border border-zinc-800 bg-black/30 p-4 space-y-2">
+  {storageNote&&<p role="status" className="text-sm text-amber-200">{storageNote}</p>}
+  {proposals.map(p=><article key={p.id} className="rounded-lg border border-zinc-800 bg-black/30 p-4 space-y-2 min-w-0 [overflow-wrap:anywhere]">
    <div className="flex flex-wrap justify-between gap-2"><strong>{p.draft.subject}</strong><span className="text-xs text-zinc-500">{new Date(p.createdAt).toLocaleString()}</span></div>
    <p className="text-sm text-zinc-400">{p.service} · {p.email}</p>
    <p className="text-sm">{p.draft.summary}</p><Delivery proposal={p} update={step=>setProposals(list=>list.map(row=>row.id===p.id?{...row,deliveryStep:step}:row))}/>
@@ -289,9 +293,8 @@ export default function ClientDesk(){
      <button className="underline text-amber-200" onClick={()=>navigator.clipboard.writeText(p.draft.email_body)}>Copy email draft</button>
     </div>
    </details>
-   <button className="text-xs text-red-300 underline" onClick={()=>deleteProposal(p.id)}>Delete draft</button>
+   <button className="text-xs text-red-300 underline" onClick={()=>deleteProposal(p.id)}>Delete proposal and progress</button>
   </article>)}
-  {!proposals.length&&<p className="text-sm text-zinc-500">No saved proposals to display.</p>}
  </section>
 
  <h3 className="font-bold">This week’s posts for shop owners</h3>
@@ -402,6 +405,14 @@ function Delivery({proposal,update}:{proposal:ProposalRow;update:(step:number)=>
  return <section className="rounded-xl bg-emerald-950/60 p-4 text-sm space-y-3">
  <strong>{step+1} / 6 · {milestones[step]}</strong>
  <p className="text-emerald-100">Manual record only. No emails or files are sent.</p>
+ <p className="text-sm">{[
+ 'Review the scope, price and timeline with the client. Record agreement only after they confirm.',
+ 'Build the agreed features and check each deliverable against the approved scope.',
+ 'Run the agreed checks on mobile and desktop. Resolve failures before marking tests passed.',
+ 'Show the tested work to the client and wait for explicit acceptance.',
+ 'Transfer the agreed files and instructions securely. Confirm the client can access them.',
+ 'Handover recorded. Keep the acceptance and transfer confirmations with your project records.'
+ ][step]}</p>
  <div className="flex flex-wrap gap-3">
  {step<5&&<button className="rounded-lg bg-amber-200 p-3 text-black" disabled={busy} onClick={()=>record(step+1)}>Record next step · {milestones[step+1]}</button>}
  {step>0&&<button disabled={busy} onClick={()=>record(step-1)}>Move back</button>}</div>
