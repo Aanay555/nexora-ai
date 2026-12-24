@@ -1,4 +1,5 @@
 'use client';
+import Learn from './Learn'
 import {mergeSchedules,readPosts,canCancel,receipt,type ScheduledPost} from './lib/scheduled-posts'
 import ShopCampaign,{TimerCheck} from './ShopCampaign'
 import ClientDesk from './ClientDesk'
@@ -897,6 +898,7 @@ function DirectReel({remember}:{remember:(job:ScheduledPost)=>void}){
 }
 
 export default function NexoraCommandCenter() {
+  const [practice,setPractice]=useState(true)
   const [authorized,setAuthorized]=useState(false)
   const [showCover, setShowCover] = useState(true);
   const [isClientMode, setIsClientMode] = useState(false);
@@ -1075,7 +1077,10 @@ export default function NexoraCommandCenter() {
     fetch('/api/owner',{cache:'no-store'}).then(r=>r.json()).then(state=>{
       if(!state.owner)return
       setAuthorized(true)
-      if(new URLSearchParams(location.search).has('dashboard'))setShowCover(false)
+      if(new URLSearchParams(location.search).has('dashboard')){
+        setPractice(new URLSearchParams(location.search).get('dashboard')!=='live')
+        setShowCover(false)
+      }
       fetchProducts();fetchCampaigns();fetchLogs();
     }).catch(()=>setAuthorized(false))
 
@@ -2616,6 +2621,7 @@ ${pack.audience_targeting}`
   if(!authorized&&!isDemoPlaying&&(!showCover||isClientMode))return <main className="max-w-lg mx-auto py-32 px-6 space-y-6 text-amber-100">
   <h1 className="text-3xl">Private workspace</h1>
   <a href="/owner" className="block rounded-xl bg-amber-300 text-black p-3 text-center">Owner sign-in</a><a className="block" href="/">Return to guided tour</a></main>
+  if(authorized&&!showCover&&!isDemoPlaying&&!isClientMode&&practice)return <Learn exit={()=>{setPractice(false);window.scrollTo(0,0)}}/>
   if (showCover && !isClientMode) {
     return (
       <div className="min-h-screen bg-[#0b1012] text-stone-100 font-sans" style={{backgroundImage:'radial-gradient(ellipse at 77% 28%, #193834, transparent 48%)'}}>
@@ -2623,7 +2629,7 @@ ${pack.audience_targeting}`
           <div className="flex gap-3 items-center font-bold tracking-widest"><NexoraLogo/> NEXORA AI</div>
           <nav className="flex gap-6 text-sm items-center">
             <a className="hidden sm:block hover:text-amber-200" href="/services">Services</a>
-            <button className="cursor-pointer border border-white/20 rounded-full px-4 py-2 hover:bg-white/10" onClick={()=>authorized?setShowCover(false):location.assign('/owner')}>{authorized?'Open dashboard':'Owner sign-in'}</button>
+            <button className="cursor-pointer border border-white/20 rounded-full px-4 py-2 hover:bg-white/10" onClick={()=>authorized?(setPractice(true),setShowCover(false)):location.assign('/owner')}>{authorized?'Open dashboard':'Owner sign-in'}</button>
           </nav>
         </header>
         <main className="max-w-6xl mx-auto px-5">
@@ -2894,10 +2900,11 @@ ${pack.audience_targeting}`
 
       <main className="min-w-0 flex-1 p-4 md:p-8 pb-16 overflow-y-auto">
         {authorized&&!isDemoPlaying&&!isClientMode&&<section className="max-w-6xl mx-auto mb-7 rounded-2xl border border-white/10 p-5 sm:p-6 flex flex-wrap gap-4 justify-between items-center bg-gradient-to-r from-[#183832] to-[#101617]">
-          <div><p className="text-xs uppercase tracking-[.2em] text-emerald-200 mb-2">Private workspace</p>
+          <div><p className="text-xs uppercase tracking-[.2em] text-emerald-200 mb-2">Live dashboard · Private workspace</p>
           <p className="font-semibold text-xl">{activeTab==='products'?'Start with your product or service':activeTab==='marketing'?'Create, review and schedule':activeTab==='clients'?'Clients & campaigns':activeTab==='sales'?'Sales conversations':activeTab==='blog'?'Blog studio':'Activity & checks'}</p>
           <p className="text-sm text-zinc-300 mt-1">{activeTab==='products'?'Add an offer below, then select Create & schedule.':activeTab==='clients'?'AI FDE · Facebook & Instagram':selectedProduct?.name||'Choose an offer from Products & services.'}</p></div>
           <div className="flex flex-wrap gap-3 items-center">
+          <a className="rounded-xl border border-emerald-200/40 px-4 py-3 text-sm text-emerald-100" href="/?dashboard=practice" target="_blank" rel="noopener noreferrer">Practice · Roman Urdu ↗</a>
           {activeTab!=='marketing'&&<button className="rounded-xl px-4 py-3 font-semibold text-sm bg-amber-200 text-zinc-950 cursor-pointer hover:bg-amber-100" onClick={()=>setActiveTab('marketing')}>Create &amp; schedule →</button>}
                   {authorized&&!isDemoPlaying&&<div className="flex justify-end "><button className="rounded-lg px-3 py-2 text-sm text-amber-200 border border-amber-300/30" onClick={async()=>{await fetch('/api/owner',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});location.replace('/')}}>Sign out</button></div>}
           </div></section>}
