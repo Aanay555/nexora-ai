@@ -12,7 +12,7 @@ export default function Portfolio(){
  </header>
  <Support/>
  <section id="nexora" className="my-14 grid gap-7 border-y border-white/15 py-12 sm:grid-cols-2">
- <div><p className="text-sm text-emerald-200">Own product · Live workflow</p><h2 className="mt-3 text-3xl font-semibold">Nexora AI</h2><p className="mt-4 leading-relaxed text-stone-300">I used to prepare the same post for two platforms. I built a single workspace to review the media and caption, schedule delivery and check each platform’s response.</p></div>
+ <div><p className="text-sm text-emerald-200">Own product · Live workflow</p><h2 className="mt-3 text-3xl font-semibold">Nexora AI</h2><p className="mt-4 leading-relaxed text-stone-300">Publishing the same video twice means repeating the upload and caption checks. I built a single workspace to review the media and caption, schedule delivery and check each platform’s response.</p></div>
  <div className="space-y-4">{['Review one MP4 and caption','Queue delivery in the cloud','Check Facebook and Instagram separately'].map((s,i)=><div className="flex gap-4" key={s}><span className="font-mono text-amber-200">0{i+1}</span>{s}</div>)}<p className="text-sm leading-relaxed text-stone-300">In my 20-second enquiry demo, Instagram confirmed Reel publication. Facebook accepted the video for processing.</p><a className="inline-block text-amber-200 underline" href="https://www.instagram.com/uzmarahd/">Visit my Instagram ↗</a></div>
  </section>
  <h2 className="text-3xl font-semibold">Bring me one repetitive task.</h2><p className="my-4 max-w-xl text-stone-300">Tell me what starts it, which tools you use and who approves the result. I’ll suggest a small pilot and how we can test it.</p>
