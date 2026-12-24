@@ -19,6 +19,16 @@ const posts=[
 export function TimerCheck(){
  const [storage,setStorage]=useState('')
  const [testing,setTesting]=useState(false)
+ const [verified,setVerified]=useState('')
+ async function verifyProposal(){
+  setTesting(true);setVerified('Checking Gemini and private proposal storage…')
+  try{
+   const res=await fetch('/api/proposals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify-services'}),signal:AbortSignal.timeout(65000)})
+   const data=await res.json()
+   setVerified(data.message||data.error||'Check unconfirmed.')
+  }catch{setVerified('Check unconfirmed. Verify the connection and owner session.')}
+  finally{setTesting(false)}
+ }
  async function testStorage(){
   setTesting(true)
   setStorage('Checking private storage…')
@@ -53,6 +63,9 @@ export function TimerCheck(){
  return <div className="rounded-xl bg-black/20 p-3 space-y-2">
   <button type="button" className="underline text-amber-200" disabled={testing} onClick={testStorage}>Verify private cloud storage</button>
   <p role="status">{storage}</p>
+  <button type="button" className="text-amber-200 underline" disabled={testing} onClick={verifyProposal}>Verify Gemini and proposal storage</button>
+  <p className="text-xs">Uses Gemini quota for an internal check. No client record or message. Temporary test data is removed after readback.</p>
+  <p role="status">{verified}</p>
   <p className="text-xs text-zinc-300">Check account IDs and a 15-second cloud timer. No posts are sent. Publishing permissions are separate.</p>
   <button type="button" disabled={busy} onClick={check} className="underline text-amber-200 disabled:opacity-70">{busy?'Checking · '+seconds+'s / 60s':'Check accounts & timer without posting'}</button>
   <p role="status" className="whitespace-pre-line">{channels}</p>
