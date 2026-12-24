@@ -1,0 +1,1 @@
+export default function robots(){return {rules:{userAgent:'*',allow:'/',disallow:['/api/','/owner','/*?dashboard=']},sitemap:'https://nexora-ai-lemon-gamma.vercel.app/sitemap.xml'}}
