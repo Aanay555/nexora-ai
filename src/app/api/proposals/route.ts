@@ -78,7 +78,6 @@ If budget or timeline is missing, say it will be confirmed after discovery; do n
 Do not claim that work has already started or that the client has agreed.
 Propose a small pilot only when it fits the brief. Include clear assumptions and questions where details are missing.
 Service requested: ${input.service}
-Client email: ${input.email}
 Client project brief: ${input.brief}
 Client budget (if supplied): ${input.budget || 'Not supplied'}
 Client timeline (if supplied): ${input.timeline || 'Not supplied'}
@@ -111,7 +110,7 @@ The email body must be ready for the owner to review and manually send. Do not s
 
     const raw = response.text || '';
     const draft = JSON.parse(raw);
-    if (typeof draft.email_body !== 'string' || !draft.email_body.trim() || typeof draft.subject !== 'string') {
+    if (!['deliverables','assumptions','questions'].every(k=>Array.isArray(draft[k])&&draft[k].every((v:unknown)=>typeof v==='string')) || !['subject','summary','scope','timeline','pricing','next_step','email_body'].every(k=>typeof draft[k]==='string'&&draft[k].trim()) || typeof draft.email_body !== 'string' || !draft.email_body.trim() || typeof draft.subject !== 'string') {
       throw new Error('The proposal response was incomplete.');
     }
     const record = {
@@ -154,4 +153,26 @@ export async function DELETE(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'Proposal could not be deleted.' }, { status: 503 });
   }
+}
+
+export async function PATCH(req: NextRequest) {
+ const fail=(status:number)=>NextResponse.json({ok:false},{status})
+ if(!owner(req))return fail(401)
+ if(req.headers.get('origin')!==req.nextUrl.origin)return fail(403)
+ if(req.headers.get('content-type')!=='application/json')return fail(415)
+ try{
+  const {id,step,previous}=await req.json()
+  if(typeof id!=='string'||!/^[0-9a-f-]{36}$/.test(id)||!Number.isInteger(step)||step<0||step>5||!Number.isInteger(previous)||Math.abs(step-previous)!==1)return fail(400)
+  const bucket=await getPrivateBucket()
+  const key=id+'.json'
+  const {data,error}=await bucket.download(key)
+  if(error||!data)return fail(404)
+  const record=JSON.parse(await data.text())
+  if(record.id!==id||(record.deliveryStep??0)!==previous)return fail(409)
+  record.deliveryStep=step
+  record.updatedAt=new Date().toISOString()
+  const write=await bucket.update(key,Buffer.from(JSON.stringify(record)),{contentType:'application/json',cacheControl:'0'})
+  if(write.error)return fail(503)
+  return NextResponse.json({ok:true,step})
+ }catch{return fail(503)}
 }
