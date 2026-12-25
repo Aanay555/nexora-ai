@@ -41,11 +41,20 @@ export async function GET(req:NextRequest){
   const {data,error}=await box.list('',{limit:30,sortBy:{column:'created_at',order:'desc'}})
   if(error)return fail()
   const rows=await Promise.all(data.map(async f=>{
-   const {data}=await box.download(f.name)
-   if(!data)throw Error()
-   return {...JSON.parse(await data.text()),id:f.name}
+   try{
+    const {data,error}=await box.download(f.name)
+    if(error||!data)return null
+    const row=JSON.parse(await data.text())
+    if(typeof row?.email!=='string'||typeof row.brief!=='string'||typeof row.date!=='string')return null
+    return {email:row.email,brief:row.brief,date:row.date,id:f.name,
+      utm_source:campaignTag(row.utm_source),utm_campaign:campaignTag(row.utm_campaign),utm_medium:campaignTag(row.utm_medium)}
+   }catch{return null}
   }))
-  return Response.json(rows,{headers:{'Cache-Control':'private,no-store'}})
+  const readable=rows.filter(row=>row!==null)
+  return Response.json(readable,{headers:{
+   'Cache-Control':'private,no-store',
+   'X-Unreadable-Enquiries':String(rows.length-readable.length)
+  }})
  }catch{return fail()}
 }
 export async function DELETE(req:NextRequest){
