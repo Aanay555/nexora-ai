@@ -99,6 +99,11 @@ export default function ClientDesk(){
    const items=await r.json()
    if(!Array.isArray(items))throw Error()
    save(items)
+   const skipped=Number(r.headers.get('X-Unreadable-Enquiries'))
+   if(skipped>0){
+    set(`Showing ${items.length} of ${items.length+skipped} recent enquiries. Could not load ${skipped}. Refresh the private workspace to retry.`)
+    return
+   }
    set(items.length?'Latest enquiries (up to 30)':'No enquiries yet.')
   }catch{save([]);set('Inbox unavailable. Check your login and private storage.')}
  }
